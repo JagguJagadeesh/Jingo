@@ -8,16 +8,16 @@ export function SkillBar({ label, value, max = 5 }: SkillBarProps) {
   const percent = Math.max(0, Math.min(100, (value / max) * 100));
   return (
     <div>
-      <div className="mb-1.5 flex items-baseline justify-between gap-3 text-[13px]">
-        <span className="text-ink-600">{label}</span>
-        <span className="font-medium tabular-nums text-ink-900">
+      <div className="mb-1.5 flex items-baseline justify-between gap-3">
+        <span className="hud-label text-[9px] tracking-[0.18em] text-ink-300">{label}</span>
+        <span className="font-mono text-xs font-medium tabular-nums text-arc-200">
           {Number.isInteger(value) ? value : value.toFixed(1)}
-          <span className="font-normal text-ink-400"> / {max}</span>
+          <span className="font-normal text-ink-500"> / {max}</span>
         </span>
       </div>
-      <div className="h-1.5 overflow-hidden rounded-full bg-cream-200">
+      <div className="relative h-1.5 overflow-hidden rounded-full border border-arc-400/10 bg-arc-400/[0.06]">
         <div
-          className="h-full rounded-full bg-teal-700 transition-[width] duration-500"
+          className="h-full origin-left rounded-full bg-gradient-to-r from-arc-600 via-arc-400 to-arc-200 shadow-[0_0_12px_rgba(46,215,255,0.65)] animate-bar-grow"
           style={{ width: `${percent}%` }}
         />
       </div>

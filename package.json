@@ -2,6 +2,7 @@
   "name": "maatalu",
   "version": "0.1.0",
   "private": true,
+  "packageManager": "pnpm@12.16.1",
   "description": "A personal Telugu-to-English conversation coach with BYOK AI and progress tracking.",
   "scripts": {
     "dev": "next dev",

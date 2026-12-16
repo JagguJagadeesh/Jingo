@@ -10,6 +10,7 @@ import {
   Loader2,
   PlugZap,
   Save,
+  ShieldCheck,
   Trash2,
 } from "lucide-react";
 
@@ -21,9 +22,6 @@ import type { AiConfig, ProviderId } from "@/lib/types";
 function errorText(error: unknown): string {
   return error instanceof Error && error.message ? error.message : "Something went wrong.";
 }
-
-const inputClass =
-  "mt-1.5 w-full rounded-lg border border-cream-300 bg-white px-3 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/15";
 
 export function SettingsScreen() {
   const [config, setConfig] = useState<AiConfig>(defaultAiConfig);
@@ -127,39 +125,48 @@ export function SettingsScreen() {
 
   if (!loaded) {
     return (
-      <div className="mx-auto max-w-2xl space-y-6">
-        <div className="h-16 w-1/2 animate-pulse rounded-lg bg-cream-100" />
-        <div className="h-96 animate-pulse rounded-xl bg-cream-100" />
+      <div className="mx-auto max-w-3xl space-y-6">
+        <div className="hud-skeleton h-20 w-2/3" />
+        <div className="hud-skeleton h-96 w-full" />
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-7">
-      <header>
-        <h1 className="font-display text-3xl tracking-tight text-ink-950">AI settings</h1>
-        <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink-600">
+    <div className="mx-auto max-w-3xl space-y-6">
+      <header className="animate-fade-up">
+        <p className="hud-label flex items-center gap-2">
+          <span className="h-1.5 w-1.5 rounded-full bg-arc-400 shadow-[0_0_8px_#2ed7ff] animate-pulse-dot" />
+          System Config // AI Uplink
+        </p>
+        <h1 className="mt-2.5 font-display text-2xl font-bold tracking-wide text-ink-50 sm:text-3xl">
+          AI <span className="text-arc-300 text-glow-arc">settings</span>
+        </h1>
+        <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink-300">
           Connect the model you want to practise with. Any major provider or an OpenAI-compatible endpoint works —
           you stay in control of the key and the cost.
         </p>
       </header>
 
-      <section className="card p-5 sm:p-7">
+      <section className="hud-panel animate-fade-up p-5 [animation-delay:80ms] sm:p-7">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="text-base font-semibold text-ink-950">Provider</h2>
-            <p className="mt-0.5 text-[13px] text-ink-500">{preset.description}</p>
+            <h2 className="flex items-center gap-2 font-display text-[11px] font-semibold uppercase tracking-[0.18em] text-arc-200">
+              <span className="text-arc-400/70">//</span>
+              Provider
+            </h2>
+            <p className="mt-1 text-[13px] text-ink-300">{preset.description}</p>
           </div>
           {saved ? (
-            <span className="inline-flex items-center gap-1 text-xs font-medium text-teal-700">
-              <Check className="h-3.5 w-3.5" />
+            <span className="inline-flex shrink-0 items-center gap-1 rounded border border-signal-400/40 bg-signal-400/10 px-2 py-1 font-mono text-[9px] uppercase tracking-[0.16em] text-signal-300">
+              <Check className="h-3 w-3" />
               Saved
             </span>
           ) : null}
         </div>
 
         <div className="mt-4 grid gap-2 sm:grid-cols-2">
-          {providerOrder.map((providerId) => {
+          {providerOrder.map((providerId, index) => {
             const item = providerPresets[providerId];
             const selected = config.provider === providerId;
             return (
@@ -168,23 +175,31 @@ export function SettingsScreen() {
                 type="button"
                 onClick={() => chooseProvider(providerId)}
                 aria-pressed={selected}
-                className={`flex items-start gap-2.5 rounded-lg border p-3 text-left transition-colors ${
+                className={`group flex items-start gap-3 rounded-md border p-3 text-left transition-all duration-300 ${
                   selected
-                    ? "border-teal-700 bg-teal-50/60"
-                    : "border-cream-200 bg-white hover:border-cream-300"
+                    ? "border-arc-400/70 bg-arc-400/[0.08] shadow-[0_0_26px_-12px_rgba(46,215,255,0.75)]"
+                    : "border-arc-400/12 bg-abyss/40 hover:border-arc-400/40 hover:bg-arc-400/[0.04]"
                 }`}
               >
                 <span
-                  className={`mt-1 flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full border ${
-                    selected ? "border-teal-700" : "border-cream-400"
+                  className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-sm border font-mono text-[8px] transition-all ${
+                    selected
+                      ? "border-arc-300 bg-arc-400/20 text-arc-100 shadow-[0_0_12px_-2px_rgba(46,215,255,0.8)]"
+                      : "border-arc-400/25 text-ink-400 group-hover:text-arc-300"
                   }`}
                   aria-hidden
                 >
-                  {selected ? <span className="h-1.5 w-1.5 rounded-full bg-teal-700" /> : null}
+                  {selected ? <Check className="h-3 w-3" /> : String(index + 1).padStart(2, "0")}
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-sm font-medium text-ink-950">{item.label}</span>
-                  <span className="mt-0.5 block text-xs leading-relaxed text-ink-500">
+                  <span
+                    className={`block font-display text-[10px] font-semibold uppercase tracking-[0.14em] ${
+                      selected ? "text-arc-100" : "text-ink-100"
+                    }`}
+                  >
+                    {item.label}
+                  </span>
+                  <span className="mt-1 block text-xs leading-snug text-ink-400">
                     {providerId === "ollama"
                       ? "Runs locally, no key needed."
                       : providerId === "custom"
@@ -199,7 +214,7 @@ export function SettingsScreen() {
 
         <div className="mt-7 space-y-5">
           <div>
-            <label htmlFor="model" className="block text-[13px] font-semibold text-ink-800">
+            <label htmlFor="model" className="hud-label block text-[9px] tracking-[0.18em] text-ink-300">
               Model
             </label>
             <input
@@ -213,7 +228,7 @@ export function SettingsScreen() {
               }
               autoComplete="off"
               spellCheck={false}
-              className={`${inputClass} font-mono`}
+              className="hud-input mt-2 font-mono"
             />
             <datalist id="model-suggestions">
               {preset.models.map((model) => (
@@ -221,17 +236,17 @@ export function SettingsScreen() {
               ))}
             </datalist>
             {preset.models.length > 0 ? (
-              <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                <span className="text-[11px] text-ink-400">Examples:</span>
+              <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-500">Examples:</span>
                 {preset.models.map((model) => (
                   <button
                     key={model}
                     type="button"
                     onClick={() => updateConfig({ model })}
-                    className={`rounded-md border px-2 py-0.5 font-mono text-[11px] transition-colors ${
+                    className={`rounded border px-2 py-0.5 font-mono text-[10px] transition-all ${
                       config.model === model
-                        ? "border-teal-600 bg-teal-50 text-teal-800"
-                        : "border-cream-200 bg-white text-ink-600 hover:border-teal-600 hover:text-teal-800"
+                        ? "border-arc-400/60 bg-arc-400/12 text-arc-200"
+                        : "border-arc-400/15 bg-abyss/50 text-ink-300 hover:border-arc-400/45 hover:text-arc-100"
                     }`}
                   >
                     {model}
@@ -239,7 +254,7 @@ export function SettingsScreen() {
                 ))}
               </div>
             ) : (
-              <p className="mt-2 text-xs leading-relaxed text-ink-500">
+              <p className="mt-2 text-xs leading-relaxed text-ink-400">
                 Type the exact model name your endpoint expects. Model names change often; your provider&apos;s
                 dashboard has the current list.
               </p>
@@ -247,34 +262,40 @@ export function SettingsScreen() {
           </div>
 
           <div>
-            <label htmlFor="api-key" className="block text-[13px] font-semibold text-ink-800">
+            <label htmlFor="api-key" className="hud-label block text-[9px] tracking-[0.18em] text-ink-300">
               API key {preset.requiresKey ? "" : "(optional)"}
             </label>
-            <div className="relative">
+            <div className="relative mt-2">
               <input
                 id="api-key"
                 type={showKey ? "text" : "password"}
                 value={config.apiKey}
                 onChange={(event) => updateConfig({ apiKey: event.target.value })}
-                placeholder={preset.requiresKey ? `Paste your ${preset.label} API key` : "No key needed for local Ollama"}
+                placeholder={
+                  preset.requiresKey
+                    ? `Paste your ${preset.label} API key`
+                    : config.provider === "ollama"
+                      ? "No key needed for local Ollama"
+                      : "Optional — leave empty if not needed"
+                }
                 autoComplete="off"
                 spellCheck={false}
-                className={`${inputClass} pr-11`}
+                className="hud-input pr-11 font-mono"
               />
               <button
                 type="button"
                 onClick={() => setShowKey((value) => !value)}
-                className="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-ink-500 transition-colors hover:bg-cream-100 hover:text-ink-800"
+                className="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded text-ink-400 transition-all hover:bg-arc-400/10 hover:text-arc-200"
                 aria-label={showKey ? "Hide API key" : "Show API key"}
               >
                 {showKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
             </div>
-            <p className="mt-1.5 text-xs leading-relaxed text-ink-500">{preset.keyHint}</p>
+            <p className="mt-1.5 text-xs leading-relaxed text-ink-400">{preset.keyHint}</p>
           </div>
 
           <div>
-            <label htmlFor="base-url" className="block text-[13px] font-semibold text-ink-800">
+            <label htmlFor="base-url" className="hud-label block text-[9px] tracking-[0.18em] text-ink-300">
               Base URL
             </label>
             <input
@@ -285,62 +306,54 @@ export function SettingsScreen() {
               placeholder="https://api.example.com/v1"
               autoComplete="off"
               spellCheck={false}
-              className={`${inputClass} font-mono`}
+              className="hud-input mt-2 font-mono"
             />
-            <p className="mt-1.5 text-xs leading-relaxed text-ink-500">
+            <p className="mt-1.5 text-xs leading-relaxed text-ink-400">
               Pre-filled for the selected provider. Change it only if you use a proxy, gateway, or local server.
             </p>
           </div>
         </div>
 
         {error ? (
-          <div className="mt-5 flex items-start gap-2 rounded-lg border border-coral-200 bg-coral-50/60 px-3 py-2 text-xs text-coral-700">
+          <div className="hud-callout hud-callout-ember mt-5">
             <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
             <p>{error}</p>
           </div>
         ) : null}
 
         {info ? (
-          <div className="mt-5 flex items-start gap-2 rounded-lg border border-teal-200 bg-teal-50/60 px-3 py-2 text-xs text-teal-800">
+          <div className="hud-callout hud-callout-arc mt-5">
             <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
             <p>{info}</p>
           </div>
         ) : null}
 
         {testResult ? (
-          <div
-            className={`mt-5 flex items-start gap-2 rounded-lg border px-3 py-2 text-xs ${
-              testResult.ok
-                ? "border-teal-200 bg-teal-50/60 text-teal-800"
-                : "border-coral-200 bg-coral-50/60 text-coral-700"
-            }`}
-          >
+          <div className={`hud-callout mt-5 ${testResult.ok ? "hud-callout-signal" : "hud-callout-ember"}`}>
             {testResult.ok ? (
               <Check className="mt-0.5 h-3.5 w-3.5 shrink-0" />
             ) : (
               <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
             )}
             <div>
-              <p className="font-semibold">{testResult.ok ? "Connection works" : "Connection failed"}</p>
+              <p className="font-display text-[10px] font-semibold uppercase tracking-[0.14em]">
+                {testResult.ok ? "Connection works" : "Connection failed"}
+              </p>
               <p className="mt-0.5">{testResult.message}</p>
             </div>
           </div>
         ) : null}
 
-        <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-cream-200 pt-5">
-          <button
-            type="button"
-            onClick={handleSave}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-teal-800"
-          >
-            <Save className="h-4 w-4" />
+        <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-3 border-t border-arc-400/10 pt-5">
+          <button type="button" onClick={handleSave} className="hud-btn-primary px-4 py-2.5">
+            <Save className="h-3.5 w-3.5" />
             Save settings
           </button>
           <button
             type="button"
             onClick={() => void testConnection()}
             disabled={testing}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-cream-300 bg-white px-4 py-2.5 text-sm font-medium text-ink-800 transition-colors hover:border-teal-600 hover:text-teal-900 disabled:opacity-60"
+            className="hud-btn-ghost px-4 py-2.5"
           >
             {testing ? <Loader2 className="h-4 w-4 animate-spin" /> : <PlugZap className="h-4 w-4" />}
             {testing ? "Testing…" : "Test connection"}
@@ -348,7 +361,7 @@ export function SettingsScreen() {
           <button
             type="button"
             onClick={forgetSettings}
-            className="inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 text-[13px] text-ink-500 transition-colors hover:text-coral-700 sm:ml-auto"
+            className="inline-flex items-center gap-1.5 rounded px-2 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-400 transition-colors hover:text-ember-300 sm:ml-auto"
           >
             <Trash2 className="h-3.5 w-3.5" />
             Remove saved settings
@@ -356,20 +369,35 @@ export function SettingsScreen() {
         </div>
       </section>
 
-      <section className="border-t border-cream-200 pt-5">
-        <h2 className="text-sm font-semibold text-ink-900">How your key is handled</h2>
-        <ul className="mt-2 list-disc space-y-1.5 pl-5 text-[13px] leading-relaxed text-ink-600">
-          <li>The key is saved only in this browser&apos;s local storage on this device.</li>
-          <li>
+      <section className="hud-panel hud-panel-quiet animate-fade-up p-5 [animation-delay:140ms] sm:p-6">
+        <h2 className="flex items-center gap-2 font-display text-[11px] font-semibold uppercase tracking-[0.18em] text-arc-200">
+          <ShieldCheck className="h-4 w-4 text-signal-400 drop-shadow-[0_0_6px_rgba(60,245,170,0.6)]" />
+          How your key is handled
+        </h2>
+        <ul className="mt-3 space-y-2 text-[13px] leading-relaxed text-ink-300">
+          <li className="flex items-start gap-2.5">
+            <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-arc-400 shadow-[0_0_6px_#2ed7ff]" />
+            The key is saved only in this browser&apos;s local storage on this device.
+          </li>
+          <li className="flex items-start gap-2.5">
+            <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-arc-400 shadow-[0_0_6px_#2ed7ff]" />
             It is sent with each AI request to the local Maatalu server, which forwards it to your provider and does
             not save or log it.
           </li>
-          <li>
-            Your conversations, corrections and progress are saved in the local{" "}
-            <code className="rounded bg-cream-100 px-1 py-0.5 font-mono text-xs">data/maatalu.db</code> file on this
-            computer.
+          <li className="flex items-start gap-2.5">
+            <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-arc-400 shadow-[0_0_6px_#2ed7ff]" />
+            <span>
+              Your conversations, corrections and progress are saved in the local{" "}
+              <code className="rounded border border-arc-400/15 bg-abyss/70 px-1.5 py-0.5 font-mono text-[11px] text-arc-200">
+                data/maatalu.db
+              </code>{" "}
+              file on this computer.
+            </span>
           </li>
-          <li>Use &ldquo;Remove saved settings&rdquo; before leaving a shared computer.</li>
+          <li className="flex items-start gap-2.5">
+            <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-arc-400 shadow-[0_0_6px_#2ed7ff]" />
+            Use &ldquo;Remove saved settings&rdquo; before leaving a shared computer.
+          </li>
         </ul>
       </section>
     </div>

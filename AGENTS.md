@@ -6,7 +6,7 @@ Maatalu is a personal, single-user, local-first web app that helps a Telugu nati
 
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — request flows, AI layer, database, progress calculations, privacy model.
 - [`docs/API.md`](docs/API.md) — every route, request/response shape, and error behaviour.
-- [`docs/DESIGN.md`](docs/DESIGN.md) — the editorial design system and rules for adding UI.
+- [`docs/DESIGN.md`](docs/DESIGN.md) — the JARVIS-style HUD design system and rules for adding UI.
 - [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) — local setup, mock AI testing, verification checklist, cleanup.
 - [`README.md`](README.md) — user-facing docs (setup and features).
 
@@ -14,13 +14,13 @@ Maatalu is a personal, single-user, local-first web app that helps a Telugu nati
 
 | Command | Purpose |
 | --- | --- |
-| `npm install` | Install dependencies. |
-| `npm run dev` | Dev server on http://localhost:3000. |
-| `npm run typecheck` | `tsc --noEmit`. Must pass before committing. |
-| `npm run build` | Production build. Must pass before committing. |
-| `npm start` | Serve the production build. |
+| `pnpm install` | Install dependencies (lockfile is `pnpm-lock.yaml`). |
+| `pnpm dev` | Dev server on http://localhost:3000. |
+| `pnpm typecheck` | `tsc --noEmit`. Must pass before committing. |
+| `pnpm build` | Production build. Must pass before committing. |
+| `pnpm start` | Serve the production build. |
 
-Requires **Node.js 24+** (the app uses built-in `node:sqlite`). No native build step.
+Requires **Node.js 24+** (the app uses built-in `node:sqlite`) and **pnpm** (`packageManager` is pinned in `package.json`). No native build step. Do not add an npm `package-lock.json`.
 
 ## Non-negotiable constraints
 
@@ -34,29 +34,30 @@ Requires **Node.js 24+** (the app uses built-in `node:sqlite`). No native build 
 
 ## Stack and layout
 
-- Next.js 16.5 App Router, React 19, TypeScript 5.9 (strict), Tailwind CSS 4 (`@theme` tokens in `src/app/globals.css`), Zod 4, `lucide-react`.
+- Next.js 16.5 App Router, React 19, TypeScript 5.9 (strict), Tailwind CSS 4 (`@theme` tokens in `src/app/globals.css`), Zod 4, `lucide-react`, `next/font` (Orbitron, Rajdhani, JetBrains Mono, Noto Sans Telugu).
 - Path alias `@/*` → `src/*`.
 - No `src/app/api` helper layer beyond `src/lib/http.ts` and `src/lib/api-client.ts`.
 
 ```text
 src/
   app/
-    layout.tsx               metadata, AppShell wrapper, scroll behaviour
-    globals.css              design tokens, .card, .telugu, animations
+    layout.tsx               fonts, metadata, AppShell wrapper
+    globals.css              HUD design tokens, .hud-panel/.hud-btn/.hud-input, .telugu, animations
     page.tsx                 "/"        → TalkScreen
     progress/page.tsx        "/progress" → ProgressScreen
     sessions/[id]/page.tsx   "/sessions/[id]" → SessionDetailScreen
     settings/page.tsx        "/settings"  → SettingsScreen
     api/                     route handlers (see docs/API.md)
   components/
-    app-shell.tsx            sticky header, desktop text nav, mobile bottom nav
+    app-shell.tsx            sticky header with reactor brand, desktop nav, mobile bottom nav
+    hud.tsx                  ArcReactor SVG mark + RadialGauge
     talk-screen.tsx          setup → chat → summary stages + voice wiring
     message-bubble.tsx       coach/user message, corrections, hints, new words, suggestions
     session-review.tsx       SessionSummaryBlock + SessionRatingBlock (shared by summary & detail)
     session-detail-screen.tsx transcript/review page, finish unfinished, delete
     progress-screen.tsx      dashboard (stats, level, accuracy, chart, mistakes, words, recent)
     settings-screen.tsx      provider/model/key/base URL form, test connection, save/remove
-    skill-bar.tsx            single-color 0–5 bar, props: label, value, max?
+    skill-bar.tsx            cyan 0–5 bar, props: label, value, max?
   hooks/use-speech.ts        useSpeechRecognition (Web Speech API) + useSpeechSynthesis
   lib/
     types.ts                 shared domain types
@@ -88,17 +89,16 @@ Full details, including prompts, retries, and every calculation, are in [`docs/A
 
 ## UI rules (important)
 
-The UI was deliberately redesigned to remove "AI slop". Do **not** reintroduce: gradient or patterned backgrounds, blur blobs, heavy/coloured shadows, nested cards, icon-in-coloured-square decorations, uppercase tracking eyebrow labels, pill/badge soup, pastel rainbow palettes, or marketing hero fluff.
+The UI is a dark, premium **JARVIS / Iron Man–inspired HUD**: deep navy-black surfaces, an arc-reactor cyan primary accent, Iron Man gold for energy/level/primary CTAs, ember coral for corrections/errors, signal green for success, glassy HUD panels with corner brackets, scanlines, thin grids, orbit rings and gauges. Keep it cohesive and legible — premium, not cluttered marketing fluff.
 
-- Warm cream paper (`cream-*`), dark ink text (`ink-*`), one deep teal accent, muted coral for corrections, warm amber for hints. All defined in `@theme` in `globals.css`.
-- Serif (`font-display`, Georgia) only for page titles and big key numbers; system sans for UI; `font-mono` for model names/base URLs; `.telugu` for Telugu text.
-- `.card` = flat `#fffdf9` surface, 1px `cream-200` border, `rounded-xl`. Buttons/inputs are `rounded-lg`, radius ≤ 12px.
-- Icons only where functional (nav on mobile, listen, mic, send, hint, spinner, arrows); no decorative icon boxes.
-- Section headings are normal-case 13px semibold labels; page titles are `font-display` 28–32px.
-- Lists use `divide-y divide-cream-200`; stats use hairline dividers (`gap-px bg-cream-200`) with serif numbers.
-- Keep the Talk chat card fitting the viewport: `h-[calc(100dvh-16rem)] min-h-[320px] sm:h-[calc(100dvh-14rem)]`. Verify at a short (~626px) window height.
+- Palette tokens live in `@theme` in `globals.css`: `void`/`abyss`/`panel`/`panel-2`/`line` surfaces; `arc-*` cyan (primary); `gold-*` (energy, level, main CTA); `ember-*` (corrections/errors); `signal-*` (success); `ink-50…800` text on dark. Avoid raw hex outside `globals.css` and a few gradient stop classes.
+- Fonts: `font-display` = Orbitron (page titles, headings, buttons, big numbers, HUD labels); `font-sans` = Rajdhani (body/UI); `font-mono` = JetBrains Mono (metrics, model names, URLs, micro-labels); `.telugu` = Noto Sans Telugu for every Telugu string. Never uppercase or letter-space Telugu text.
+- Panels use `.hud-panel` (glass gradient, 1px cyan-tinted border, radius 6px, corner brackets via `::before/::after`; `.hud-panel-quiet` tones brackets down). Buttons: `.hud-btn-primary` (cyan), `.hud-btn-gold`, `.hud-btn-ghost`. Inputs/selects/textareas: `.hud-input`. Callouts: `.hud-callout` + `-arc/-gold/-ember/-signal`. Micro-label: `.hud-label`.
+- Use the shared HUD primitives in `components/hud.tsx` (`ArcReactor`, `RadialGauge`) and `globals.css` (`scanline`, `hud-grid-bg`, `hud-skeleton`, `text-glow-arc`, `text-glow-gold`, `animate-bar-rise`, `animate-bar-grow`, `animate-fade-up`) rather than one-off bespoke SVG/CSS.
+- Keep the Talk chat card fitting the viewport: `h-[calc(100dvh-17rem)] min-h-[340px] sm:h-[calc(100dvh-15rem)]`. Verify at a short (~626px) window height.
 - Shared review UI lives in `session-review.tsx` and is reused verbatim by the summary stage and session detail.
-- `fade-in` is the only entry animation; reduced-motion rules in `globals.css` must stay.
+- All motion must stay behind the `prefers-reduced-motion` rules in `globals.css` (scanlines hidden, animations/transitions collapsed). Keep body scanlines subtle.
+- Premium effects must never break readability or overlap controls: body text is `ink-100`/`ink-50`, secondary `ink-300`, meta `ink-400`; Telugu stays ≥13–15px with `.telugu`; scanlines are `pointer-events-none`.
 
 More in [`docs/DESIGN.md`](docs/DESIGN.md).
 
@@ -118,7 +118,7 @@ More in [`docs/DESIGN.md`](docs/DESIGN.md).
 
 ## Verification before committing
 
-1. `npm run typecheck` and `npm run build` both pass.
+1. `pnpm typecheck` and `pnpm build` both pass.
 2. For UI or flow changes, run the mock-provider end-to-end check from [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) (test connection → start → turn with correction/word → hint → end/review → progress → detail → export) and check the browser console is clean.
 3. For visual changes, inspect Talk setup/chat/summary, Settings, Progress, and session detail at desktop and narrow widths; keep test data out of the repo.
 4. Clean up: stop dev/prod and mock servers, delete `data/maatalu.db*` test data and remove any test AI config from `localStorage`.

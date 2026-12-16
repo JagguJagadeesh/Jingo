@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { AlertCircle, ArrowLeft, Info, Loader2, Trash2 } from "lucide-react";
+import { AlertCircle, ArrowLeft, ArrowRight, Info, Loader2, MessageSquareText, RefreshCw, Trash2 } from "lucide-react";
 
+import { ArcReactor } from "@/components/hud";
 import { MessageBubble } from "@/components/message-bubble";
 import { SessionRatingBlock, SessionSummaryBlock } from "@/components/session-review";
 import { apiFetch } from "@/lib/api-client";
@@ -87,27 +88,35 @@ export function SessionDetailScreen() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-2xl space-y-6">
-        <div className="h-5 w-32 animate-pulse rounded bg-cream-100" />
-        <div className="h-80 animate-pulse rounded-xl bg-cream-100" />
-        <div className="h-72 animate-pulse rounded-xl bg-cream-100" />
+      <div className="mx-auto max-w-3xl space-y-6">
+        <div className="hud-skeleton h-8 w-40" />
+        <div className="hud-skeleton h-80 w-full" />
+        <div className="hud-skeleton h-72 w-full" />
       </div>
     );
   }
 
   if (error && !detail) {
     return (
-      <div className="card mx-auto max-w-md p-8 text-center">
-        <h1 className="font-display text-2xl tracking-tight text-ink-950">Couldn&apos;t open this conversation</h1>
-        <p className="mt-2 text-sm text-ink-600">{error}</p>
-        <Link
-          href="/progress"
-          className="mt-5 inline-flex items-center gap-1.5 rounded-lg bg-ink-950 px-4 py-2.5 text-sm font-medium text-cream-50 transition-colors hover:bg-ink-800"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Back to progress
-        </Link>
-      </div>
+      <section className="hud-panel mx-auto max-w-md p-8 text-center">
+        <div className="mx-auto flex justify-center opacity-80">
+          <ArcReactor size={72} />
+        </div>
+        <h1 className="mt-4 font-display text-xl font-bold tracking-wide text-ink-50">
+          Couldn&apos;t open this conversation
+        </h1>
+        <p className="mt-2 text-sm text-ink-300">{error}</p>
+        <div className="mt-5 flex flex-wrap justify-center gap-2.5">
+          <button type="button" onClick={() => void loadDetail()} className="hud-btn-primary px-4 py-2.5">
+            <RefreshCw className="h-3.5 w-3.5" />
+            Try again
+          </button>
+          <Link href="/progress" className="hud-btn-ghost px-4 py-2.5">
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Back to progress
+          </Link>
+        </div>
+      </section>
     );
   }
 
@@ -118,11 +127,11 @@ export function SessionDetailScreen() {
   const corrections = messages.filter((message) => message.role === "assistant" && message.correction).length;
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="mx-auto max-w-3xl space-y-6">
+      <div className="animate-fade-up flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/progress"
-          className="inline-flex items-center gap-1 rounded-md py-1 text-[13px] text-ink-600 transition-colors hover:text-ink-950"
+          className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-ink-300 transition-colors hover:text-arc-200"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Progress
@@ -131,86 +140,121 @@ export function SessionDetailScreen() {
           type="button"
           onClick={() => void removeSession()}
           disabled={deleting}
-          className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-ink-500 transition-colors hover:text-coral-700 disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 rounded border border-transparent px-2 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-400 transition-all hover:border-ember-400/35 hover:bg-ember-400/[0.07] hover:text-ember-300 disabled:opacity-50"
         >
           {deleting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
           {deleting ? "Deleting…" : "Delete conversation"}
         </button>
       </div>
 
-      <section className="card p-5 sm:p-8">
-        <div className="flex flex-wrap items-center gap-x-2 text-xs text-ink-500">
-          <span>{modeLabels[session.mode]}</span>
-          <span aria-hidden>·</span>
-          <span>{levelLabels[session.level].split(" · ")[0]}</span>
+      <section className="hud-panel animate-fade-up relative overflow-hidden p-5 [animation-delay:60ms] sm:p-8">
+        <span className="scanline" aria-hidden />
+        <div className="pointer-events-none absolute -right-10 -top-10 hidden opacity-25 sm:block">
+          <ArcReactor size={190} />
+        </div>
+        <div className="relative">
+          <p className="hud-label flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span>{modeLabels[session.mode]}</span>
+            <span className="text-ink-600">//</span>
+            <span>{levelLabels[session.level].split(" · ")[0]}</span>
+            {!session.endedAt ? (
+              <>
+                <span className="text-ink-600">//</span>
+                <span className="text-gold-300">In progress</span>
+              </>
+            ) : null}
+          </p>
+          <h1 className="mt-3 max-w-xl font-display text-2xl font-bold tracking-wide text-ink-50 sm:text-[2rem]">
+            {session.topic}
+          </h1>
+          <p className="mt-2 font-mono text-xs text-ink-400">
+            {formatDateTime(session.startedAt)} · {formatDuration(session.durationSeconds)} · {turns}{" "}
+            {turns === 1 ? "turn" : "turns"} · {corrections} {corrections === 1 ? "correction" : "corrections"}
+          </p>
+
+          <div className="mt-5 grid grid-cols-3 gap-2.5">
+            <div className="rounded border border-arc-400/14 bg-arc-400/[0.04] px-3 py-3">
+              <p className="font-display text-2xl font-bold leading-none text-arc-200 text-glow-arc">{turns}</p>
+              <p className="hud-label mt-2 text-[8px] tracking-[0.16em] text-ink-400">Your turns</p>
+            </div>
+            <div className="rounded border border-gold-400/18 bg-gold-400/[0.05] px-3 py-3">
+              <p className="font-display text-2xl font-bold leading-none text-gold-300 text-glow-gold">
+                {corrections}
+              </p>
+              <p className="hud-label mt-2 text-[8px] tracking-[0.16em] text-ink-400">Corrections</p>
+            </div>
+            <div className="rounded border border-arc-400/14 bg-arc-400/[0.04] px-3 py-3">
+              <p className="font-display text-2xl font-bold leading-none text-arc-200 text-glow-arc">
+                {formatDuration(session.durationSeconds).replace(" min", "m").replace(" sec", "s")}
+              </p>
+              <p className="hud-label mt-2 text-[8px] tracking-[0.16em] text-ink-400">Practice time</p>
+            </div>
+          </div>
+
+          {error ? (
+            <div className="hud-callout hud-callout-ember mt-5">
+              <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              <p>{error}</p>
+            </div>
+          ) : null}
+          {warning ? (
+            <div className="hud-callout hud-callout-gold mt-5">
+              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              <p>{warning}</p>
+            </div>
+          ) : null}
+
           {!session.endedAt ? (
-            <>
-              <span aria-hidden>·</span>
-              <span className="font-medium text-amber-700">In progress</span>
-            </>
+            <div className="mt-5 flex flex-col gap-3 rounded border border-gold-400/30 bg-gold-400/[0.06] p-4 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-[13px] leading-relaxed text-gold-100/90">
+                This conversation wasn&apos;t finished, so there is no review yet. End it now to get a summary and
+                rating.
+              </p>
+              <button
+                type="button"
+                onClick={() => void finishSession()}
+                disabled={ending}
+                className="hud-btn-gold shrink-0 px-4 py-2.5"
+              >
+                {ending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
+                {ending ? "Reviewing…" : "Finish & review"}
+              </button>
+            </div>
+          ) : null}
+
+          {session.summary || session.rating || session.endedAt ? (
+            <div className="mt-6 space-y-6 border-t border-arc-400/10 pt-6">
+              {session.summary ? <SessionSummaryBlock summary={session.summary} /> : null}
+              {session.rating ? (
+                <div className={session.summary ? "border-t border-arc-400/10 pt-6" : undefined}>
+                  <SessionRatingBlock rating={session.rating} />
+                </div>
+              ) : session.endedAt ? (
+                <p className="rounded border border-arc-400/15 bg-abyss/60 px-3.5 py-3 text-[13px] text-ink-300">
+                  No AI rating was saved for this conversation.
+                </p>
+              ) : null}
+            </div>
           ) : null}
         </div>
-        <h1 className="font-display mt-1.5 text-3xl tracking-tight text-ink-950">{session.topic}</h1>
-        <p className="mt-2 text-[13px] text-ink-500">
-          {formatDateTime(session.startedAt)} · {formatDuration(session.durationSeconds)} · {turns}{" "}
-          {turns === 1 ? "turn" : "turns"} · {corrections} {corrections === 1 ? "correction" : "corrections"}
-        </p>
-
-        {error ? (
-          <div className="mt-5 flex items-start gap-2 rounded-lg border border-coral-200 bg-coral-50/60 px-3 py-2 text-xs text-coral-700">
-            <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-            <p>{error}</p>
-          </div>
-        ) : null}
-        {warning ? (
-          <div className="mt-5 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50/60 px-3 py-2 text-xs text-amber-800">
-            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-            <p>{warning}</p>
-          </div>
-        ) : null}
-
-        {!session.endedAt ? (
-          <div className="mt-5 flex flex-col gap-3 rounded-lg border border-amber-200 bg-amber-50/50 p-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-[13px] leading-relaxed text-ink-700">
-              This conversation wasn&apos;t finished, so there is no review yet. End it now to get a summary and
-              rating.
-            </p>
-            <button
-              type="button"
-              onClick={() => void finishSession()}
-              disabled={ending}
-              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-ink-950 px-3.5 py-2 text-[13px] font-medium text-cream-50 transition-colors hover:bg-ink-800 disabled:opacity-60"
-            >
-              {ending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
-              {ending ? "Reviewing…" : "Finish & review"}
-            </button>
-          </div>
-        ) : null}
-
-        {session.summary || session.rating || session.endedAt ? (
-          <div className="mt-6 space-y-6 border-t border-cream-200 pt-6">
-            {session.summary ? <SessionSummaryBlock summary={session.summary} /> : null}
-            {session.rating ? (
-              <div className={session.summary ? "border-t border-cream-200 pt-6" : undefined}>
-                <SessionRatingBlock rating={session.rating} />
-              </div>
-            ) : session.endedAt ? (
-              <p className="text-[13px] text-ink-500">No AI rating was saved for this conversation.</p>
-            ) : null}
-          </div>
-        ) : null}
       </section>
 
-      <section className="card p-5 sm:p-7">
-        <div>
-          <h2 className="text-base font-semibold text-ink-950">Transcript</h2>
-          <p className="mt-0.5 text-[13px] text-ink-500">Every message and correction from this conversation.</p>
+      <section className="hud-panel animate-fade-up overflow-hidden p-5 [animation-delay:120ms] sm:p-7">
+        <div className="flex items-center gap-2.5">
+          <MessageSquareText className="h-4 w-4 text-arc-400" />
+          <div>
+            <h2 className="font-display text-[11px] font-semibold uppercase tracking-[0.18em] text-arc-200">
+              <span className="mr-2 text-arc-400/70">//</span>
+              Transcript
+            </h2>
+            <p className="mt-1 text-[13px] text-ink-300">Every message and correction from this conversation.</p>
+          </div>
         </div>
 
         {messages.length === 0 ? (
-          <p className="mt-4 text-[13px] text-ink-500">This conversation has no messages yet.</p>
+          <p className="mt-4 text-[13px] text-ink-400">This conversation has no messages yet.</p>
         ) : (
-          <div className="mt-5 space-y-5">
+          <div className="mt-5 space-y-6">
             {messages.map((message) => (
               <MessageBubble key={message.id} message={message} />
             ))}
@@ -219,11 +263,9 @@ export function SessionDetailScreen() {
       </section>
 
       <div className="flex justify-center pb-2">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-cream-300 bg-white px-4 py-2.5 text-sm font-medium text-ink-800 transition-colors hover:border-teal-600 hover:text-teal-900"
-        >
+        <Link href="/" className="hud-btn-primary px-5 py-3">
           Start a new conversation
+          <ArrowRight className="h-4 w-4" />
         </Link>
       </div>
     </div>

@@ -9,11 +9,11 @@ There are no accounts, no cloud sync, and no other users. Everything is stored l
 
 ## Quick start
 
-Requirements: **Node.js 24 or newer** (the app uses Node's built-in SQLite module) and npm.
+Requirements: **Node.js 24 or newer** (the app uses Node's built-in SQLite module) and **pnpm**.
 
 ```bash
-npm install
-npm run dev
+pnpm install
+pnpm dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
@@ -75,7 +75,7 @@ This design is for a personal app on your own machine. Do not expose this server
 | Setting | Default | Notes |
 | --- | --- | --- |
 | Database path | `data/maatalu.db` | Override with the `MAATALU_DB_PATH` environment variable. |
-| Dev server port | `3000` | `npm run dev -- -p 3001` to change. |
+| Dev server port | `3000` | `pnpm dev -- -p 3001` to change. |
 
 Model lists in Settings are examples only. Model names change often — type the exact model name from your provider's dashboard if it is not listed.
 
@@ -93,8 +93,8 @@ For a custom endpoint, the base URL must be the prefix before `/chat/completions
 ## Production build
 
 ```bash
-npm run build
-npm start
+pnpm build
+pnpm start
 ```
 
 Then open [http://localhost:3000](http://localhost:3000).
@@ -102,7 +102,7 @@ Then open [http://localhost:3000](http://localhost:3000).
 Other scripts:
 
 ```bash
-npm run typecheck
+pnpm typecheck
 ```
 
 ## Documentation
@@ -110,13 +110,13 @@ npm run typecheck
 - [`AGENTS.md`](AGENTS.md) — guide for coding agents working on this repo (rules, layout, conventions, verification).
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — request flows, AI layer, database schema, progress calculations, privacy model.
 - [`docs/API.md`](docs/API.md) — every local API route, request/response shape, and error behaviour.
-- [`docs/DESIGN.md`](docs/DESIGN.md) — the editorial design system and rules for adding UI.
+- [`docs/DESIGN.md`](docs/DESIGN.md) — the JARVIS-style HUD design system and rules for adding UI.
 - [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) — local setup, testing without a real API key (mock provider), verification checklist, cleanup.
 
 ## How it is built
 
 - **Next.js 16 (App Router) + React 19 + TypeScript**
-- **Tailwind CSS 4** with a small custom design system in `src/app/globals.css`
+- **Tailwind CSS 4** with a dark JARVIS / Iron Man–inspired HUD design system in `src/app/globals.css` (arc-reactor cyan, gold, glass panels, HUD gauges and animations)
 - **SQLite** through Node's built-in `node:sqlite` (`src/lib/db.ts`) — no native build step
 - **Zod** for validating AI settings and AI responses
 - Provider calls are made directly with `fetch` in `src/lib/ai/providers.ts`; no provider SDK is required

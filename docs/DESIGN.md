@@ -1,171 +1,216 @@
 # Design System
 
-Maatalu's UI is intentionally quiet and editorial. It was redesigned from an earlier "AI-generated" look to remove visual clichés and keep attention on the conversation and the numbers. The guiding idea: **warm paper, dark ink, one accent colour, real typography, no decoration that does not carry meaning.**
+Maatalu's UI is a dark, premium **JARVIS / Iron Man–inspired HUD**: deep navy-black glass panels, arc-reactor cyan for interaction, Iron Man gold for energy and emphasis, ember coral for corrections, signal green for success. The guiding idea: **a calm, high-tech cockpit that makes the conversation and your numbers feel alive — premium and cinematic, but still instantly readable.**
 
-## What "unslop" means here
+## Direction and guardrails
 
-Do **not** add any of the following back:
+Do **not** drift into generic "AI slop" or cluttered sci-fi:
 
-- Gradient or patterned page backgrounds, blur blobs, decorative grids, coloured glows.
-- Heavy or coloured shadows, floating/elevated cards, deeply rounded containers (`rounded-3xl`/`rounded-[2rem]`), nested cards inside cards.
-- Icon-in-a-coloured-rounded-square decorations, icon-only feature rows, or decorative emoji.
-- Uppercase micro-labels with wide letter-spacing ("YOUR PROGRESS", eyebrow pills, badges).
-- Pill soup: rounded-full status chips, rating pills, tone-coloured stat chips, rainbow skill bars.
-- Marketing hero sections on app screens; Talk opens directly on the practice setup.
-- Animations beyond a subtle fade; no bouncing/spring entrances (`animate-rise` was removed).
-
-If a new element feels like it needs decoration to look finished, use spacing, a hairline divider, or type hierarchy instead.
+- No pastel/rainbow palettes, no light editorial surfaces (cream/teal/coral tokens are gone).
+- No nested panels inside panels beyond the small stat tiles already shown inline; no `rounded-3xl`/pill soup.
+- No decorative emoji, no feature-marketing hero copy, no fake telemetry or numbers.
+- Motion is purposeful: orbit rings, a slow scanline inside panels, reactor pulse, bar growth/rise, fades. Never animate body text or layout-shifting elements.
+- Overlay effects (body scanlines/vignette, panel scanlines) are `pointer-events-none` and subtle.
+- Telugu text is never uppercase or letter-spaced and always uses `.telugu`.
 
 ## Tokens (`src/app/globals.css`)
 
-All colours and fonts are Tailwind v4 `@theme` tokens. Use token utilities (`bg-cream-50`, `text-ink-600`, `border-cream-200`, `bg-teal-700`, …) rather than arbitrary hex values, except the card surface `#fffdf9` which is baked into `.card`.
+All colours, fonts, motion tokens and keyframes are Tailwind v4 `@theme` tokens. Use token utilities (`bg-abyss`, `text-arc-200`, `border-arc-400/15`, `text-gold-300`, …) rather than raw hex values, except the small `#02131b` button text baked into `.hud-btn-primary` and a few gradient stop classes.
 
 ### Palette
 
 | Token family | Role | Key values |
 | --- | --- | --- |
-| `cream-50 … 400` | Paper background, surfaces, hairlines, muted borders | `cream-50 #faf8f3` (page), `cream-100 #f3efe6`, `cream-200 #e7e0d3` (hairlines), `cream-300 #d5ccba` (inputs/outlines), `cream-400 #b3a894` |
-| `ink-950 … 300` | Text and dark solid buttons | `ink-950 #1b1d1b` (primary text), `ink-900`, `ink-800`, `ink-700`, `ink-600 #5f6862` (secondary), `ink-500 #79817c` (meta/labels), `ink-400 #989f9a` (faint), `ink-300` (borders) |
-| `teal-50 … 900` | Single accent: primary actions, progress bars, links, active mobile nav, new-word callout | `teal-600 #256b64`, `teal-700 #1b5750` (bars, primary button), `teal-800 #164741`, `teal-900 #123934` |
-| `coral-50 … 700` | Corrections and error callouts | `coral-50`, `coral-200`, `coral-500 #bb5a43` (left border), `coral-700 #853a2a` |
-| `amber-50 … 800` | Hints, warnings, focus areas | `amber-50`, `amber-200`, `amber-500/600`, `amber-800` |
+| `void`, `abyss`, `panel`, `panel-2`, `line`, `line-2` | Page and panel surfaces, borders | `void #03080f` (page + body grid/radial glows), `abyss #050d16`, `panel #08141f`, `panel-2 #0c1d2c`, `line #143044` |
+| `arc-50 … 900` | Primary interaction accent: active nav, buttons, links, new words, gauges, chart bars, focus rings | `arc-100 #cff9ff`, `arc-200 #9df2ff`, `arc-300 #5fe7ff`, `arc-400 #2ed7ff` (glow), `arc-500 #0fbde8`, `arc-600 #0696bf`, `arc-700 #0a7494`, `arc-900 #0d3848` |
+| `gold-100 … 800` | Energy / level / primary CTA: level badge, "Start talking"/"End & review", streak, focus areas, hints, rating gauge | `gold-100 #fff0cc`, `gold-200 #ffdf9a`, `gold-300 #ffcb63`, `gold-400 #ffb53a`, `gold-500 #f59e1b`, `gold-600 #c97a0a` |
+| `ember-100 … 800` | Corrections, errors, delete hover, listening mic | `ember-200 #ffc2b8`, `ember-300 #ff9788`, `ember-400 #ff6b5b` (glow), `ember-500 #ef4438` |
+| `signal-300 … 800` | Success, online pulses, "What went well", "Words kept" stat | `signal-300 #8dffcf`, `signal-400 #3cf5aa` (glow), `signal-500 #10cf82` |
+| `ink-50 … 800` | Text on dark, dividers, muted borders | `ink-50 #f2fbff` (primary), `ink-100 #d8f2fb`, `ink-200 #aedbec`, `ink-300 #82bacf` (body secondary), `ink-400 #5f96ad` (meta/labels), `ink-500 #46758b` (faint/placeholder), `ink-600 #345869` |
 
-Contrast: body text is `ink-950`/`ink-900`; secondary text `ink-600`/`ink-500`; avoid using `ink-400` for essential text.
+Contrast: body text is `ink-100`/`ink-50`; secondary `ink-200`/`ink-300`; meta/labels `ink-400`; avoid `ink-500`/`ink-600` for essential copy.
 
 ### Typography
 
+Loaded via `next/font/google` in `src/app/layout.tsx` (self-hosted, CSS variables on `<html>`):
+
 | Token | Stack | Use |
 | --- | --- | --- |
-| `font-display` | Georgia, Iowan Old Style, Palatino Linotype, Book Antiqua, serif | Page titles (`h1`), big stat numbers, wordmark, session title |
-| `font-sans` (default) | Segoe UI Variable Text, Segoe UI, system-ui, … | All UI and body text |
-| `font-mono` | Cascadia Mono, SFMono-Regular, Consolas, … | Model names, base URLs, file paths |
-| `.telugu` | Noto Sans Telugu, Gautami, Nirmala UI, Segoe UI | Every Telugu string (correction explanations, hints, meanings, comments). Has line-height 1.8. |
+| `font-display` | Orbitron → Bahnschrift/Segoe UI | Page titles (`h1`, 24–32px, `font-bold tracking-wide`), section headings (`text-[11px] uppercase tracking-[0.18em]`), buttons, big stat numbers, wordmark |
+| `font-sans` (default) | Rajdhani → Segoe UI/system-ui | Body copy, descriptions, inputs, chat messages (~15px, weight 500/600) |
+| `font-mono` | JetBrains Mono → Cascadia Mono/Consolas | Micro-labels (`.hud-label`), timers, meta lines, model names, URLs, examples, small chips |
+| `.telugu` | Noto Sans Telugu → Gautami/Nirmala UI | Every Telugu string (hints, correction explanations, meanings, coach comments). Line-height 1.85. |
 
-Scale in practice: page title `text-3xl` (30px) `font-display tracking-tight`; big numbers `font-display text-3xl`–`text-4xl`; section heading `text-base font-semibold` (card titles) or `text-[13px] font-semibold` (inner labels, normal case, no tracking); body `text-sm`/`text-[15px]`; meta `text-xs`/`text-[13px]` in `ink-500`/`ink-600`.
+`.hud-label` = JetBrains Mono 10px uppercase, letter-spacing 0.22em, cyan-tinted. Use it for panel eyebrows/meta rather than body copy.
 
 ### Shape, borders, elevation
 
-- `.card` — `border: 1px solid cream-200; background: #fffdf9; border-radius: 0.75rem` (12px). No shadow. Everything sits flat on `cream-50`.
-- Buttons and inputs: `rounded-lg` (8px); compact text buttons/links `rounded-md`/`rounded`.
-- User chat bubble is the one expressive shape: `rounded-2xl rounded-br-md bg-ink-950 text-cream-50`.
-- Callouts (correction, hint, new words): `rounded-r-md border-l-2 … py-2 pl-3.5 pr-3` with a very light tinted background (`coral-50/60`, `amber-50/60`, `teal-50/50`).
-- Dividers: `border-cream-200` hairlines; lists use `divide-y divide-cream-200`.
+- **`.hud-panel`** — glass gradient (`panel` → `abyss`), 1px `rgba(95,231,255,0.14)` border, 6px radius, inset top highlight + deep drop shadow, `backdrop-filter: blur(12px)`, and glowing cyan corner brackets on top-left/bottom-right (`::before`/`::after`). `.hud-panel-quiet` dims brackets to 40%.
+- **`.scanline`** — absolutely positioned 1px cyan light bar that sweeps a panel top→bottom over 7s (`scan-y`). Panels with it must be `relative overflow-hidden`.
+- **`.hud-grid-bg`** — faint 22px cyan grid (used on the activity chart).
+- **`.hud-skeleton`** — shimmering dark panel placeholder for page loading.
+- **`.scroll-slim`** — thin cyan-tinted scrollbar for message lists/word bank.
+- Small tiles/chips/callouts: `rounded`/`rounded-md` (4–6px). Cards are `rounded-lg` only for hero blocks. Never exceed 12px radius on panels.
+- Dividers: `border-arc-400/10`–`/15`; lists `divide-y divide-arc-400/10`; stat grids `gap-px bg-arc-400/10` with cells `bg-abyss/55`.
+
+### Buttons
+
+- `.hud-btn-primary` — cyan gradient (`arc-200 → arc-400 → arc-500`), dark text `#02131b`, Orbitron 12px bold uppercase tracking 0.14em, radius 4px, cyan glow shadow; lifts on hover; disabled at 35% opacity/saturation.
+- `.hud-btn-gold` — gold gradient, dark brown text, gold glow. Use for primary conversation CTAs ("Start talking", "End & review", "Finish & review", empty-state CTA).
+- `.hud-btn-ghost` — translucent dark with cyan border/text, cyan glow on hover; secondary actions ("Test connection", "Export backup", "Read transcript").
+- Compact text/icon buttons use `font-mono text-[10px] uppercase tracking-[0.14em]` with border + tinted background on hover. Destructive hover uses `ember-*`.
+
+### Inputs
+
+- `.hud-input` — dark translucent field (`rgba(4,13,21,0.75)`), 1px cyan-tinted border, radius 4px, inner shadow, cyan border + glow on `:focus`. `<select>` options use dark background. Apply directly or via `className="hud-input …"`.
+
+### Callouts
+
+- `.hud-callout` — base flex row (`gap 0.55rem`, radius 4px, 1px border, 12px text) with tone modifiers:
+  - `.hud-callout-arc` — info/neutral cyan
+  - `.hud-callout-gold` — warnings, notices, hints
+  - `.hud-callout-ember` — errors, corrections
+  - `.hud-callout-signal` — success/connection ok
 
 ### Motion
 
-- `.fade-in` — 0.2s opacity fade for new chat messages and the typing indicator.
-- `.typing-dot` — three small bouncing dots in `ink-400`.
-- `.listening-ring` — coral pulse ring around the active mic button.
-- Skill bars animate width over 500ms.
-- `prefers-reduced-motion: reduce` disables `fade-in`, `listening-ring`, `typing-dot` and sets scroll-behavior to auto. Keep these rules if you add motion.
+Defined in `globals.css` and exposed as Tailwind `animate-*` utilities where useful:
+
+- `fade-up` (`animate-fade-up`, 0.55s ease-out) — screen/section entry, staggered with `[animation-delay:…]`.
+- `fade-in` (`animate-fade-in`, 0.35s) — typing indicator/transient callouts.
+- `scan-y` (`.scanline`, `animate-scan`) — panel scan sweep.
+- `spin` slow / `spin-rev` — arc-reactor segmented rings (`.reactor-spin-slow`, `.reactor-spin-rev`).
+- `reactor-pulse` (`.reactor-core`, `.reactor-glow-pulse`, `animate-core`) — core breathing glow.
+- `shimmer` (`.hud-skeleton`, `animate-shimmer`) — loading skeleton.
+- `bar-grow` (`animate-bar-grow`, scaleX) — skill/accuracy bars grow on mount.
+- `bar-rise` (`animate-bar-rise`, scaleY) — 14-day chart bars rise on mount (staggered `animationDelay`).
+- `pulse-dot` (`animate-pulse-dot`) — online/status dots.
+- `pulse-ring` (`.listening-ring`) — ember pulse around active mic.
+- `dot-bounce` (`.typing-dot`) — three cyan bouncing typing dots.
+- `gauge-fill` (`.gauge-arc` + `.gauge-arc-glow`) — radial gauge stroke animates to `--dash-to` via `stroke-dashoffset`.
+- `flicker` — available token, use sparingly.
+- `prefers-reduced-motion: reduce` collapses all animation/transition durations to 0.001ms, forces one iteration, hides `.scanline` and sets `scroll-behavior: auto`. Keep these rules if you add motion.
 
 ## Layout and navigation (`app-shell.tsx`)
 
-- Max width `max-w-3xl` (768px) centered, `px-5 sm:px-6`; main padding `pt-7 pb-24 sm:pb-14 sm:pt-10` (bottom padding leaves room for mobile nav).
-- Sticky header (`h-14`) with `bg-cream-50/95 backdrop-blur` and a bottom hairline: serif "Maatalu" wordmark + hidden-on-mobile "Telugu → English" text; desktop nav is plain text links with a 2px bottom border for the active route (`border-ink-950 font-semibold`).
-- Mobile (`< sm`) uses a fixed bottom nav bar with small lucide icons (Talk, Progress, Settings); active item is `font-semibold text-teal-800`. It respects `env(safe-area-inset-bottom)`.
-- No sidebars, no breadcrumbs, no page-level tabs.
+- Full-height flex column; sticky header (`z-40`, `h-16`, `bg-void/80 backdrop-blur-xl`) with a top gradient cyan hairline, brand = small rotating-on-hover `ArcReactor` + Orbitron "MAATALU" glow wordmark + mono "Telugu // English Core".
+- Desktop nav (`hidden sm:flex`): numbered links `01 Talk`, `02 Progress`, `03 Settings` (Orbitron 11px uppercase tracking 0.2em); active route is `arc-200` with a glowing 2px cyan underline; plus a `Local Core` pulse-dot status at `lg+`.
+- Main container: `max-w-5xl`, `px-5 sm:px-8`, `pt-8 sm:pt-10`, `pb-28 sm:pb-16`. Individual screens constrain themselves (`max-w-3xl` for Talk/Settings/detail, full width for Progress).
+- Mobile (`< sm`): fixed bottom nav (`bg-void/85 backdrop-blur-xl`, top cyan border) with lucide icons + small display labels; active item glows cyan with a top indicator line; respects `env(safe-area-inset-bottom)`.
+- Footer (`hidden sm:block`): hairline top border with two mono status captions ("Maatalu // Personal English Protocol", "Data stays on this machine").
+- Global body: fixed dark void with faint cyan/amber radial glows + 52px cyan grid, plus a fixed `body::after` scanline/vignette overlay (`z-60`, `pointer-events-none`).
+
+## Shared HUD primitives (`components/hud.tsx`)
+
+- **`ArcReactor({ size?, className? })`** — decorative inline SVG arc reactor: dashed/segmented outer rings rotating slowly, counter-rotating gold + cyan inner rings, 8 coil notches, pulsing glowing core. Used in header (38px), Talk setup hero (176px), summary/detail/empty states (~70–190px). `aria-hidden`.
+- **`RadialGauge({ value, max?, display, label, sublabel?, size?, tone?, className? })`** — circular SVG gauge (`tone: "arc" | "gold" | "ember"`), tick ring, glowing animated progress arc, centered Orbitron readout + HUD label + optional sublabel. Used for level overall (`gold`, size 136) in Progress and SessionRatingBlock (size 132).
 
 ## Component inventory
 
 ### `skill-bar.tsx`
 
-Props: `label: string`, `value: number`, `max?: number` (default 5). Renders a label/value row (`value` integer as-is, otherwise 1 decimal, with muted `/ max`) and a 6px `cream-200` track with a single `teal-700` fill. No tone/colour prop — all bars are teal.
+Props: `label: string`, `value: number`, `max?: number` (default 5). HUD label + mono `value / max`, then a 6px cyan-bordered track with a cyan gradient fill (`arc-600 → arc-400 → arc-200`, glow) that animates width via `animate-bar-grow`.
 
 ### `message-bubble.tsx`
 
-- **User**: right-aligned dark ink bubble, max 85%/75% width, whitespace preserved.
-- **Coach**: plain flow text — small "Coach" label row with a right-aligned "Listen" text button (only when `onSpeak` is passed), then the message text at `max-w-[62ch]`. No avatar, no bubble.
-- **Callouts under the coach message** in order: `hintTelugu` (amber, "Hint · సూచన" with lightbulb), `correction` (coral, "Correction · {category}", struck-through original, bold corrected, Telugu explanation), `newWords` (teal, term + Telugu meaning + example), `suggestedReplies` (outline `rounded-lg` buttons, only when `onSuggest` is passed; disabled via `suggestionsDisabled`).
-- Props: `message`, `onSpeak?`, `onSuggest?`, `suggestionsDisabled?`. Used in chat and in session detail (without handlers there).
+- **User**: right-aligned; HUD eyebrow "You // Learner" in gold; gold-tinted gradient bubble (`rounded-md rounded-br-none`, gold border, gold glow), max 88%/78% width.
+- **Coach**: full-width glass block (`rounded-md`, cyan border/tint) with header row: pulsing cyan dot + Orbitron "J.A.R.V.I.S." + mono "Coach", right-aligned "Listen" button (only when `onSpeak` passed). Message text `max-w-[64ch]`.
+- **Callouts under the coach message** in order:
+  - `hintTelugu` — gold callout, "Hint // సూచన" with lightbulb, `.telugu` text.
+  - `correction` — ember callout, "Correction" with triangle icon + category chip, `was` struck original, `now` bold corrected, `.telugu` explanation.
+  - `newWords` — arc callout "New Lexicon" with book icon, term + Telugu meaning + example.
+  - `suggestedReplies` — compact corner-arrow chips (arc border, cyan hover glow), only when `onSuggest` passed; disabled via `suggestionsDisabled`.
+- Props: `message`, `onSpeak?`, `onSuggest?`, `suggestionsDisabled?`. Used in chat and session detail (without handlers there).
 
 ### `session-review.tsx`
 
 Shared review blocks used by the Talk summary stage and the session detail page:
 
-- `SessionSummaryBlock({ summary })` — "Summary" label + paragraph; two-column (`sm:grid-cols-2`) "What went well" (teal, check icons) and "Next time, focus on" (amber, target icons) lists with friendly empty fallbacks.
-- `SessionRatingBlock({ rating })` — "Estimated level" label + note, bordered level box (`A1`…`C1`) and overall `/ 5`; 2-column skill bars (Grammar, Vocabulary, Fluency, Task completion); Telugu comment in a soft cream panel.
+- `SessionSummaryBlock({ summary })` — HUD label "Debrief // Summary" + paragraph; two-column (`sm:grid-cols-2`) panels: "What went well" (signal green, `CircleCheck`) and "Next time, focus on" (gold, `Target`) with glowing dot lists and friendly empty fallbacks.
+- `SessionRatingBlock({ rating })` — HUD label "Estimated level", gold level tile (`A1`…`C1`) + rubric note, right-side `RadialGauge` (`gold`, `/ 5`); 2-column `SkillBar`s (Grammar, Vocabulary, Fluency, Task completion); Telugu coach note in a gold-accented panel (`Coach note // తెలుగు`).
 
 ### Screen anatomy
 
 #### Talk — setup (`talk-screen.tsx`)
 
-- Plain header: serif "Talk" title + one-line subtitle.
-- If AI settings are missing/incomplete: a flat amber callout pointing to Settings (link).
-- Mode picker: 4 selectable cards (Free talk, Roleplay, Guided topic, Smart practice) — border highlight + radio-style selection, title + one-line description, no icons.
-- Level: 3-segment control (Beginner A1–A2, Intermediate B1, Advanced B2+).
-- Topic: chips/buttons for roleplay or guided topic lists; free/adaptive show no topic picker (derived via `topicForMode`).
-- Footer row: provider/model summary (or link to Settings) + primary "Start talking" button; error callout above.
-- Loading state: two pulsing cream skeleton blocks.
+- Hero header: glass gradient panel with glowing cyan `ArcReactor` on the right (`sm+`), "Maatalu Core // Standby" pulse label, Orbitron title "Start a conversation" with cyan glow word, one-line `.telugu` subtitle.
+- If AI settings are missing/incomplete: gold callout "Connect your own AI first" + ghost "Open Settings" link.
+- Setup panel (`.hud-panel`): "// How do you want to practise?" heading + provider/model/Change mono link.
+- Mode picker: 2×2 selectable cards (Free talk, Roleplay, Guided topic, Smart practice) with icon tile, display title, description, cyan border/glow + dot when selected.
+- Topic: `<select class="hud-input">` for roleplay/guided lists; inline note for free/adaptive (derived via `topicForMode`).
+- Level: 3-segment control in a bordered dark track (Beginner A1–A2, Intermediate B1, Advanced B2+), selected segment cyan-tinted/glowing.
+- Footer row: privacy note + gold "Start talking" button (spinner while starting); error callout above.
+- Loading state: two `.hud-skeleton` blocks.
 
 #### Talk — chat
 
-- Slim header row: mode · level meta, serif session topic title, elapsed clock (`tabular-nums`), dark "End & review" button.
-- Chat card fits the viewport: `card flex h-[calc(100dvh-16rem)] min-h-[320px] flex-col overflow-hidden sm:h-[calc(100dvh-14rem)]`. Keep this so the page does not scroll at short window heights (~626px).
-- Card header strip: "AI coach" + right-side "Auto-speak" text toggle (teal when on) and a listening indicator.
-- Scrollable messages area (`.scroll-slim`) with `MessageBubble`s; typing indicator while waiting.
-- Transient notice/error callouts, standalone hint callout with dismiss, then composer: textarea (Enter sends, Shift+Enter newline), mic button (coral pulse ring while listening; disabled if unsupported), send button. Suggestion buttons fill/send the draft.
+- Slim header row: HUD meta (mode // level), Orbitron session topic, mono clock chip with `Clock` icon, gold "End & review" button.
+- Chat panel fits the viewport: `hud-panel flex h-[calc(100dvh-17rem)] min-h-[340px] flex-col overflow-hidden sm:h-[calc(100dvh-15rem)]` with a sweeping `.scanline`. Keep it so the page does not scroll at short window heights (~626px).
+- Panel header strip: pulsing dot + "AI Coach // Online"; right-side "Voice on/off" toggle (cyan glowing when on) controlling auto-speak.
+- Scrollable messages area (`.scroll-slim`) with `MessageBubble`s; `TypingBubble` ("J.A.R.V.I.S." + three glowing cyan dots) while waiting.
+- Composer footer: notice/error/voice-error callouts, dismissible standalone Telugu hint callout, interim transcript line, then mic button (ember pulse ring while listening), `.hud-input` textarea (Enter sends, Shift+Enter newline), cyan gradient send button. Below: "Hint in Telugu" gold ghost chip + keyboard hint.
 - Ending asks `window.confirm` if there was at least one user turn.
 
 #### Talk — summary
 
-- Header: "Session complete" label, serif topic, date/time meta.
-- Stats strip: 3 cells divided by hairlines (`gap-px bg-cream-200`) — practice time, turns, corrections — with serif numbers.
-- Review card: warning callout (if the AI review failed), `SessionSummaryBlock`, divider, `SessionRatingBlock` (or a plain "no AI rating was saved" note).
-- Action row: "Start a new conversation", "Read transcript" link to `/sessions/[id]`, "View progress" link.
+- Header: signal pulse label "Session complete // Debrief ready", Orbitron topic, mono date/duration meta.
+- Panel with `.scanline`: warning callout (if AI review failed), 3-column stat tiles (Your turns cyan, Corrections gold, Practice time cyan) with glowing display numbers, then `SessionSummaryBlock`, divider, `SessionRatingBlock` (or a calm "no AI rating was available" note).
+- Action row: cyan "Practise again", ghost "Read transcript" link to `/sessions/[id]`, "View progress →" text link.
 
 #### Settings (`settings-screen.tsx`)
 
-- Header "AI settings" + short privacy note.
-- Provider list: 6 radio-style stacked options (native radio input styled as a bordered row) with label + description; selecting a provider resets model/base URL to that preset and clears the key.
-- Form fields: model (input + example model chips if preset has models), API key (password input with show/hide eye; hidden/noted when not required), base URL (monospace; prefilled preset URL, editable).
-- Actions: "Test connection" (outline, shows spinner and inline success/error result) and "Save settings" (primary). "Remove saved settings" as a plain destructive text button at the bottom.
-- Key handling notes as a plain info section. Feedback uses flat callouts (`rounded-lg border`), not toasts.
+- Header: HUD label "System Config // AI Uplink", title "AI settings" with glowing "settings", short description; max-w-3xl.
+- Main panel: "// Provider" heading + preset description + "Saved" signal chip.
+- Provider list: 2-col radio-style cards with numbered/checked square tile, display label + description (OpenAI, Anthropic, Gemini, OpenRouter, Custom, Ollama); selecting resets model/base URL to preset and clears key.
+- Fields (`.hud-input`, mono for model/key/URL): model with `datalist` + example model chips, API key (password with eye toggle; optional for Ollama/custom), base URL with helper text.
+- Feedback callouts: error (ember), info (arc), test result (signal ok / ember failed with "Connection works/failed").
+- Actions: cyan "Save settings", ghost "Test connection" (spinner + inline result), mono destructive "Remove saved settings" on the right.
+- Key-safety notes panel (`.hud-panel-quiet`) with signal shield icon and 4 pillars incl. `data/maatalu.db` code chip.
 
 #### Progress (`progress-screen.tsx`)
 
-- Header: serif "Progress" + explanatory line; outline "Export backup" button with download/spinner icon.
-- Empty state (no sessions with user turns): centered card inviting the first conversation, link to Talk.
-- Stats card: 4 cells (2 cols on mobile, 4 on `sm+`) separated by hairlines — Conversations, Practice time, Current streak, Words kept — serif numbers + small suffix + hint line. No icons.
+- Header: HUD label "Telemetry // Progress Core", title "Your progress" with glowing "progress", explanatory line; ghost "Export backup" button.
+- Empty state (no sessions): `.hud-panel` with `.scanline`, centered `ArcReactor`, HUD label "System idle // Awaiting first session", headline, copy, gold CTA link to Talk.
+- Stats panel: 4 cells (2 cols mobile, 4 `sm+`) separated by 1px cyan hairlines — Conversations, Practice time, Current streak (gold), Words kept (signal) — each with tiny icon, HUD label, glowing Orbitron number + suffix, hint.
 - Level estimate + Speaking accuracy side by side at `md+`:
-  - Level: bordered level box (`A1`…), average `/ 5`, 2-col skill bars, rubric disclaimer; or a soft note when there are no ratings.
-  - Accuracy: big serif corrections-per-100 number + inline 3-col Words/Turns/Fixes strip under a hairline + explanatory note.
-- Daily practice card: 14 solid `teal-700` bars (zero days = 1px `cream-300` line), labels every other day on mobile, title tooltip with minutes/sessions.
-- Mistakes to watch + Word bank side by side at `md+`: `divide-y` rows, latest example with struck original + corrected + Telugu; word bank scrollable (`max-h-[420px] scroll-slim`) with "seen ×N" plain text.
-- Recent conversations card: `divide-y` link rows (hover `bg-cream-50`), topic, meta line (mode · level · relative time · duration · turns · corrections), 2-line summary clamp, right side rating `A2 · 3.6/5` in plain text + arrow. In-progress sessions marked with small amber text.
-- Loading skeleton: cream pulse blocks. Error state: centered card with "Try again".
+  - Level: `RadialGauge` (overall `/ 5`, gold) + gold level tile + rated-session count + 4 `SkillBar`s + rubric disclaimer; or arc-tinted note when no ratings.
+  - Accuracy: glowing big Orbitron corrections-per-100 number, arc→gold gradient bar, 3-col Words/Turns/Fixes strip under hairline, explanatory note.
+- Daily practice panel: `.hud-grid-bg` chart box, 14 cyan gradient bars with glow rising via `animate-bar-rise` (staggered; zero days = 1px cyan/25 line, hover turns gold), mono labels every other day on mobile, tooltip with minutes/sessions, total-minutes chip.
+- Mistakes to watch + Word bank side by side at `md+`: `divide-y divide-arc-400/10`; mistake category heading in ember with glowing dot + mono fix count, latest example `was` struck ember / `now` bold ink / `.telugu` explanation. Word bank scrollable (`max-h-[420px] scroll-slim`) with cyan-bold term, mono "seen ×N" chip, `.telugu` meaning, example.
+- Recent conversations panel: `divide-y` link rows (hover `bg-arc-400/[0.045]`), display topic, mono meta line, 2-line summary clamp, right side gold rating chip `A2 · 3.6/5` + arrow; in-progress sessions get a gold "In progress" chip.
+- Loading skeleton: `.hud-skeleton` blocks. Error state: centered `.hud-panel` with `ArcReactor`, message and cyan "Try again".
 
 #### Session detail (`session-detail-screen.tsx`)
 
-- Top row: "← Progress" back link and a plain "Delete conversation" text button (confirm before delete; navigates to `/progress`).
-- Review card: meta line (mode · level · "In progress"), serif `h1` topic, date/duration/turns/corrections line; error/warning callouts; if unfinished, an amber bordered panel with "Finish & review"; then `SessionSummaryBlock` / `SessionRatingBlock` separated by hairlines (or "No AI rating was saved").
-- Transcript card: "Transcript" heading + one-line sub, then `MessageBubble` list (no speak/suggest handlers).
-- Footer: centered outline "Start a new conversation" link.
+- Top row: mono "← Progress" back link and mono "Delete conversation" text button (ember hover, confirm before delete → `/progress`).
+- Review panel (`.hud-panel` with `.scanline` and faint `ArcReactor` top-right): HUD meta (mode // level // In progress), Orbitron topic, mono date/duration/turns/corrections, 3-col stat tiles (turns/corrections/time), error/warning callouts; if unfinished, gold panel with "Finish & review"; then `SessionSummaryBlock` / `SessionRatingBlock` separated by cyan hairlines (or "No AI rating was saved" note).
+- Transcript panel: `MessageSquareText` icon + "// Transcript" heading and sub, then `MessageBubble` list (no speak/suggest handlers).
+- Footer: centered cyan "Start a new conversation" link.
 
 ## Interaction patterns
 
-- Primary action: solid `ink-950` with `text-cream-50` (chat "End & review", setup "Start talking") or solid `teal-700` with white text (empty-state CTA). Secondary: white/outline with `border-cream-300`, hover `border-teal-600 text-teal-900`. Destructive: plain text `hover:text-coral-700`.
-- Inputs: `rounded-lg border border-cream-300 bg-white px-3 py-2.5 text-sm`, focus `border-teal-600 ring-2 ring-teal-600/15`.
-- Errors: inline flat callout with `AlertCircle`, `rounded-lg border border-coral-200 bg-coral-50/60 px-3 py-2 text-xs text-coral-700` (amber variant for warnings/info).
-- Loading: `Loader2` spinner (`animate-spin`) inside buttons; cream skeleton blocks for page loads.
+- Primary action: `.hud-btn-primary` (cyan) on Settings/retry/transcript/empty progress; `.hud-btn-gold` for conversation flow CTAs (Start talking, End & review, Finish & review, Practise again). Secondary: `.hud-btn-ghost`. Destructive: mono text with ember hover; full delete confirm.
+- Inputs: `.hud-input`; focus is cyan border + outer glow; selects need dark option backgrounds (already in `globals.css`).
+- Loading: `Loader2` spinner (`animate-spin`) inside buttons; `.hud-skeleton` blocks for page loads.
 - Confirmations: native `window.confirm` for ending with turns and deleting a session.
-- Empty states are plain sentences inside the card, not illustrations.
+- Empty states use short calm sentences plus the `ArcReactor` motif where space allows (Progress empty state, error panels), not filler illustrations.
 
 ## Accessibility and responsiveness
 
 - Use semantic landmarks (`header`, `main`, `nav`, `section`), `aria-current="page"` on active nav, `aria-pressed` on toggles, and labels/`sr-only` text for icon-only controls (mic, send, dismiss).
-- Mobile-first: single column by default; two-column layouts turn on at `sm`/`md`; the mobile bottom nav is the only fixed element (besides the sticky header).
-- Maintain visible focus styles via Tailwind focus utilities; do not remove outlines without a replacement.
+- Decorative SVGs/scanlines get `aria-hidden` and `pointer-events-none`.
+- Mobile-first: single column by default; two-column layouts turn on at `sm`/`md`; the mobile bottom nav is the only fixed element besides the sticky header.
+- Maintain visible focus styles; cyan focus rings via `.hud-input:focus` or Tailwind focus utilities; do not remove outlines without a replacement.
 - Telugu text always gets `.telugu`; never uppercase or letter-space it.
-- Respect reduced motion.
+- Respect reduced motion; never rely on animation alone to convey state (e.g. selected cards also change border/text/dot).
 
 ## Checklist for new UI
 
-1. Uses tokens, not raw hex (except `.card` background).
-2. Flat on the page — no nested cards, no shadows, no gradients.
-3. Icons are functional and small (14–20px); no icon boxes.
-4. Normal-case labels; serif only for titles and key numbers.
-5. Lists use hairline dividers; stats use hairline grids.
-6. Telugu strings have `.telugu`.
-7. Works at 360px wide and at ~626px tall without breaking the chat layout.
-8. Reuses `MessageBubble`, `SessionSummaryBlock`, `SessionRatingBlock`, `SkillBar` instead of duplicating them.
+1. Uses tokens, not raw hex (the few exceptions in `globals.css` / gradient stops).
+2. Wraps content in `.hud-panel` (with `.scanline` only where it won't obscure controls), uses `.hud-label` for eyebrows/meta and `.hud-btn-*`/`.hud-input` for controls.
+3. Icons are functional and small (14–18px) in cyan/gold/ember/signal tones; avoids padding icon tiles except mode/provider pickers and the level badge.
+4. Display headings/labels use Orbitron intentionally; body copy uses Rajdhani at readable sizes (≥13px meta, 15px body); Telugu strings have `.telugu`.
+5. Lists use cyan hairline dividers; stat grids use `gap-px bg-arc-400/10`.
+6. All animations respect the reduced-motion block; no new continuous animations on text inputs or buttons.
+7. Works at 360px wide and at ~626px tall without breaking the chat layout; overlays never block clicks.
+8. Reuses `ArcReactor`, `RadialGauge`, `MessageBubble`, `SessionSummaryBlock`, `SessionRatingBlock`, `SkillBar` instead of duplicating them.

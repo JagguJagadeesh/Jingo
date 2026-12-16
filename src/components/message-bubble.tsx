@@ -1,4 +1,4 @@
-import { Lightbulb, Volume2 } from "lucide-react";
+import { BookOpen, CornerDownRight, Lightbulb, TriangleAlert, Volume2 } from "lucide-react";
 
 import { categoryLabels } from "@/lib/ai/presets";
 import type { Message } from "@/lib/types";
@@ -13,8 +13,9 @@ interface MessageBubbleProps {
 export function MessageBubble({ message, onSpeak, onSuggest, suggestionsDisabled }: MessageBubbleProps) {
   if (message.role === "user") {
     return (
-      <div className="fade-in flex justify-end">
-        <div className="max-w-[85%] rounded-2xl rounded-br-md bg-ink-950 px-4 py-2.5 text-[15px] leading-relaxed text-cream-50 sm:max-w-[75%]">
+      <div className="animate-fade-up flex flex-col items-end gap-1.5">
+        <span className="hud-label text-[8px] tracking-[0.24em] text-gold-300/70">You // Learner</span>
+        <div className="max-w-[88%] rounded-md rounded-br-none border border-gold-400/35 bg-gradient-to-br from-gold-400/[0.16] via-gold-400/[0.07] to-transparent px-4 py-2.5 text-[15px] leading-relaxed text-ink-50 shadow-[0_0_28px_-12px_rgba(255,181,58,0.55)] sm:max-w-[78%]">
           <p className="whitespace-pre-wrap break-words">{message.content}</p>
         </div>
       </div>
@@ -22,61 +23,83 @@ export function MessageBubble({ message, onSpeak, onSuggest, suggestionsDisabled
   }
 
   return (
-    <div className="fade-in min-w-0">
-      <div className="flex items-baseline justify-between gap-3">
-        <p className="text-xs font-semibold text-ink-500">Coach</p>
-        {onSpeak ? (
-          <button
-            type="button"
-            onClick={() => onSpeak(message.content)}
-            className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs text-ink-400 transition-colors hover:text-teal-800"
-            title="Read this aloud"
-          >
-            <Volume2 className="h-3.5 w-3.5" />
-            Listen
-          </button>
-        ) : null}
+    <div className="animate-fade-up min-w-0">
+      <div className="relative rounded-md border border-arc-400/14 bg-arc-400/[0.035] px-4 py-3.5">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <span className="h-1.5 w-1.5 rounded-full bg-arc-400 text-arc-400 shadow-[0_0_8px_#2ed7ff] animate-pulse-dot" />
+            <span className="font-display text-[10px] font-semibold uppercase tracking-[0.22em] text-arc-300">
+              J.A.R.V.I.S.
+            </span>
+            <span className="hud-label text-[8px] tracking-[0.2em] text-ink-500">Coach</span>
+          </div>
+          {onSpeak ? (
+            <button
+              type="button"
+              onClick={() => onSpeak(message.content)}
+              className="inline-flex items-center gap-1.5 rounded border border-transparent px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.16em] text-ink-400 transition-all hover:border-arc-400/30 hover:bg-arc-400/10 hover:text-arc-200"
+              title="Read this aloud"
+            >
+              <Volume2 className="h-3.5 w-3.5" />
+              Listen
+            </button>
+          ) : null}
+        </div>
+        <p className="mt-2 max-w-[64ch] whitespace-pre-wrap break-words text-[15px] leading-relaxed text-ink-50">
+          {message.content}
+        </p>
       </div>
-      <p className="mt-1 max-w-[62ch] whitespace-pre-wrap break-words text-[15px] leading-relaxed text-ink-900">
-        {message.content}
-      </p>
 
       {message.hintTelugu ? (
-        <div className="mt-3 rounded-r-md border-l-2 border-amber-500/70 bg-amber-50/60 py-2 pl-3.5 pr-3">
-          <p className="flex items-center gap-1.5 text-xs font-semibold text-amber-800">
-            <Lightbulb className="h-3.5 w-3.5" />
-            Hint · సూచన
+        <div className="animate-fade-up mt-2.5 rounded-md border border-gold-400/30 bg-gold-400/[0.07] px-3.5 py-2.5">
+          <p className="flex items-center gap-1.5 font-display text-[10px] font-semibold uppercase tracking-[0.18em] text-gold-300">
+            <Lightbulb className="h-3.5 w-3.5 drop-shadow-[0_0_6px_rgba(255,181,58,0.7)]" />
+            Hint // సూచన
           </p>
-          <p className="telugu mt-1 text-sm text-amber-900">{message.hintTelugu}</p>
+          <p className="telugu mt-1 text-sm text-gold-100">{message.hintTelugu}</p>
         </div>
       ) : null}
 
       {message.correction ? (
-        <div className="mt-3 rounded-r-md border-l-2 border-coral-500 bg-coral-50/60 py-2.5 pl-3.5 pr-3">
-          <p className="text-xs text-coral-700">
-            <span className="font-semibold">Correction</span>
-            <span className="text-coral-600/80"> · {categoryLabels[message.correction.category]}</span>
-          </p>
-          <p className="mt-1.5 text-[13px] leading-relaxed text-coral-700/80">
-            <span className="line-through decoration-coral-400/70">{message.correction.original}</span>
-          </p>
-          <p className="mt-0.5 text-sm font-medium leading-relaxed text-ink-950">{message.correction.corrected}</p>
-          <p className="telugu mt-1.5 text-[13px] text-ink-700">{message.correction.explanationTelugu}</p>
+        <div className="animate-fade-up mt-2.5 rounded-md border border-ember-400/30 bg-ember-400/[0.07] px-3.5 py-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="flex items-center gap-1.5 font-display text-[10px] font-semibold uppercase tracking-[0.18em] text-ember-300">
+              <TriangleAlert className="h-3.5 w-3.5 drop-shadow-[0_0_6px_rgba(255,107,91,0.7)]" />
+              Correction
+            </p>
+            <span className="rounded border border-ember-400/35 bg-ember-400/10 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.14em] text-ember-200">
+              {categoryLabels[message.correction.category]}
+            </span>
+          </div>
+          <div className="mt-2 space-y-1 text-sm leading-relaxed">
+            <p className="text-[13px] text-ember-300/85">
+              <span className="mr-1.5 font-mono text-[10px] uppercase tracking-wider text-ember-400/80">was</span>
+              <span className="line-through decoration-ember-400/60">{message.correction.original}</span>
+            </p>
+            <p className="font-semibold text-ink-50">
+              <span className="mr-1.5 font-mono text-[10px] font-medium uppercase tracking-wider text-arc-400">now</span>
+              {message.correction.corrected}
+            </p>
+            <p className="telugu pt-1 text-[13px] text-ink-200">{message.correction.explanationTelugu}</p>
+          </div>
         </div>
       ) : null}
 
       {message.newWords.length > 0 ? (
-        <div className="mt-3 rounded-r-md border-l-2 border-teal-600/60 bg-teal-50/50 py-2.5 pl-3.5 pr-3">
-          <p className="text-xs font-semibold text-teal-800">New words</p>
-          <div className="mt-1.5 space-y-1.5">
+        <div className="animate-fade-up mt-2.5 rounded-md border border-arc-400/22 bg-arc-400/[0.055] px-3.5 py-3">
+          <p className="flex items-center gap-1.5 font-display text-[10px] font-semibold uppercase tracking-[0.18em] text-arc-200">
+            <BookOpen className="h-3.5 w-3.5" />
+            New Lexicon
+          </p>
+          <div className="mt-2 space-y-2">
             {message.newWords.map((word, index) => (
               <div key={`${word.term}-${index}`} className="text-sm">
-                <p className="text-ink-900">
-                  <span className="font-medium">{word.term}</span>
-                  <span className="telugu ml-2 text-[13px] text-ink-600">— {word.meaningTelugu}</span>
+                <p className="text-ink-50">
+                  <span className="font-semibold text-arc-100">{word.term}</span>
+                  <span className="telugu ml-2 text-[13px] text-arc-200/85">— {word.meaningTelugu}</span>
                 </p>
                 {word.example ? (
-                  <p className="mt-0.5 text-xs leading-relaxed text-ink-500">{word.example}</p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-ink-300">{word.example}</p>
                 ) : null}
               </div>
             ))}
@@ -92,8 +115,9 @@ export function MessageBubble({ message, onSpeak, onSuggest, suggestionsDisabled
               type="button"
               disabled={suggestionsDisabled}
               onClick={() => onSuggest(reply)}
-              className="rounded-lg border border-cream-300 bg-white px-2.5 py-1.5 text-left text-[13px] text-ink-700 transition-colors hover:border-teal-600 hover:text-teal-900 disabled:cursor-not-allowed disabled:opacity-50"
+              className="group inline-flex items-center gap-1.5 rounded border border-arc-400/25 bg-arc-900/25 px-2.5 py-1.5 text-left text-[13px] leading-snug text-arc-100 transition-all hover:border-arc-400/70 hover:bg-arc-400/10 hover:shadow-[0_0_18px_-6px_rgba(46,215,255,0.65)] disabled:cursor-not-allowed disabled:opacity-40"
             >
+              <CornerDownRight className="h-3 w-3 shrink-0 text-arc-400/80 transition-transform group-hover:translate-x-0.5" />
               {reply}
             </button>
           ))}
