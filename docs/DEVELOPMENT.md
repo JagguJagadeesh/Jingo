@@ -1,0 +1,216 @@
+# Development Guide
+
+## Requirements and setup
+
+- **Node.js 24 or newer** (uses built-in `node:sqlite`; older Node versions fail at import time).
+- npm (lockfile is `package-lock.json`).
+
+```bash
+npm install
+npm run dev        # http://localhost:3000
+```
+
+Production check:
+
+```bash
+npm run typecheck
+npm run build
+npm start
+```
+
+Scripts (from `package.json`): `dev` (`next dev`), `build` (`next build`), `start` (`next start`), `typecheck` (`tsc --noEmit`). There is no test runner or linter configured — `typecheck`, `build`, and the manual/mock end-to-end check below are the verification steps.
+
+## Configuration
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `MAATALU_DB_PATH` | `data/maatalu.db` (relative to `process.cwd()`) | SQLite database file. Parent directories are created automatically. |
+
+AI settings are **not** environment variables — they live in the browser's `localStorage` (`maatalu.aiConfig.v1`) and are configured through the Settings screen. The server never reads AI keys from env or files.
+
+## Local data and resetting
+
+- DB files live in `data/` and are gitignored (`data/*.db`, `data/*.db-*`). WAL mode creates `-shm` and `-wal` sidecars; they are ignored too.
+- To reset all data: stop any running server, then delete `data/maatalu.db`, `data/maatalu.db-shm`, `data/maatalu.db-wal` (PowerShell: `Remove-Item .\data\maatalu.db* -Force`). The schema is created on next DB access.
+- To clear only the browser AI settings, remove `maatalu.aiConfig.v1` from `localStorage` (or use "Remove saved settings" in Settings).
+- The database stores everything user-created; never commit it.
+
+## Testing without a real API key (mock provider)
+
+The app supports a `custom` OpenAI-compatible provider with an **empty key**, so you can exercise every flow against a local mock. Keep the mock script **outside the repo** (for example in your temp directory) and clean it up afterwards.
+
+### 1. Mock OpenAI-compatible server
+
+Save as `mock-ai.mjs` in a temp directory and run `node mock-ai.mjs`:
+
+```js
+import http from "node:http";
+
+const PORT = 4010;
+
+function replyFor(system, user) {
+  if (system.includes("connection test")) {
+    return { ok: true, message: "Mock connection OK." };
+  }
+  if (system.includes("Give one short, encouraging hint")) {
+    return { hintTelugu: "సూచన: మీరు రోజూ ఏం చేస్తారో చెప్పడానికి ప్రయత్నించండి." };
+  }
+  if (system.includes("evaluating a short English conversation")) {
+    return {
+      summary: "The learner talked about a busy day at the office.",
+      strengths: ["Kept the conversation going", "Used clear everyday words"],
+      focusAreas: ["Use past tense for yesterday's events", "Add articles before nouns"],
+      rating: {
+        grammar: 3,
+        vocabulary: 3,
+        fluency: 4,
+        task: 4,
+        estimatedLevel: "A2",
+        comment: "బాగా ప్రయత్నించారు! Past tense మరియు articles మీద ఇంకా సాధన చేయండి.",
+      },
+    };
+  }
+  if (system.includes("about to start a new conversation")) {
+    return {
+      reply: "Hi! How was your day today?",
+      suggestedReplies: ["It was a good day.", "I was busy at work."],
+    };
+  }
+  // Default: one conversation turn. (Derive the learner's message from the prompt when needed.)
+  return {
+    reply: "That sounds like a busy day! What did you do at the office?",
+    correction: {
+      original: "I go to office yesterday",
+      corrected: "I went to the office yesterday",
+      explanationTelugu: "గతం గురించి చెప్పేటప్పుడు 'went' వాడండి మరియు 'the office' అని చెప్పండి.",
+      category: "tense",
+    },
+    hintTelugu: null,
+    newWords: [
+      { term: "commute", meaningTelugu: "ప్రయాణం చేయడం", example: "I commute by bus every day." },
+    ],
+    suggestedReplies: ["I had a meeting with my team.", "I finished some reports."],
+  };
+}
+
+http
+  .createServer((req, res) => {
+    if (req.method !== "POST" || !req.url?.endsWith("/chat/completions")) {
+      res.writeHead(404, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ error: { message: "Not found" } }));
+      return;
+    }
+    let raw = "";
+    req.on("data", (chunk) => (raw += chunk));
+    req.on("end", () => {
+      const body = JSON.parse(raw || "{}");
+      if (body.model === "bad-key") {
+        // Simulates a leaky provider error to test redaction.
+        res.writeHead(401, { "Content-Type": "application/json" });
+        res.end(
+          JSON.stringify({
+            error: { message: `Incorrect API key provided: ${req.headers.authorization ?? "none"}` },
+          }),
+        );
+        return;
+      }
+      const system = body.messages?.find((m) => m.role === "system")?.content ?? "";
+      const user = body.messages?.find((m) => m.role === "user")?.content ?? "";
+      const content = JSON.stringify(replyFor(system, user));
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ choices: [{ message: { role: "assistant", content } }] }));
+    });
+  })
+  .listen(PORT, "127.0.0.1", () => console.log(`Mock AI on http://127.0.0.1:${PORT}/v1`));
+```
+
+The mock relies on these system-prompt phrases from `src/lib/ai/prompts.ts`: `"connection test"`, `"Give one short, encouraging hint"`, `"evaluating a short English conversation"`, and `"about to start a new conversation"`. If you change those prompts, update the mock's detection order (test → hint → summary → opening → turn). The default turn response hard-codes one correction/new word, which is fine for UI checks.
+
+### 2. Configure the app to use it
+
+In **Settings** choose **Custom OpenAI-compatible**, set:
+
+- Model: `mock-model` (or `bad-key` to test the 401 error and redaction)
+- Base URL: `http://127.0.0.1:4010/v1`
+- API key: leave empty
+
+Or set localStorage directly in the browser console and reload:
+
+```js
+localStorage.setItem(
+  "maatalu.aiConfig.v1",
+  JSON.stringify({ provider: "custom", model: "mock-model", apiKey: "", baseUrl: "http://127.0.0.1:4010/v1" }),
+);
+```
+
+### 3. End-to-end checklist
+
+Run the app (`npm run dev` or `npm run build && npm start`) with the mock server running, then verify:
+
+1. **Settings** — Test connection shows success; Save shows the saved note; reviewing that the key field persists only in `localStorage`, and "Remove saved settings" clears it.
+2. **Talk setup** — Mode cards switch topics; level control works; Start talking opens chat. With no saved/usable config, the warning callout and disabled/blocked start are shown.
+3. **Talk chat** — Send "I go to office yesterday": optimistic bubble appears, then coach reply with correction callout (struck original, corrected, Telugu), new word callout, and suggestion buttons. Console has no errors. Page does not scroll at ~626px window height; messages scroll inside the card.
+4. **Hint** — Standalone hint callout appears from `/api/chat/hint`; dismiss works; it clears after the next turn.
+5. **End & review** — Confirm, summary shows fallback/AI review, stats (time, turns, corrections), skill bars, Telugu comment, actions; "Read transcript" opens `/sessions/[id]`.
+6. **Progress** — Stat strip, level estimate, accuracy, 14-day chart, mistakes, word bank, recent conversations all render from real data; Export backup downloads JSON with no `apiKey`/`aiConfig`; no console errors.
+7. **Session detail** — Review and transcript render with the shared review components; deleting removes the session and returns to Progress while vocabulary remains.
+8. **Empty state** — With a fresh DB, Progress shows the "start with one conversation" card and export is disabled.
+9. **Error cases** — Use a wrong base URL (unreachable) or model `bad-key` and confirm the error callout shows a friendly, redacted message; a failed turn is not persisted and the draft is restored.
+10. **Fallback review** — End a session with the mock stopped (or an invalid endpoint) and confirm a simple recap is saved with `rating: null` and a warning message.
+
+### 4. Cleanup
+
+- Stop the dev/prod server and mock server. On Windows, find listeners on ports 3000/4010 with `Get-NetTCPConnection -LocalPort 3000,4010 -State Listen` and stop them (`taskkill /PID <pid> /T /F`).
+- Delete test data: `Remove-Item .\data\maatalu.db* -Force` (keep the empty `data/` directory or let the app recreate it).
+- Remove the mock script from your temp directory.
+- In the browser tab you used, clear `maatalu.aiConfig.v1` from `localStorage`.
+- If you built for testing, remember `.next/` is ignored; no need to delete it, but rebuild after changes.
+
+## Browser and speech notes
+
+- Voice input uses `SpeechRecognition`/`webkitSpeechRecognition`; synthesis uses `speechSynthesis`. Chrome and Edge have the best support. `use-speech.ts` guards feature detection and returns friendly errors for denied permission and unsupported browsers.
+- Speech recognition may require network access in some browsers; mic input appends the final transcript to the draft without auto-sending.
+- There is no streaming; AI responses arrive in a single response. Typical test runs use short mock responses.
+
+## Common recipes
+
+### Add or change a provider
+
+1. Add the id to `ProviderId` in `src/lib/types.ts`.
+2. Add it to `providerIds` in `src/lib/ai/schemas.ts` and `validProviders` in `src/lib/client-config.ts`.
+3. Add a preset in `src/lib/ai/presets.ts` (`providerOrder` too).
+4. If the wire format isn't OpenAI-compatible, add an adapter in `src/lib/ai/providers.ts` and route to it in `generateJson`.
+
+### Change structured AI output
+
+1. Update the JSON instructions in `src/lib/ai/prompts.ts` (and the schema shape text) to match.
+2. Update the Zod schema in `src/lib/ai/schemas.ts` and mapping in `src/lib/ai/coach.ts`.
+3. Update types in `src/lib/types.ts` and any DB columns/JSON mapping in `src/lib/db.ts` if it is persisted.
+4. Update UI consumers and `docs/API.md`, `docs/ARCHITECTURE.md`, plus the mock script.
+
+### Add a route
+
+Create `src/app/api/<path>/route.ts`, validate with Zod, call `handleRouteError` in `catch`, export `dynamic = "force-dynamic"` if it touches SQLite, and add it to the table in `docs/API.md`. Never log request bodies.
+
+### Change the design tokens or shared styles
+
+Edit `@theme` / base layers in `src/app/globals.css` first, then grep components for the old token/class. Update `docs/DESIGN.md`. Keep the unslop rules in `AGENTS.md`.
+
+## Troubleshooting
+
+| Symptom | Likely cause / fix |
+| --- | --- |
+| `Cannot find module 'node:sqlite'` or SQLite errors | Node is older than 24. Upgrade Node. |
+| `EADDRINUSE` on port 3000 | An old server is still listening. Stop it (`Get-NetTCPConnection -LocalPort 3000 -State Listen`) or use another port (`npm run dev -- -p 3001`). |
+| AI calls return "Could not reach the AI provider" | Wrong base URL, provider down, or (for Ollama/custom) nothing listening at that URL. Mock server must be running for `http://127.0.0.1:4010/v1`. |
+| "The AI provider rejected the API key" | Key was rejected (or you used the mock's `bad-key` model). Re-check the key in Settings. |
+| "The AI returned an unexpected response shape" | Model didn't follow JSON instructions twice; try a stronger model or check prompt/schema alignment. |
+| Voice buttons disabled | Browser lacks the Web Speech API (use Chrome/Edge) or mic permission was denied. |
+| `next dev` modifies `AGENTS.md` | Expected: it re-adds the two Next.js blocks at the bottom. Keep them and commit the file. |
+| Stale UI after changes | Restart the dev server, or rebuild before `npm start`. Only one server can bind port 3000. |
+
+## Git notes
+
+- Everything except `node_modules/`, `.next/`, `out/`, DB files, build info, `.env*`, and logs is tracked (see `.gitignore`).
+- `next-env.d.ts` is generated by Next and is intentionally tracked; `tsconfig.json` includes `.next/dev/types/**/*.ts`.
+- Before committing: `npm run typecheck`, `npm run build`, make sure no test DB or temp files are staged, and update docs when behaviour/contracts/design change.

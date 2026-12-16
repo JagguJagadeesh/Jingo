@@ -1,0 +1,308 @@
+import { randomUUID } from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import { DatabaseSync } from "node:sqlite";
+
+import type {
+  Correction,
+  EstimatedLevel,
+  Level,
+  Message,
+  Mode,
+  NewWord,
+  Session,
+  SessionRating,
+  SessionSummary,
+  VocabularyItem,
+} from "@/lib/types";
+
+const DB_PATH = process.env.MAATALU_DB_PATH || path.join(process.cwd(), "data", "maatalu.db");
+
+type DbGlobal = typeof globalThis & { __maataluDb?: DatabaseSync };
+
+function openDatabase(): DatabaseSync {
+  fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
+  const database = new DatabaseSync(DB_PATH);
+  database.exec("PRAGMA journal_mode = WAL;");
+  database.exec("PRAGMA foreign_keys = ON;");
+  database.exec(`
+    CREATE TABLE IF NOT EXISTS sessions (
+      id TEXT PRIMARY KEY,
+      mode TEXT NOT NULL,
+      level TEXT NOT NULL,
+      topic TEXT NOT NULL,
+      started_at TEXT NOT NULL,
+      ended_at TEXT,
+      duration_seconds INTEGER,
+      summary_json TEXT,
+      rating_json TEXT
+    );
+
+    CREATE TABLE IF NOT EXISTS messages (
+      id TEXT PRIMARY KEY,
+      session_id TEXT NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
+      role TEXT NOT NULL,
+      content TEXT NOT NULL,
+      correction_json TEXT,
+      new_words_json TEXT,
+      hint_telugu TEXT,
+      suggested_replies_json TEXT,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_messages_session ON messages(session_id, created_at);
+
+    CREATE TABLE IF NOT EXISTS vocabulary (
+      id TEXT PRIMARY KEY,
+      term TEXT NOT NULL COLLATE NOCASE UNIQUE,
+      meaning_telugu TEXT NOT NULL,
+      example TEXT NOT NULL DEFAULT '',
+      source_session_id TEXT,
+      created_at TEXT NOT NULL,
+      last_seen_at TEXT NOT NULL,
+      times_seen INTEGER NOT NULL DEFAULT 1
+    );
+  `);
+  return database;
+}
+
+const db: DatabaseSync = (globalThis as DbGlobal).__maataluDb ?? openDatabase();
+(globalThis as DbGlobal).__maataluDb = db;
+
+function parseJson<T>(value: string | null): T | null {
+  if (!value) return null;
+  try {
+    return JSON.parse(value) as T;
+  } catch {
+    return null;
+  }
+}
+
+type SessionRow = {
+  id: string;
+  mode: string;
+  level: string;
+  topic: string;
+  started_at: string;
+  ended_at: string | null;
+  duration_seconds: number | null;
+  summary_json: string | null;
+  rating_json: string | null;
+};
+
+type MessageRow = {
+  id: string;
+  session_id: string;
+  role: string;
+  content: string;
+  correction_json: string | null;
+  new_words_json: string | null;
+  hint_telugu: string | null;
+  suggested_replies_json: string | null;
+  created_at: string;
+};
+
+type VocabularyRow = {
+  id: string;
+  term: string;
+  meaning_telugu: string;
+  example: string;
+  source_session_id: string | null;
+  created_at: string;
+  last_seen_at: string;
+  times_seen: number;
+};
+
+function mapSession(row: SessionRow): Session {
+  return {
+    id: row.id,
+    mode: row.mode as Mode,
+    level: row.level as Level,
+    topic: row.topic,
+    startedAt: row.started_at,
+    endedAt: row.ended_at,
+    durationSeconds: row.duration_seconds,
+    summary: parseJson<SessionSummary>(row.summary_json),
+    rating: parseJson<SessionRating>(row.rating_json),
+  };
+}
+
+function mapMessage(row: MessageRow): Message {
+  return {
+    id: row.id,
+    sessionId: row.session_id,
+    role: row.role === "assistant" ? "assistant" : "user",
+    content: row.content,
+    correction: parseJson<Correction>(row.correction_json),
+    newWords: parseJson<NewWord[]>(row.new_words_json) ?? [],
+    hintTelugu: row.hint_telugu,
+    suggestedReplies: parseJson<string[]>(row.suggested_replies_json) ?? [],
+    createdAt: row.created_at,
+  };
+}
+
+function mapVocabulary(row: VocabularyRow): VocabularyItem {
+  return {
+    id: row.id,
+    term: row.term,
+    meaningTelugu: row.meaning_telugu,
+    example: row.example,
+    sourceSessionId: row.source_session_id,
+    createdAt: row.created_at,
+    lastSeenAt: row.last_seen_at,
+    timesSeen: row.times_seen,
+  };
+}
+
+export function createSession(input: { mode: Mode; level: Level; topic: string }): Session {
+  const id = randomUUID();
+  const startedAt = new Date().toISOString();
+  db.prepare(
+    "INSERT INTO sessions (id, mode, level, topic, started_at) VALUES (?, ?, ?, ?, ?)",
+  ).run(id, input.mode, input.level, input.topic, startedAt);
+  return getSession(id) as Session;
+}
+
+export function getSession(id: string): Session | null {
+  const row = db.prepare("SELECT * FROM sessions WHERE id = ?").get(id) as SessionRow | undefined;
+  return row ? mapSession(row) : null;
+}
+
+export function getMessages(sessionId: string): Message[] {
+  const rows = db
+    .prepare(
+      "SELECT * FROM messages WHERE session_id = ? ORDER BY created_at ASC, rowid ASC",
+    )
+    .all(sessionId) as unknown as MessageRow[];
+  return rows.map(mapMessage);
+}
+
+export function addMessage(input: {
+  sessionId: string;
+  role: "user" | "assistant";
+  content: string;
+  correction?: Correction | null;
+  newWords?: NewWord[];
+  hintTelugu?: string | null;
+  suggestedReplies?: string[];
+}): Message {
+  const id = randomUUID();
+  const createdAt = new Date().toISOString();
+  const newWords = input.newWords?.length ? input.newWords : null;
+  db.prepare(
+    `INSERT INTO messages
+      (id, session_id, role, content, correction_json, new_words_json, hint_telugu, suggested_replies_json, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+  ).run(
+    id,
+    input.sessionId,
+    input.role,
+    input.content,
+    input.correction ? JSON.stringify(input.correction) : null,
+    newWords ? JSON.stringify(newWords) : null,
+    input.hintTelugu ?? null,
+    input.suggestedReplies?.length ? JSON.stringify(input.suggestedReplies) : null,
+    createdAt,
+  );
+
+  if (newWords) {
+    saveNewWords(input.sessionId, newWords, createdAt);
+  }
+
+  return {
+    id,
+    sessionId: input.sessionId,
+    role: input.role,
+    content: input.content,
+    correction: input.correction ?? null,
+    newWords: newWords ?? [],
+    hintTelugu: input.hintTelugu ?? null,
+    suggestedReplies: input.suggestedReplies ?? [],
+    createdAt,
+  };
+}
+
+function saveNewWords(sessionId: string, words: NewWord[], now: string): void {
+  const statement = db.prepare(
+    `INSERT INTO vocabulary
+      (id, term, meaning_telugu, example, source_session_id, created_at, last_seen_at, times_seen)
+     VALUES (?, ?, ?, ?, ?, ?, ?, 1)
+     ON CONFLICT(term) DO UPDATE SET
+       meaning_telugu = excluded.meaning_telugu,
+       example = CASE WHEN excluded.example <> '' THEN excluded.example ELSE vocabulary.example END,
+       last_seen_at = excluded.last_seen_at,
+       times_seen = vocabulary.times_seen + 1`,
+  );
+
+  for (const word of words) {
+    const term = word.term.trim();
+    const meaningTelugu = word.meaningTelugu.trim();
+    if (!term || !meaningTelugu) continue;
+    statement.run(
+      randomUUID(),
+      term,
+      meaningTelugu,
+      word.example.trim(),
+      sessionId,
+      now,
+      now,
+    );
+  }
+}
+
+export function endSession(
+  id: string,
+  input: {
+    durationSeconds: number;
+    summary: SessionSummary | null;
+    rating: SessionRating | null;
+  },
+): Session | null {
+  const endedAt = new Date().toISOString();
+  db.prepare(
+    `UPDATE sessions
+     SET ended_at = ?, duration_seconds = ?, summary_json = ?, rating_json = ?
+     WHERE id = ?`,
+  ).run(
+    endedAt,
+    input.durationSeconds,
+    input.summary ? JSON.stringify(input.summary) : null,
+    input.rating ? JSON.stringify(input.rating) : null,
+    id,
+  );
+  return getSession(id);
+}
+
+export function deleteSession(id: string): boolean {
+  const result = db.prepare("DELETE FROM sessions WHERE id = ?").run(id);
+  return Number(result.changes) > 0;
+}
+
+export function getAllSessions(): Session[] {
+  const rows = db
+    .prepare("SELECT * FROM sessions ORDER BY started_at ASC, rowid ASC")
+    .all() as unknown as SessionRow[];
+  return rows.map(mapSession);
+}
+
+export function getAllMessages(): Message[] {
+  const rows = db
+    .prepare("SELECT * FROM messages ORDER BY created_at ASC, rowid ASC")
+    .all() as unknown as MessageRow[];
+  return rows.map(mapMessage);
+}
+
+export function getAllVocabulary(): VocabularyItem[] {
+  const rows = db
+    .prepare("SELECT * FROM vocabulary ORDER BY last_seen_at DESC")
+    .all() as unknown as VocabularyRow[];
+  return rows.map(mapVocabulary);
+}
+
+export function getVocabularyForExport(): VocabularyItem[] {
+  return getAllVocabulary();
+}
+
+export function isEstimatedLevel(value: unknown): value is EstimatedLevel {
+  return value === "A1" || value === "A2" || value === "B1" || value === "B2" || value === "C1";
+}

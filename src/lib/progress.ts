@@ -1,0 +1,242 @@
+import { getAllMessages, getAllSessions, getAllVocabulary } from "@/lib/db";
+import { wordsIn } from "@/lib/format";
+import { categoryLabels } from "@/lib/ai/presets";
+import type {
+  ActivityDay,
+  Correction,
+  ErrorCategory,
+  ErrorPattern,
+  Message,
+  ProgressData,
+  Session,
+  SessionListItem,
+  SessionRating,
+} from "@/lib/types";
+
+function localDateKey(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function dateFromKey(key: string): Date {
+  const [year, month, day] = key.split("-").map(Number);
+  return new Date(year, month - 1, day, 12, 0, 0, 0);
+}
+
+function addDays(date: Date, days: number): Date {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days, 12, 0, 0, 0);
+}
+
+function daysBetween(a: string, b: string): number {
+  return Math.round((dateFromKey(a).getTime() - dateFromKey(b).getTime()) / 86_400_000);
+}
+
+function sessionSeconds(session: Session, now: number): number {
+  if (session.durationSeconds != null) return Math.max(0, session.durationSeconds);
+  const started = new Date(session.startedAt).getTime();
+  if (Number.isNaN(started)) return 0;
+  return Math.max(0, Math.min(7200, (now - started) / 1000));
+}
+
+function average(values: number[]): number {
+  if (values.length === 0) return 0;
+  return Math.round((values.reduce((sum, value) => sum + value, 0) / values.length) * 10) / 10;
+}
+
+function ratingAverage(rating: SessionRating): number {
+  return (rating.grammar + rating.vocabulary + rating.fluency + rating.task) / 4;
+}
+
+export function getProgressData(): ProgressData {
+  const now = Date.now();
+  const today = localDateKey(new Date(now));
+  const sessions = getAllSessions();
+  const messages = getAllMessages();
+  const vocabulary = getAllVocabulary();
+
+  const messagesBySession = new Map<string, Message[]>();
+  for (const message of messages) {
+    const list = messagesBySession.get(message.sessionId) ?? [];
+    list.push(message);
+    messagesBySession.set(message.sessionId, list);
+  }
+
+  const practiceSessions = sessions.filter((session) =>
+    (messagesBySession.get(session.id) ?? []).some((message) => message.role === "user"),
+  );
+
+  let totalTurns = 0;
+  let totalWords = 0;
+  let totalCorrections = 0;
+  let totalSeconds = 0;
+
+  const days = new Set<string>();
+  const categoryCounts = new Map<ErrorCategory, number>();
+  const latestByCategory = new Map<ErrorCategory, Correction>();
+
+  for (const session of practiceSessions) {
+    const sessionMessages = messagesBySession.get(session.id) ?? [];
+    totalSeconds += sessionSeconds(session, now);
+    days.add(localDateKey(new Date(session.startedAt)));
+
+    for (const message of sessionMessages) {
+      if (message.role === "user") {
+        totalTurns += 1;
+        totalWords += wordsIn(message.content);
+      } else if (message.correction) {
+        totalCorrections += 1;
+        const category = message.correction.category;
+        categoryCounts.set(category, (categoryCounts.get(category) ?? 0) + 1);
+        latestByCategory.set(category, message.correction);
+      }
+    }
+  }
+
+  const activity: ActivityDay[] = [];
+  for (let offset = 13; offset >= 0; offset -= 1) {
+    const day = addDays(new Date(now), -offset);
+    const key = localDateKey(day);
+    const daySessions = practiceSessions.filter(
+      (session) => localDateKey(new Date(session.startedAt)) === key,
+    );
+    const daySeconds = daySessions.reduce((sum, session) => sum + sessionSeconds(session, now), 0);
+    const minutes = daySeconds > 0 ? Math.ceil(daySeconds / 60) : 0;
+    activity.push({
+      date: key,
+      label: new Intl.DateTimeFormat("en-IN", { weekday: "short" }).format(day),
+      minutes,
+      sessions: daySessions.length,
+    });
+  }
+
+  const sortedDays = [...days].sort();
+  let longest = 0;
+  let run = 0;
+  for (let index = 0; index < sortedDays.length; index += 1) {
+    if (index === 0 || daysBetween(sortedDays[index], sortedDays[index - 1]) === 1) {
+      run += 1;
+    } else {
+      run = 1;
+    }
+    longest = Math.max(longest, run);
+  }
+
+  let current = 0;
+  if (days.size > 0) {
+    const latestDay = sortedDays[sortedDays.length - 1];
+    if (latestDay === today || daysBetween(today, latestDay) === 1) {
+      current = 1;
+      for (let index = sortedDays.length - 1; index > 0; index -= 1) {
+        if (daysBetween(sortedDays[index], sortedDays[index - 1]) === 1) {
+          current += 1;
+        } else {
+          break;
+        }
+      }
+    }
+  }
+
+  const ratedSessions = practiceSessions
+    .filter((session): session is Session & { rating: SessionRating } => session.rating != null)
+    .slice(-10);
+
+  let skills: ProgressData["skills"] = null;
+  if (ratedSessions.length > 0) {
+    const ratings = ratedSessions.map((session) => session.rating);
+    const grammar = average(ratings.map((rating) => rating.grammar));
+    const vocab = average(ratings.map((rating) => rating.vocabulary));
+    const fluency = average(ratings.map((rating) => rating.fluency));
+    const task = average(ratings.map((rating) => rating.task));
+    skills = {
+      grammar,
+      vocabulary: vocab,
+      fluency,
+      task,
+      overall: average(ratings.map(ratingAverage)),
+      estimatedLevel: ratings[ratings.length - 1].estimatedLevel,
+      ratedSessions: ratedSessions.length,
+    };
+  }
+
+  const errors: ErrorPattern[] = [...categoryCounts.entries()]
+    .map(([category, count]) => ({
+      category,
+      count,
+      latest: latestByCategory.get(category) ?? null,
+    }))
+    .sort((a, b) => b.count - a.count || categoryLabels[a.category].localeCompare(categoryLabels[b.category]));
+
+  const recentSessions: SessionListItem[] = [...practiceSessions]
+    .sort((a, b) => new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime())
+    .slice(0, 10)
+    .map((session) => {
+      const sessionMessages = messagesBySession.get(session.id) ?? [];
+      const turnCount = sessionMessages.filter((message) => message.role === "user").length;
+      const correctionCount = sessionMessages.filter(
+        (message) => message.role === "assistant" && message.correction,
+      ).length;
+      return {
+        id: session.id,
+        mode: session.mode,
+        level: session.level,
+        topic: session.topic,
+        startedAt: session.startedAt,
+        endedAt: session.endedAt,
+        durationSeconds: session.durationSeconds,
+        summary: session.summary,
+        rating: session.rating,
+        messageCount: sessionMessages.length,
+        turnCount,
+        correctionCount,
+      };
+    });
+
+  return {
+    totals: {
+      sessions: practiceSessions.length,
+      completedSessions: practiceSessions.filter((session) => session.endedAt != null).length,
+      minutes: totalSeconds > 0 ? Math.ceil(totalSeconds / 60) : 0,
+      turns: totalTurns,
+      words: totalWords,
+      corrections: totalCorrections,
+      correctionsPer100: totalWords > 0 ? Math.round((totalCorrections / totalWords) * 100 * 10) / 10 : 0,
+      vocabulary: vocabulary.length,
+      practiceDays: days.size,
+    },
+    streak: { current, longest },
+    activity,
+    skills,
+    errors,
+    vocabulary: vocabulary.slice(0, 100),
+    recentSessions,
+  };
+}
+
+export function getFocusContext(): string | undefined {
+  const progress = getProgressData();
+  if (progress.totals.turns === 0) return undefined;
+
+  const parts: string[] = [];
+  if (progress.skills) {
+    parts.push(`Current estimated level: ${progress.skills.estimatedLevel}.`);
+  }
+  if (progress.errors.length > 0) {
+    const top = progress.errors
+      .slice(0, 3)
+      .map((error) => `${categoryLabels[error.category]} (${error.count})`)
+      .join(", ");
+    parts.push(`Recent correction categories: ${top}.`);
+  }
+  if (progress.vocabulary.length > 0) {
+    const words = progress.vocabulary
+      .slice(0, 5)
+      .map((word) => word.term)
+      .join(", ");
+    parts.push(`Words to recycle naturally: ${words}.`);
+  }
+  return parts.length ? parts.join(" ") : undefined;
+}
+
+export { daysBetween, localDateKey };
