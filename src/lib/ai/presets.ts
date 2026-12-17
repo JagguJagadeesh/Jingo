@@ -54,7 +54,8 @@ export const providerPresets: Record<ProviderId, ProviderPreset> = {
     baseUrl: "",
     models: [],
     requiresKey: false,
-    keyHint: "Optional — many custom endpoints need no key. Leave empty if your endpoint allows it.",
+    keyHint:
+      "Optional — many custom endpoints need no key. Leave empty if your endpoint allows it.",
   },
   ollama: {
     id: "ollama",

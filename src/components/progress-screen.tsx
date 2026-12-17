@@ -1,7 +1,5 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
 import {
   Activity,
   AlertCircle,
@@ -12,13 +10,14 @@ import {
   Gauge,
   Loader2,
   RefreshCw,
-  Target,
 } from "lucide-react";
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { ArcReactor, RadialGauge } from "@/components/hud";
 import { SkillBar } from "@/components/skill-bar";
-import { apiFetch } from "@/lib/api-client";
 import { categoryLabels, levelLabels, modeLabels } from "@/lib/ai/presets";
+import { apiFetch } from "@/lib/api-client";
 import { formatDuration, overallRating, relativeTime } from "@/lib/format";
 import type { ProgressData } from "@/lib/types";
 
@@ -30,7 +29,7 @@ function SectionHead({ title, sub }: { title: string; sub: string }) {
   return (
     <div>
       <h2 className="flex items-center gap-2 font-display text-[11px] font-semibold uppercase tracking-[0.18em] text-arc-200">
-        <span className="text-arc-400/70">//</span>
+        <span className="text-arc-400/70">{/* */}</span>
         {title}
       </h2>
       <p className="mt-1 text-[13px] text-ink-300">{sub}</p>
@@ -53,17 +52,27 @@ function Stat({
   icon: typeof Activity;
   tone?: "arc" | "gold" | "signal";
 }) {
-  const toneText = tone === "gold" ? "text-gold-300 text-glow-gold" : tone === "signal" ? "text-signal-300" : "text-arc-200 text-glow-arc";
-  const iconTone = tone === "gold" ? "text-gold-400" : tone === "signal" ? "text-signal-400" : "text-arc-400";
+  const toneText =
+    tone === "gold"
+      ? "text-gold-300 text-glow-gold"
+      : tone === "signal"
+        ? "text-signal-300"
+        : "text-arc-200 text-glow-arc";
+  const iconTone =
+    tone === "gold" ? "text-gold-400" : tone === "signal" ? "text-signal-400" : "text-arc-400";
   return (
     <div className="bg-abyss/55 px-4 py-4 sm:px-5 sm:py-5">
       <div className="flex items-center justify-between gap-2">
         <p className="hud-label text-[9px] tracking-[0.18em] text-ink-400">{label}</p>
         <Icon className={`h-3.5 w-3.5 ${iconTone}`} />
       </div>
-      <p className={`mt-2.5 font-display text-3xl font-bold leading-none tabular-nums sm:text-[2rem] ${toneText}`}>
+      <p
+        className={`mt-2.5 font-display text-3xl font-bold leading-none tabular-nums sm:text-[2rem] ${toneText}`}
+      >
         {value}
-        {suffix ? <span className="ml-2 font-sans text-[13px] font-normal text-ink-400">{suffix}</span> : null}
+        {suffix ? (
+          <span className="ml-2 font-sans text-[13px] font-normal text-ink-400">{suffix}</span>
+        ) : null}
       </p>
       {hint ? <p className="mt-2 text-xs leading-relaxed text-ink-400">{hint}</p> : null}
     </div>
@@ -77,7 +86,7 @@ export function ProgressScreen() {
   const [exporting, setExporting] = useState(false);
   const requestRef = useRef(0);
 
-  async function loadProgress() {
+  const loadProgress = useCallback(async () => {
     const requestId = requestRef.current + 1;
     requestRef.current = requestId;
     setLoading(true);
@@ -90,11 +99,11 @@ export function ProgressScreen() {
     } finally {
       if (requestRef.current === requestId) setLoading(false);
     }
-  }
+  }, []);
 
   useEffect(() => {
     void loadProgress();
-  }, []);
+  }, [loadProgress]);
 
   async function exportData() {
     setExporting(true);
@@ -118,7 +127,7 @@ export function ProgressScreen() {
       setError(
         caught instanceof Error && caught.message
           ? caught.message
-          : "Could not create your backup file. Please try again.",
+          : "Could not create your backup file. Please try again."
       );
     } finally {
       setExporting(false);
@@ -148,7 +157,11 @@ export function ProgressScreen() {
           Couldn&apos;t load your progress
         </h1>
         <p className="mt-2 text-sm text-ink-300">{error}</p>
-        <button type="button" onClick={() => void loadProgress()} className="hud-btn-primary mt-5 px-4 py-2.5">
+        <button
+          type="button"
+          onClick={() => void loadProgress()}
+          className="hud-btn-primary mt-5 px-4 py-2.5"
+        >
           <RefreshCw className="h-3.5 w-3.5" />
           Try again
         </button>
@@ -168,7 +181,7 @@ export function ProgressScreen() {
         <div>
           <p className="hud-label flex items-center gap-2">
             <span className="h-1.5 w-1.5 rounded-full bg-arc-400 shadow-[0_0_8px_#2ed7ff] animate-pulse-dot" />
-            Telemetry // Progress Core
+            Telemetry {/* Progress Core */}
           </p>
           <h1 className="mt-2.5 font-display text-2xl font-bold tracking-wide text-ink-50 sm:text-3xl">
             Your <span className="text-arc-300 text-glow-arc">progress</span>
@@ -183,7 +196,11 @@ export function ProgressScreen() {
           disabled={exporting || !canExport}
           className="hud-btn-ghost px-4 py-2.5"
         >
-          {exporting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
+          {exporting ? (
+            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+          ) : (
+            <Download className="h-3.5 w-3.5" />
+          )}
           {exporting ? "Preparing…" : "Export backup"}
         </button>
       </header>
@@ -199,13 +216,13 @@ export function ProgressScreen() {
         <section className="hud-panel animate-fade-up relative flex flex-col items-center overflow-hidden px-6 py-14 text-center">
           <span className="scanline" aria-hidden />
           <ArcReactor size={128} className="opacity-90" />
-          <p className="hud-label mt-6">System idle // Awaiting first session</p>
+          <p className="hud-label mt-6">System idle {/* Awaiting first session */}</p>
           <h2 className="mt-3 max-w-md font-display text-xl font-bold tracking-wide text-ink-50 sm:text-2xl">
             Your progress starts with one conversation
           </h2>
           <p className="mt-2 max-w-md text-sm leading-relaxed text-ink-300">
-            Have a short chat with your AI coach. After you finish, you&apos;ll see your practice time, level
-            estimate, recurring mistakes and new words here.
+            Have a short chat with your AI coach. After you finish, you&apos;ll see your practice
+            time, level estimate, recurring mistakes and new words here.
           </p>
           <Link href="/" className="hud-btn-gold mt-6 px-5 py-2.5">
             Start your first conversation
@@ -252,7 +269,10 @@ export function ProgressScreen() {
           <section className="grid gap-4 md:grid-cols-[1.05fr_0.95fr]">
             <div className="hud-panel animate-fade-up overflow-hidden p-5 [animation-delay:100ms] sm:p-6">
               <span className="scanline" aria-hidden />
-              <SectionHead title="Level estimate" sub="Based on your latest AI-reviewed conversations." />
+              <SectionHead
+                title="Level estimate"
+                sub="Based on your latest AI-reviewed conversations."
+              />
 
               {data.skills ? (
                 <>
@@ -272,13 +292,17 @@ export function ProgressScreen() {
                           <span className="font-display text-2xl font-bold leading-none text-gold-200 text-glow-gold">
                             {data.skills.estimatedLevel}
                           </span>
-                          <span className="hud-label mt-1 text-[7px] tracking-[0.18em] text-gold-300/80">Level</span>
+                          <span className="hud-label mt-1 text-[7px] tracking-[0.18em] text-gold-300/80">
+                            Level
+                          </span>
                         </div>
                         <div>
                           <p className="hud-label text-[9px] text-ink-400">Estimated level</p>
                           <p className="mt-1 text-[13px] leading-snug text-ink-200">
                             Average across the last{" "}
-                            <span className="font-semibold text-arc-200">{data.skills.ratedSessions}</span>{" "}
+                            <span className="font-semibold text-arc-200">
+                              {data.skills.ratedSessions}
+                            </span>{" "}
                             {data.skills.ratedSessions === 1 ? "session" : "sessions"}
                           </p>
                         </div>
@@ -293,20 +317,23 @@ export function ProgressScreen() {
                   </div>
 
                   <p className="mt-5 text-xs leading-relaxed text-ink-400">
-                    A practice estimate from a simple rubric, not an exam certificate. One conversation never defines
-                    your level.
+                    A practice estimate from a simple rubric, not an exam certificate. One
+                    conversation never defines your level.
                   </p>
                 </>
               ) : (
                 <p className="mt-4 rounded border border-arc-400/12 bg-arc-400/[0.035] px-3.5 py-3 text-[13px] leading-relaxed text-ink-300">
-                  Finish a conversation and let the AI create your review. Your level estimate and skill scores will
-                  appear here after that.
+                  Finish a conversation and let the AI create your review. Your level estimate and
+                  skill scores will appear here after that.
                 </p>
               )}
             </div>
 
             <div className="hud-panel animate-fade-up overflow-hidden p-5 [animation-delay:140ms] sm:p-6">
-              <SectionHead title="Speaking accuracy" sub="Corrections per 100 English words you spoke." />
+              <SectionHead
+                title="Speaking accuracy"
+                sub="Corrections per 100 English words you spoke."
+              />
 
               <div className="mt-5 flex flex-wrap items-baseline gap-2">
                 <span className="font-display text-4xl font-bold tracking-tight text-arc-200 text-glow-arc">
@@ -344,8 +371,8 @@ export function ProgressScreen() {
               </div>
 
               <p className="mt-4 text-xs leading-relaxed text-ink-400">
-                A lower number over time generally means fewer corrections were needed for the same amount of
-                speaking.
+                A lower number over time generally means fewer corrections were needed for the same
+                amount of speaking.
               </p>
             </div>
           </section>
@@ -358,9 +385,8 @@ export function ProgressScreen() {
               </span>
             </div>
 
-            <div
+            <fieldset
               className="hud-grid-bg mt-6 flex h-44 items-end gap-1.5 rounded border border-arc-400/10 px-2 pb-2 pt-3 sm:gap-2 sm:px-3"
-              role="group"
               aria-label="Daily practice minutes over the last 14 days"
             >
               {data.activity.map((day, index) => {
@@ -370,7 +396,10 @@ export function ProgressScreen() {
                   day.sessions === 1 ? "session" : "sessions"
                 }`;
                 return (
-                  <div key={day.date} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1.5">
+                  <div
+                    key={day.date}
+                    className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1.5"
+                  >
                     <div
                       className="flex w-full max-w-8 flex-1 items-end"
                       title={daySummary}
@@ -396,16 +425,20 @@ export function ProgressScreen() {
                   </div>
                 );
               })}
-            </div>
+            </fieldset>
           </section>
 
           <section className="grid gap-4 md:grid-cols-[1.1fr_0.9fr]">
             <div className="hud-panel animate-fade-up flex flex-col p-5 [animation-delay:220ms] sm:p-6">
-              <SectionHead title="Mistakes to watch" sub="Patterns from the corrections in your conversations." />
+              <SectionHead
+                title="Mistakes to watch"
+                sub="Patterns from the corrections in your conversations."
+              />
 
               {data.errors.length === 0 ? (
                 <p className="mt-4 text-[13px] leading-relaxed text-ink-400">
-                  No recurring corrections recorded yet. As you talk more, patterns will show up here.
+                  No recurring corrections recorded yet. As you talk more, patterns will show up
+                  here.
                 </p>
               ) : (
                 <div className="mt-4 divide-y divide-arc-400/10">
@@ -426,7 +459,9 @@ export function ProgressScreen() {
                             <span className="mr-1.5 font-mono text-[10px] uppercase tracking-wider text-ember-400/70">
                               was
                             </span>
-                            <span className="line-through decoration-ember-400/60">{error.latest.original}</span>
+                            <span className="line-through decoration-ember-400/60">
+                              {error.latest.original}
+                            </span>
                           </p>
                           <p className="mt-1 font-semibold text-ink-50">
                             <span className="mr-1.5 font-mono text-[10px] font-medium uppercase tracking-wider text-arc-400">
@@ -447,7 +482,8 @@ export function ProgressScreen() {
 
               {data.vocabulary.length === 0 ? (
                 <p className="mt-4 text-[13px] leading-relaxed text-ink-400">
-                  New words and phrases from your conversations will be saved here with example sentences.
+                  New words and phrases from your conversations will be saved here with example
+                  sentences.
                 </p>
               ) : (
                 <div className="scroll-slim mt-4 max-h-[420px] divide-y divide-arc-400/10 overflow-y-auto pr-2">
@@ -498,8 +534,9 @@ export function ProgressScreen() {
                       </div>
                       <p className="mt-1 font-mono text-[11px] leading-relaxed text-ink-400">
                         {modeLabels[item.mode]} · {levelLabels[item.level].split(" · ")[0]} ·{" "}
-                        {relativeTime(item.startedAt)} · {formatDuration(item.durationSeconds)} · {item.turnCount}{" "}
-                        {item.turnCount === 1 ? "turn" : "turns"} · {item.correctionCount}{" "}
+                        {relativeTime(item.startedAt)} · {formatDuration(item.durationSeconds)} ·{" "}
+                        {item.turnCount} {item.turnCount === 1 ? "turn" : "turns"} ·{" "}
+                        {item.correctionCount}{" "}
                         {item.correctionCount === 1 ? "correction" : "corrections"}
                       </p>
                       {item.summary ? (

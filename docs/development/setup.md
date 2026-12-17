@@ -1,4 +1,5 @@
 ---
+
 title: "Setup"
 description: "Requirements, install, dev server"
 ---
@@ -18,11 +19,11 @@ pnpm install
 
 ## Commands
 
-| Command | Purpose |
-|---------|---------|
-| `pnpm dev` | Dev server on http://localhost:3000 |
-| `pnpm build` | Production build |
-| `pnpm start` | Serve production build |
+| Command          | Purpose                                  |
+| ---------------- | ---------------------------------------- |
+| `pnpm dev`       | Dev server on http://localhost:3000      |
+| `pnpm build`     | Production build                         |
+| `pnpm start`     | Serve production build                   |
 | `pnpm typecheck` | `tsc --noEmit` (must pass before commit) |
 
 There is no test runner or linter configured — `typecheck`, `build`, and the manual/mock end-to-end check in [Testing & Mock AI](/docs/development/testing) are the verification steps.
@@ -38,8 +39,8 @@ pnpm dev -- -p 3001
 
 ## Configuration
 
-| Variable | Default | Purpose |
-|----------|---------|---------|
+| Variable        | Default                                       | Purpose                                                                                                                       |
+| --------------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | `JINGO_DB_PATH` | `data/jingo.db` (relative to `process.cwd()`) | SQLite database file. Parent directories are created automatically. `MAATALU_DB_PATH` is still accepted as a legacy fallback. |
 
 AI settings are **not** environment variables — they live in the browser's `localStorage` (`jingo.aiConfig.v1`) and are configured through the Settings screen. The server never reads AI keys from env or files.
@@ -105,10 +106,10 @@ src/
 
 ## LocalStorage Keys
 
-| Key | Purpose |
-|-----|---------|
+| Key                 | Purpose                          |
+| ------------------- | -------------------------------- |
 | `jingo.aiConfig.v1` | AI provider, model, key, baseUrl |
-| `jingo.voice.v1` | Selected speech synthesis voice |
+| `jingo.voice.v1`    | Selected speech synthesis voice  |
 
 Legacy `maatalu.*` keys are migrated automatically on first load.
 

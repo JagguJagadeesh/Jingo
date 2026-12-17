@@ -1,22 +1,5 @@
-import { z } from "zod";
-
-import type {
-  AiConfig,
-  Correction,
-  ErrorCategory,
-  Message,
-  NewWord,
-  Session,
-  SessionRating,
-  SessionSummary,
-} from "@/lib/types";
-import { AiError, generateJson, parseJsonObject } from "@/lib/ai/providers";
-import {
-  OpeningSchema,
-  SummarySchema,
-  TurnSchema,
-  HintSchema,
-} from "@/lib/ai/schemas";
+import type { z } from "zod";
+import { categoryLabels } from "@/lib/ai/presets";
 import {
   buildHintPrompt,
   buildHintSystem,
@@ -27,7 +10,18 @@ import {
   buildTurnPrompt,
   buildTurnSystem,
 } from "@/lib/ai/prompts";
-import { categoryLabels } from "@/lib/ai/presets";
+import { AiError, generateJson, parseJsonObject } from "@/lib/ai/providers";
+import { HintSchema, OpeningSchema, SummarySchema, TurnSchema } from "@/lib/ai/schemas";
+import type {
+  AiConfig,
+  Correction,
+  ErrorCategory,
+  Message,
+  NewWord,
+  Session,
+  SessionRating,
+  SessionSummary,
+} from "@/lib/types";
 
 export interface OpeningResult {
   reply: string;
@@ -50,7 +44,7 @@ export interface SummaryResult {
 async function requestStructured<T>(
   config: AiConfig,
   schema: z.ZodType<T>,
-  input: { system: string; prompt: string; maxTokens?: number },
+  input: { system: string; prompt: string; maxTokens?: number }
 ): Promise<T> {
   let lastError: unknown;
   for (let attempt = 0; attempt < 2; attempt += 1) {
@@ -77,7 +71,7 @@ async function requestStructured<T>(
 export async function generateOpening(
   config: AiConfig,
   session: Session,
-  focusContext?: string,
+  focusContext?: string
 ): Promise<OpeningResult> {
   const result = await requestStructured(config, OpeningSchema, {
     system: buildOpeningSystem(session, focusContext),
@@ -92,7 +86,7 @@ export async function generateTurn(
   session: Session,
   history: Message[],
   learnerMessage: string,
-  focusContext?: string,
+  focusContext?: string
 ): Promise<TurnResult> {
   const historyForPrompt = history.slice(-18);
   const result = await requestStructured(config, TurnSchema, {
@@ -129,7 +123,7 @@ export async function generateTurn(
 export async function generateHint(
   config: AiConfig,
   session: Session,
-  history: Message[],
+  history: Message[]
 ): Promise<string> {
   const result = await requestStructured(config, HintSchema, {
     system: buildHintSystem(session),
@@ -167,7 +161,9 @@ export function fallbackSummary(messages: Message[]): SummaryResult {
 
   const focusAreas =
     topCategories.length > 0
-      ? topCategories.map((category) => `Practice ${category.toLowerCase()} in your next conversation.`)
+      ? topCategories.map(
+          (category) => `Practice ${category.toLowerCase()} in your next conversation.`
+        )
       : ["Keep the conversation going and try a new topic next time."];
 
   return {
@@ -183,7 +179,7 @@ export function fallbackSummary(messages: Message[]): SummaryResult {
 export async function generateSummary(
   config: AiConfig,
   session: Session,
-  messages: Message[],
+  messages: Message[]
 ): Promise<SummaryResult> {
   const userMessages = messages.filter((message) => message.role === "user");
   if (userMessages.length === 0) return fallbackSummary(messages);

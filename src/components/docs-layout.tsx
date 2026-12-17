@@ -18,7 +18,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 
 import { ArcReactor } from "@/components/hud";
-import { docPages, getDocPagesBySection, type DocPage } from "@/lib/doc-types";
+import { type DocPage, docPages, getDocPagesBySection } from "@/lib/doc-types";
 
 interface DocsLayoutProps {
   children: React.ReactNode;
@@ -36,7 +36,7 @@ const sectionOrder = [
 ];
 
 const orderedSlugs = sectionOrder.flatMap((section) =>
-  docPages.filter((page) => page.section === section).map((page) => page.slug),
+  docPages.filter((page) => page.section === section).map((page) => page.slug)
 );
 
 const sectionIcons: Record<string, React.ReactNode> = {
@@ -87,9 +87,15 @@ export function DocsLayout({ children, currentSlug, currentTitle }: DocsLayoutPr
         aria-label="Documentation navigation"
       >
         <div className="flex shrink-0 items-center justify-between border-b border-arc-400/12 bg-abyss/60 px-4 py-4 lg:px-5">
-          <Link href="/docs/introduction" className="flex items-center gap-2" aria-label="Jingo Docs Home">
+          <Link
+            href="/docs/introduction"
+            className="flex items-center gap-2"
+            aria-label="Jingo Docs Home"
+          >
             <BookOpen className="h-5 w-5 text-arc-400" />
-            <span className="font-display text-lg font-bold tracking-wide text-ink-50">Jingo Docs</span>
+            <span className="font-display text-lg font-bold tracking-wide text-ink-50">
+              Jingo Docs
+            </span>
           </Link>
           <button
             type="button"
@@ -101,7 +107,10 @@ export function DocsLayout({ children, currentSlug, currentTitle }: DocsLayoutPr
           </button>
         </div>
 
-        <nav className="flex-1 space-y-3 overflow-y-auto px-3 py-4" aria-label="Documentation sections">
+        <nav
+          className="flex-1 space-y-3 overflow-y-auto px-3 py-4"
+          aria-label="Documentation sections"
+        >
           {sectionOrder.map((section) => {
             const pages = pagesBySection[section];
             if (!pages) return null;
@@ -119,11 +128,13 @@ export function DocsLayout({ children, currentSlug, currentTitle }: DocsLayoutPr
                   <span className="flex-1 text-left font-display text-[11px] font-semibold uppercase tracking-[0.14em] text-arc-300">
                     {section}
                   </span>
-                  <ChevronDown className={`h-3.5 w-3.5 text-ink-400 transition-transform ${isOpen ? "rotate-180" : ""}`} />
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 text-ink-400 transition-transform ${isOpen ? "rotate-180" : ""}`}
+                  />
                 </button>
 
                 {isOpen && (
-                  <ul className="ml-6 mt-1 space-y-0.5" role="list">
+                  <ul className="ml-6 mt-1 space-y-0.5">
                     {pages.map((page) => {
                       const active = isActive(page.slug);
                       return (
@@ -160,11 +171,17 @@ export function DocsLayout({ children, currentSlug, currentTitle }: DocsLayoutPr
               <LayoutDashboard className="h-3.5 w-3.5" />
               App
             </Link>
-            <Link href="/settings" className="hud-btn-ghost flex items-center gap-1.5 px-3 py-1.5 text-xs">
+            <Link
+              href="/settings"
+              className="hud-btn-ghost flex items-center gap-1.5 px-3 py-1.5 text-xs"
+            >
               <Settings className="h-3.5 w-3.5" />
               Settings
             </Link>
-            <Link href="/progress" className="hud-btn-ghost flex items-center gap-1.5 px-3 py-1.5 text-xs">
+            <Link
+              href="/progress"
+              className="hud-btn-ghost flex items-center gap-1.5 px-3 py-1.5 text-xs"
+            >
               <Code className="h-3.5 w-3.5" />
               Progress
             </Link>
@@ -190,7 +207,9 @@ export function DocsLayout({ children, currentSlug, currentTitle }: DocsLayoutPr
             </button>
             <Link href="/docs/introduction" className="flex items-center gap-2">
               <ArcReactor size={20} />
-              <span className="font-display text-lg font-bold tracking-wide text-ink-50">Jingo Docs</span>
+              <span className="font-display text-lg font-bold tracking-wide text-ink-50">
+                Jingo Docs
+              </span>
             </Link>
             <div className="w-10" />
           </div>
@@ -199,7 +218,10 @@ export function DocsLayout({ children, currentSlug, currentTitle }: DocsLayoutPr
         <div className="flex-1 pt-16 lg:pt-0">
           <div className="mx-auto max-w-4xl px-4 py-8 lg:px-8 lg:py-12">
             <header className="mb-10 animate-fade-up">
-              <nav className="mb-4 flex items-center gap-1.5 text-sm text-ink-400" aria-label="Breadcrumb">
+              <nav
+                className="mb-4 flex items-center gap-1.5 text-sm text-ink-400"
+                aria-label="Breadcrumb"
+              >
                 <Link href="/docs/introduction" className="transition-colors hover:text-arc-200">
                   Documentation
                 </Link>
@@ -229,13 +251,21 @@ export function DocsLayout({ children, currentSlug, currentTitle }: DocsLayoutPr
   );
 }
 
-function NextStepLink({ currentSlug, direction }: { currentSlug: string; direction: "prev" | "next" }) {
+function NextStepLink({
+  currentSlug,
+  direction,
+}: {
+  currentSlug: string;
+  direction: "prev" | "next";
+}) {
   const currentIndex = orderedSlugs.indexOf(currentSlug);
   const targetIndex = direction === "next" ? currentIndex + 1 : currentIndex - 1;
 
   if (currentIndex === -1 || targetIndex < 0 || targetIndex >= orderedSlugs.length) return null;
 
-  const targetPage: DocPage | undefined = docPages.find((page) => page.slug === orderedSlugs[targetIndex]);
+  const targetPage: DocPage | undefined = docPages.find(
+    (page) => page.slug === orderedSlugs[targetIndex]
+  );
   if (!targetPage) return null;
 
   return (

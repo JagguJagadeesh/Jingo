@@ -1,4 +1,5 @@
 ---
+
 title: "OpenRouter"
 description: "Many models through one API"
 ---
@@ -9,22 +10,22 @@ Many models through one OpenAI-compatible API.
 
 ## Configuration
 
-| Field | Value |
-|-------|-------|
-| **Provider ID** | `openrouter` |
-| **Base URL** | `https://openrouter.ai/api/v1` |
-| **API Key Required** | Yes |
-| **Key Format** | `sk-or-...` |
+| Field                | Value                          |
+| -------------------- | ------------------------------ |
+| **Provider ID**      | `openrouter`                   |
+| **Base URL**         | `https://openrouter.ai/api/v1` |
+| **API Key Required** | Yes                            |
+| **Key Format**       | `sk-or-...`                    |
 
 ## Supported Models (Examples)
 
-| Model | Provider |
-|-------|----------|
-| `openai/gpt-4o-mini` | OpenAI |
-| `anthropic/claude-3.5-haiku` | Anthropic |
-| `google/gemini-2.0-flash-001` | Google |
-| `meta-llama/llama-3.1-8b-instruct` | Meta |
-| `mistralai/mistral-7b-instruct` | Mistral |
+| Model                              | Provider  |
+| ---------------------------------- | --------- |
+| `openai/gpt-4o-mini`               | OpenAI    |
+| `anthropic/claude-3.5-haiku`       | Anthropic |
+| `google/gemini-2.0-flash-001`      | Google    |
+| `meta-llama/llama-3.1-8b-instruct` | Meta      |
+| `mistralai/mistral-7b-instruct`    | Mistral   |
 
 > **Tip**: Browse all models at [openrouter.ai/models](https://openrouter.ai/models). Use the full slug (e.g., `openai/gpt-4o-mini`).
 
@@ -53,11 +54,11 @@ Many models through one OpenAI-compatible API.
 
 ## Troubleshooting
 
-| Error | Fix |
-|-------|-----|
+| Error                                  | Fix                                        |
+| -------------------------------------- | ------------------------------------------ |
 | "The AI provider rejected the API key" | Verify key at openrouter.ai, check credits |
-| "Model not found" | Use exact slug from OpenRouter models page |
-| "Rate limit exceeded" | Check OpenRouter limits |
+| "Model not found"                      | Use exact slug from OpenRouter models page |
+| "Rate limit exceeded"                  | Check OpenRouter limits                    |
 
 ## Next Steps
 

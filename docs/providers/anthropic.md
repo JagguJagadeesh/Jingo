@@ -1,4 +1,5 @@
 ---
+
 title: "Anthropic"
 description: "Claude models configuration"
 ---
@@ -9,18 +10,18 @@ Claude models from Anthropic.
 
 ## Configuration
 
-| Field | Value |
-|-------|-------|
-| **Provider ID** | `anthropic` |
-| **Base URL** | `https://api.anthropic.com/v1` |
-| **API Key Required** | Yes |
-| **Key Format** | `sk-ant-...` |
+| Field                | Value                          |
+| -------------------- | ------------------------------ |
+| **Provider ID**      | `anthropic`                    |
+| **Base URL**         | `https://api.anthropic.com/v1` |
+| **API Key Required** | Yes                            |
+| **Key Format**       | `sk-ant-...`                   |
 
 ## Supported Models
 
-| Model | Description |
-|-------|-------------|
-| `claude-3-5-haiku-latest` | Fast, cost-effective |
+| Model                      | Description            |
+| -------------------------- | ---------------------- |
+| `claude-3-5-haiku-latest`  | Fast, cost-effective   |
 | `claude-3-5-sonnet-latest` | Most capable, balanced |
 
 > **Tip**: Model names change often. Check the [Anthropic docs](https://docs.anthropic.com/en/docs/models-overview) for current names.
@@ -42,20 +43,20 @@ Claude models from Anthropic.
 
 ## Cost Considerations
 
-| Model | Input (per 1M) | Output (per 1M) |
-|-------|----------------|-----------------|
-| claude-3-5-haiku | $0.25 | $1.25 |
-| claude-3-5-sonnet | $3.00 | $15.00 |
+| Model             | Input (per 1M) | Output (per 1M) |
+| ----------------- | -------------- | --------------- |
+| claude-3-5-haiku  | $0.25          | $1.25           |
+| claude-3-5-sonnet | $3.00          | $15.00          |
 
-*Check Anthropic pricing page for current rates.*
+_Check Anthropic pricing page for current rates._
 
 ## Troubleshooting
 
-| Error | Fix |
-|-------|-----|
+| Error                                  | Fix                                                |
+| -------------------------------------- | -------------------------------------------------- |
 | "The AI provider rejected the API key" | Verify key at console.anthropic.com, check billing |
-| "Rate limit exceeded" | Wait or check usage limits |
-| "Model not found" | Use exact model name from dashboard |
+| "Rate limit exceeded"                  | Wait or check usage limits                         |
+| "Model not found"                      | Use exact model name from dashboard                |
 
 ## Next Steps
 

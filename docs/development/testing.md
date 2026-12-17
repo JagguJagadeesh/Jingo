@@ -1,4 +1,5 @@
 ---
+
 title: "Testing & Mock AI"
 description: "End-to-end verification with mock provider"
 ---
@@ -77,8 +78,10 @@ http
         res.writeHead(401, { "Content-Type": "application/json" });
         res.end(
           JSON.stringify({
-            error: { message: `Incorrect API key provided: ${req.headers.authorization ?? "none"}` },
-          }),
+            error: {
+              message: `Incorrect API key provided: ${req.headers.authorization ?? "none"}`,
+            },
+          })
         );
         return;
       }
@@ -109,7 +112,12 @@ Or set localStorage directly in the browser console and reload:
 ```js
 localStorage.setItem(
   "jingo.aiConfig.v1",
-  JSON.stringify({ provider: "custom", model: "mock-model", apiKey: "", baseUrl: "http://127.0.0.1:4010/v1" }),
+  JSON.stringify({
+    provider: "custom",
+    model: "mock-model",
+    apiKey: "",
+    baseUrl: "http://127.0.0.1:4010/v1",
+  })
 );
 ```
 

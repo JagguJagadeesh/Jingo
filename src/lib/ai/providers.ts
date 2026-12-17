@@ -1,7 +1,7 @@
-import type { AiConfig } from "@/lib/types";
 import { providerPresets } from "@/lib/ai/presets";
-import { TestSchema } from "@/lib/ai/schemas";
 import { buildTestPrompt, buildTestSystem } from "@/lib/ai/prompts";
+import { TestSchema } from "@/lib/ai/schemas";
+import type { AiConfig } from "@/lib/types";
 
 export class AiError extends Error {
   status: number;
@@ -26,7 +26,7 @@ function resolveBaseUrl(config: AiConfig): string {
   } catch {
     throw new AiError(
       "Enter a valid base URL in Settings (for example https://api.openai.com/v1).",
-      400,
+      400
     );
   }
   if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
@@ -52,7 +52,8 @@ function providerErrorMessage(status: number, body: string, apiKey: string): str
       message?: string;
     };
     if (typeof parsed.error === "string") detail = parsed.error;
-    else if (parsed.error && typeof parsed.error.message === "string") detail = parsed.error.message;
+    else if (parsed.error && typeof parsed.error.message === "string")
+      detail = parsed.error.message;
     else if (typeof parsed.message === "string") detail = parsed.message;
   } catch {
     // The body was not JSON; keep the raw text.
@@ -78,7 +79,10 @@ function providerErrorMessage(status: number, body: string, apiKey: string): str
 async function readOrThrow(response: Response, apiKey: string): Promise<string> {
   if (!response.ok) {
     const body = await response.text().catch(() => "");
-    throw new AiError(providerErrorMessage(response.status, body, apiKey), response.status === 429 ? 429 : 502);
+    throw new AiError(
+      providerErrorMessage(response.status, body, apiKey),
+      response.status === 429 ? 429 : 502
+    );
   }
   return response.text();
 }
@@ -97,7 +101,7 @@ function extractOpenAiContent(payload: unknown): string {
   if (typeof message.content === "string") return message.content;
   if (Array.isArray(message.content)) {
     return message.content
-      .map((part) => (typeof part === "string" ? part : part?.text ?? ""))
+      .map((part) => (typeof part === "string" ? part : (part?.text ?? "")))
       .join("");
   }
   return message.refusal ?? "";
@@ -131,10 +135,13 @@ function networkError(error: unknown, apiKey: string): AiError {
   if (error instanceof Error && error.message === "fetch failed") {
     return new AiError(
       "Could not reach the AI provider. Check your internet connection and the base URL in Settings.",
-      502,
+      502
     );
   }
-  return new AiError(redact(error instanceof Error ? error.message : "Unknown AI error.", apiKey), 502);
+  return new AiError(
+    redact(error instanceof Error ? error.message : "Unknown AI error.", apiKey),
+    502
+  );
 }
 
 async function callOpenAiCompatible(
@@ -142,7 +149,7 @@ async function callOpenAiCompatible(
   system: string,
   prompt: string,
   apiKey: string,
-  baseUrl: string,
+  baseUrl: string
 ): Promise<string> {
   if (!baseUrl) {
     throw new AiError("Add the provider's base URL in Settings.", 400);
@@ -176,7 +183,8 @@ async function callOpenAiCompatible(
     throw new AiError("The AI provider returned an unexpected response.", 502);
   }
   const content = extractOpenAiContent(payload);
-  if (!content.trim()) throw new AiError("The AI provider returned an empty response. Please try again.", 502);
+  if (!content.trim())
+    throw new AiError("The AI provider returned an empty response. Please try again.", 502);
   return content;
 }
 
@@ -186,7 +194,7 @@ async function callAnthropic(
   prompt: string,
   maxTokens: number,
   apiKey: string,
-  baseUrl: string,
+  baseUrl: string
 ): Promise<string> {
   if (!apiKey) throw new AiError("Add your Anthropic API key in Settings.", 400);
   const response = await fetch(`${baseUrl}/messages`, {
@@ -214,7 +222,8 @@ async function callAnthropic(
     throw new AiError("The AI provider returned an unexpected response.", 502);
   }
   const content = extractAnthropicContent(payload);
-  if (!content.trim()) throw new AiError("The AI provider returned an empty response. Please try again.", 502);
+  if (!content.trim())
+    throw new AiError("The AI provider returned an empty response. Please try again.", 502);
   return content;
 }
 
@@ -224,7 +233,7 @@ async function callGemini(
   prompt: string,
   maxTokens: number,
   apiKey: string,
-  baseUrl: string,
+  baseUrl: string
 ): Promise<string> {
   if (!apiKey) throw new AiError("Add your Gemini API key in Settings.", 400);
   const model = config.model.replace(/^models\//, "");
@@ -250,13 +259,14 @@ async function callGemini(
     throw new AiError("The AI provider returned an unexpected response.", 502);
   }
   const content = extractGeminiContent(payload);
-  if (!content.trim()) throw new AiError("The AI provider returned an empty response. Please try again.", 502);
+  if (!content.trim())
+    throw new AiError("The AI provider returned an empty response. Please try again.", 502);
   return content;
 }
 
 export async function generateJson(
   config: AiConfig,
-  input: { system: string; prompt: string; maxTokens?: number },
+  input: { system: string; prompt: string; maxTokens?: number }
 ): Promise<string> {
   const preset = providerPresets[config.provider];
   const apiKey = config.apiKey.trim();
@@ -269,10 +279,24 @@ export async function generateJson(
 
   try {
     if (config.provider === "anthropic") {
-      return await callAnthropic(config, input.system, input.prompt, input.maxTokens ?? 900, apiKey, baseUrl);
+      return await callAnthropic(
+        config,
+        input.system,
+        input.prompt,
+        input.maxTokens ?? 900,
+        apiKey,
+        baseUrl
+      );
     }
     if (config.provider === "gemini") {
-      return await callGemini(config, input.system, input.prompt, input.maxTokens ?? 900, apiKey, baseUrl);
+      return await callGemini(
+        config,
+        input.system,
+        input.prompt,
+        input.maxTokens ?? 900,
+        apiKey,
+        baseUrl
+      );
     }
     return await callOpenAiCompatible(config, input.system, input.prompt, apiKey, baseUrl);
   } catch (error) {
@@ -283,7 +307,10 @@ export async function generateJson(
 export function parseJsonObject(raw: string): Record<string, unknown> {
   let text = raw.replace(/^\uFEFF/, "").trim();
   if (text.startsWith("```")) {
-    text = text.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+    text = text
+      .replace(/^```(?:json)?\s*/i, "")
+      .replace(/\s*```$/i, "")
+      .trim();
   }
   const start = text.indexOf("{");
   const end = text.lastIndexOf("}");

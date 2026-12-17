@@ -1,10 +1,4 @@
-export type ProviderId =
-  | "openai"
-  | "anthropic"
-  | "gemini"
-  | "openrouter"
-  | "custom"
-  | "ollama";
+export type ProviderId = "openai" | "anthropic" | "gemini" | "openrouter" | "custom" | "ollama";
 
 export interface AiConfig {
   provider: ProviderId;

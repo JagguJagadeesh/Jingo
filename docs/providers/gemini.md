@@ -1,4 +1,5 @@
 ---
+
 title: "Google Gemini"
 description: "Gemini models configuration"
 ---
@@ -9,18 +10,18 @@ Gemini models through the Google AI API.
 
 ## Configuration
 
-| Field | Value |
-|-------|-------|
-| **Provider ID** | `gemini` |
-| **Base URL** | `https://generativelanguage.googleapis.com/v1beta` |
-| **API Key Required** | Yes |
-| **Key Format** | `AIza...` |
+| Field                | Value                                              |
+| -------------------- | -------------------------------------------------- |
+| **Provider ID**      | `gemini`                                           |
+| **Base URL**         | `https://generativelanguage.googleapis.com/v1beta` |
+| **API Key Required** | Yes                                                |
+| **Key Format**       | `AIza...`                                          |
 
 ## Supported Models
 
-| Model | Description |
-|-------|-------------|
-| `gemini-2.0-flash` | Fast, efficient |
+| Model              | Description        |
+| ------------------ | ------------------ |
+| `gemini-2.0-flash` | Fast, efficient    |
 | `gemini-2.5-flash` | Improved reasoning |
 
 > **Tip**: Check [Google AI Studio](https://aistudio.google.com) for current model names.
@@ -46,11 +47,11 @@ Gemini offers a generous free tier. Check [Google AI pricing](https://ai.google.
 
 ## Troubleshooting
 
-| Error | Fix |
-|-------|-----|
-| "The AI provider rejected the API key" | Verify key at aistudio.google.com |
-| "Rate limit exceeded" | Wait or check quota |
-| "Model not found" | Use exact model name from AI Studio |
+| Error                                  | Fix                                 |
+| -------------------------------------- | ----------------------------------- |
+| "The AI provider rejected the API key" | Verify key at aistudio.google.com   |
+| "Rate limit exceeded"                  | Wait or check quota                 |
+| "Model not found"                      | Use exact model name from AI Studio |
 
 ## Next Steps
 

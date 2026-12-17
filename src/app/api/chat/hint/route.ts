@@ -1,9 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-
-import { getMessages, getSession } from "@/lib/db";
-import { AiConfigSchema } from "@/lib/ai/schemas";
 import { generateHint } from "@/lib/ai/coach";
+import { AiConfigSchema } from "@/lib/ai/schemas";
+import { getMessages, getSession } from "@/lib/db";
 import { errorResponse, handleRouteError, readJson } from "@/lib/http";
 import { normalizeAiConfig } from "@/lib/server-config";
 
@@ -31,7 +30,7 @@ export async function POST(request: Request) {
     const hintTelugu = await generateHint(
       normalizeAiConfig(parsed.data.aiConfig),
       session,
-      messages,
+      messages
     );
     return NextResponse.json({ hintTelugu });
   } catch (error) {

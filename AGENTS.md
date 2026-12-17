@@ -17,13 +17,13 @@ Jingo is a personal, single-user, local-first web app that helps a Telugu native
 
 ## Commands
 
-| Command | Purpose |
-| --- | --- |
-| `pnpm install` | Install dependencies (lockfile is `pnpm-lock.yaml`). |
-| `pnpm dev` | Dev server on http://localhost:3000. |
-| `pnpm typecheck` | `tsc --noEmit`. Must pass before committing. |
-| `pnpm build` | Production build. Must pass before committing. |
-| `pnpm start` | Serve the production build. |
+| Command          | Purpose                                              |
+| ---------------- | ---------------------------------------------------- |
+| `pnpm install`   | Install dependencies (lockfile is `pnpm-lock.yaml`). |
+| `pnpm dev`       | Dev server on http://localhost:3000.                 |
+| `pnpm typecheck` | `tsc --noEmit`. Must pass before committing.         |
+| `pnpm build`     | Production build. Must pass before committing.       |
+| `pnpm start`     | Serve the production build.                          |
 
 Requires **Node.js 24+** (the app uses built-in `node:sqlite`) and **pnpm** (`packageManager` is pinned in `package.json`). No native build step. Do not add an npm `package-lock.json`.
 
@@ -140,19 +140,19 @@ More in [`docs/design-system.md`](docs/design-system.md).
 
 ## Where to change what
 
-| Task | Files |
-| --- | --- |
-| Add/change a provider or model preset | `src/lib/ai/presets.ts`, maybe `providers.ts` if the wire format differs |
-| Change coach behaviour / mode prompts / explanations | `src/lib/ai/prompts.ts` (and schemas if output shape changes) |
-| Change structured output or validation | `src/lib/ai/schemas.ts`, `src/lib/ai/coach.ts` |
-| Fix provider error handling / redaction | `src/lib/ai/providers.ts` |
-| Add a DB query or table | `src/lib/db.ts` (+ types in `src/lib/types.ts`) |
-| Change dashboard calculations | `src/lib/progress.ts` |
-| Add/change an API route | `src/app/api/**/route.ts`, document it in `docs/api-reference.md` |
-| Change chat/session UI flow | `src/components/talk-screen.tsx`, `message-bubble.tsx`, `session-review.tsx` |
-| Change visual style | `src/app/globals.css` first, then components; update `docs/design-system.md` |
-| Change speech behaviour | `src/hooks/use-speech.ts` |
-| Add/change a docs page | `docs/**/*.md`, metadata in `src/lib/doc-types.ts`; MDX components in `src/components/mdx-components.tsx` |
+| Task                                                 | Files                                                                                                     |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Add/change a provider or model preset                | `src/lib/ai/presets.ts`, maybe `providers.ts` if the wire format differs                                  |
+| Change coach behaviour / mode prompts / explanations | `src/lib/ai/prompts.ts` (and schemas if output shape changes)                                             |
+| Change structured output or validation               | `src/lib/ai/schemas.ts`, `src/lib/ai/coach.ts`                                                            |
+| Fix provider error handling / redaction              | `src/lib/ai/providers.ts`                                                                                 |
+| Add a DB query or table                              | `src/lib/db.ts` (+ types in `src/lib/types.ts`)                                                           |
+| Change dashboard calculations                        | `src/lib/progress.ts`                                                                                     |
+| Add/change an API route                              | `src/app/api/**/route.ts`, document it in `docs/api-reference.md`                                         |
+| Change chat/session UI flow                          | `src/components/talk-screen.tsx`, `message-bubble.tsx`, `session-review.tsx`                              |
+| Change visual style                                  | `src/app/globals.css` first, then components; update `docs/design-system.md`                              |
+| Change speech behaviour                              | `src/hooks/use-speech.ts`                                                                                 |
+| Add/change a docs page                               | `docs/**/*.md`, metadata in `src/lib/doc-types.ts`; MDX components in `src/components/mdx-components.tsx` |
 
 <!-- BEGIN:nextjs-agent-rules -->
 

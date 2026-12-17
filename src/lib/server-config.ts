@@ -1,5 +1,5 @@
-import type { AiConfig, ProviderId } from "@/lib/types";
 import { providerPresets } from "@/lib/ai/presets";
+import type { AiConfig, ProviderId } from "@/lib/types";
 
 export function normalizeAiConfig(config: {
   provider: ProviderId;

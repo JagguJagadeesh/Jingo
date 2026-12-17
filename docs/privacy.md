@@ -1,4 +1,5 @@
 ---
+
 title: "Privacy & Security"
 description: "Data handling, key safety, threat model"
 ---
@@ -7,13 +8,13 @@ description: "Data handling, key safety, threat model"
 
 ## Data Handling
 
-| Data | Where It Lives | Who Can Access |
-|------|----------------|----------------|
-| **AI Configuration** | Browser `localStorage` (`jingo.aiConfig.v1`) | Only your browser |
-| **Conversations** | Local SQLite (`data/jingo.db`) | Only your machine |
-| **Vocabulary** | Local SQLite (`data/jingo.db`) | Only your machine |
-| **Voice Preference** | Browser `localStorage` (`jingo.voice.v1`) | Only your browser |
-| **Exported Backups** | Downloaded JSON file | You control the file |
+| Data                 | Where It Lives                               | Who Can Access       |
+| -------------------- | -------------------------------------------- | -------------------- |
+| **AI Configuration** | Browser `localStorage` (`jingo.aiConfig.v1`) | Only your browser    |
+| **Conversations**    | Local SQLite (`data/jingo.db`)               | Only your machine    |
+| **Vocabulary**       | Local SQLite (`data/jingo.db`)               | Only your machine    |
+| **Voice Preference** | Browser `localStorage` (`jingo.voice.v1`)    | Only your browser    |
+| **Exported Backups** | Downloaded JSON file                         | You control the file |
 
 ## Key Safety
 
@@ -36,22 +37,22 @@ description: "Data handling, key safety, threat model"
 
 ### What We Protect Against
 
-| Threat | Mitigation |
-|--------|------------|
-| Key leakage in logs | Server never logs request bodies/headers; `redact()` scrubs keys from errors |
-| Key in database | Keys never touch SQLite; only session data stored |
-| Key in backups | Exports explicitly exclude `aiConfig` |
-| Network interception | Localhost only; use HTTPS tunnel if exposing remotely |
-| Cross-site access | No cookies or auth tokens, no third-party scripts, API routes accept JSON only |
+| Threat               | Mitigation                                                                     |
+| -------------------- | ------------------------------------------------------------------------------ |
+| Key leakage in logs  | Server never logs request bodies/headers; `redact()` scrubs keys from errors   |
+| Key in database      | Keys never touch SQLite; only session data stored                              |
+| Key in backups       | Exports explicitly exclude `aiConfig`                                          |
+| Network interception | Localhost only; use HTTPS tunnel if exposing remotely                          |
+| Cross-site access    | No cookies or auth tokens, no third-party scripts, API routes accept JSON only |
 
 ### What We Don't Protect Against
 
-| Threat | Reason |
-|--------|--------|
-| Malware on your machine | Local-first apps can't defend against compromised host |
-| Browser vulnerabilities | Web Speech API may use cloud recognition (browser behaviour) |
-| Physical access to device | LocalStorage and SQLite are unencrypted |
-| You sharing exports | JSON backups contain all conversations (but no keys) |
+| Threat                    | Reason                                                       |
+| ------------------------- | ------------------------------------------------------------ |
+| Malware on your machine   | Local-first apps can't defend against compromised host       |
+| Browser vulnerabilities   | Web Speech API may use cloud recognition (browser behaviour) |
+| Physical access to device | LocalStorage and SQLite are unencrypted                      |
+| You sharing exports       | JSON backups contain all conversations (but no keys)         |
 
 ## Speech Privacy
 

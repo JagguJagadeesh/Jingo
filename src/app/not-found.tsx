@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import Link from "next/link";
 
 import { ArcReactor } from "@/components/hud";
 
@@ -9,7 +9,7 @@ export default function NotFound() {
       <div className="mx-auto flex justify-center opacity-80">
         <ArcReactor size={72} />
       </div>
-      <p className="hud-label mt-4">Signal lost // 404</p>
+      <p className="hud-label mt-4">Signal lost {/* 404 */}</p>
       <h1 className="mt-2 font-display text-xl font-bold tracking-wide text-ink-50">
         This page could not be found
       </h1>

@@ -42,7 +42,10 @@ export async function apiFetch<T>(url: string, init?: RequestInit): Promise<T> {
     if (timedOut) {
       throw new ApiError("The request took too long. Please try again.", 504);
     }
-    throw new ApiError("Could not reach the local server. Make sure the app is still running.", 502);
+    throw new ApiError(
+      "Could not reach the local server. Make sure the app is still running.",
+      502
+    );
   } finally {
     clearTimeout(timeoutId);
     callerSignal?.removeEventListener("abort", handleCallerAbort);

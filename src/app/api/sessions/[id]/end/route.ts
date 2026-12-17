@@ -1,22 +1,23 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-
-import { endSession, getMessages, getSession } from "@/lib/db";
-import { AiConfigSchema } from "@/lib/ai/schemas";
 import { fallbackSummary, generateSummary } from "@/lib/ai/coach";
 import { AiError } from "@/lib/ai/providers";
+import { AiConfigSchema } from "@/lib/ai/schemas";
+import { endSession, getMessages, getSession } from "@/lib/db";
 import { errorResponse, handleRouteError, readJson } from "@/lib/http";
 import { normalizeAiConfig } from "@/lib/server-config";
 
 const EndRequestSchema = z.object({
   aiConfig: AiConfigSchema.optional(),
-  durationSeconds: z.coerce.number().int().min(0).max(4 * 3600).optional(),
+  durationSeconds: z.coerce
+    .number()
+    .int()
+    .min(0)
+    .max(4 * 3600)
+    .optional(),
 });
 
-export async function POST(
-  request: Request,
-  context: { params: Promise<{ id: string }> },
-) {
+export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await context.params;
     const parsed = EndRequestSchema.safeParse((await readJson(request)) ?? {});
@@ -32,10 +33,12 @@ export async function POST(
     }
 
     const messages = getMessages(id);
-    const secondsSinceStart = Math.round((Date.now() - new Date(session.startedAt).getTime()) / 1000);
+    const secondsSinceStart = Math.round(
+      (Date.now() - new Date(session.startedAt).getTime()) / 1000
+    );
     const durationSeconds = Math.min(
       4 * 3600,
-      Math.max(0, parsed.data.durationSeconds ?? Math.min(secondsSinceStart, 4 * 3600)),
+      Math.max(0, parsed.data.durationSeconds ?? Math.min(secondsSinceStart, 4 * 3600))
     );
 
     let result = fallbackSummary(messages);

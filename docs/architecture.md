@@ -1,4 +1,5 @@
 ---
+
 title: "Architecture"
 description: "Request flows, AI layer, database, progress calculations"
 ---
@@ -110,30 +111,30 @@ Client → POST { aiConfig?, durationSeconds? } → Server
 
 ## Error Handling
 
-| Failure | Behaviour |
-|---------|-----------|
-| Invalid request body | 400 `{ error }` with first Zod message |
-| Missing model/key/base URL | 400 from `generateJson` |
-| Provider 401/403/404/429/5xx | Friendly mapped message, 502 (429 kept) |
-| Timeout / unreachable | 504 "timed out" or 502 with redacted detail |
-| Invalid JSON after 2 attempts | 502 "unexpected response shape" |
-| Opening generation fails | Session created with canned opening + `warning` |
-| Turn generation fails | 4xx/5xx; no DB writes; UI restores draft |
-| Hint fails | Error shown; conversation unaffected |
-| Summary fails | `fallbackSummary()` recap, `rating: null`, `warning` |
+| Failure                       | Behaviour                                            |
+| ----------------------------- | ---------------------------------------------------- |
+| Invalid request body          | 400 `{ error }` with first Zod message               |
+| Missing model/key/base URL    | 400 from `generateJson`                              |
+| Provider 401/403/404/429/5xx  | Friendly mapped message, 502 (429 kept)              |
+| Timeout / unreachable         | 504 "timed out" or 502 with redacted detail          |
+| Invalid JSON after 2 attempts | 502 "unexpected response shape"                      |
+| Opening generation fails      | Session created with canned opening + `warning`      |
+| Turn generation fails         | 4xx/5xx; no DB writes; UI restores draft             |
+| Hint fails                    | Error shown; conversation unaffected                 |
+| Summary fails                 | `fallbackSummary()` recap, `rating: null`, `warning` |
 
 ## AI Layer
 
 ### Provider Adapters (`src/lib/ai/providers.ts`)
 
-| Provider | API Format | Key Required | Notes |
-|----------|------------|--------------|-------|
-| OpenAI | OpenAI-compatible `/chat/completions` | Yes | Standard |
-| OpenRouter | OpenAI-compatible `/chat/completions` | Yes | Adds referer/title headers |
-| Custom | OpenAI-compatible `/chat/completions` | No | Base URL must be set |
-| Ollama | OpenAI-compatible `/chat/completions` | No | Default `http://localhost:11434/v1` |
-| Anthropic | `/messages` | Yes | Uses `x-api-key`, `anthropic-version` |
-| Gemini | `/models/{model}:generateContent` | Yes | Uses `x-goog-api-key` |
+| Provider   | API Format                            | Key Required | Notes                                 |
+| ---------- | ------------------------------------- | ------------ | ------------------------------------- |
+| OpenAI     | OpenAI-compatible `/chat/completions` | Yes          | Standard                              |
+| OpenRouter | OpenAI-compatible `/chat/completions` | Yes          | Adds referer/title headers            |
+| Custom     | OpenAI-compatible `/chat/completions` | No           | Base URL must be set                  |
+| Ollama     | OpenAI-compatible `/chat/completions` | No           | Default `http://localhost:11434/v1`   |
+| Anthropic  | `/messages`                           | Yes          | Uses `x-api-key`, `anthropic-version` |
+| Gemini     | `/models/{model}:generateContent`     | Yes          | Uses `x-goog-api-key`                 |
 
 **Shared behaviour**: 60s timeout, 1 retry on schema failure, key redaction, JSON extraction from markdown.
 
@@ -222,17 +223,17 @@ All numbers are **deterministic** — computed from stored messages/session meta
 
 ### Totals
 
-| Metric | Formula |
-|--------|---------|
-| sessions | Practice sessions (≥1 user turn) |
-| completedSessions | Sessions with `endedAt` not null |
-| minutes | Sum of `durationSeconds` / 60, ceiling |
-| turns | Count of user messages |
-| words | Sum of `wordsIn(userContent)` (regex `/[A-Za-z]+(?:'[A-Za-z]+)?/g`) |
-| corrections | Count of assistant messages with `correction` |
-| correctionsPer100 | `(corrections / words) * 100` (1 decimal) |
-| vocabulary | Count of vocabulary rows |
-| practiceDays | Distinct local dates with ≥1 user turn |
+| Metric            | Formula                                                             |
+| ----------------- | ------------------------------------------------------------------- |
+| sessions          | Practice sessions (≥1 user turn)                                    |
+| completedSessions | Sessions with `endedAt` not null                                    |
+| minutes           | Sum of `durationSeconds` / 60, ceiling                              |
+| turns             | Count of user messages                                              |
+| words             | Sum of `wordsIn(userContent)` (regex `/[A-Za-z]+(?:'[A-Za-z]+)?/g`) |
+| corrections       | Count of assistant messages with `correction`                       |
+| correctionsPer100 | `(corrections / words) * 100` (1 decimal)                           |
+| vocabulary        | Count of vocabulary rows                                            |
+| practiceDays      | Distinct local dates with ≥1 user turn                              |
 
 ### Streaks
 
@@ -245,15 +246,15 @@ All numbers are **deterministic** — computed from stored messages/session meta
 
 ### Skills (from last 10 rated sessions)
 
-| Skill | Formula |
-|-------|---------|
-| grammar | Average of `rating.grammar` (1 decimal) |
-| vocabulary | Average of `rating.vocabulary` |
-| fluency | Average of `rating.fluency` |
-| task | Average of `rating.task` |
-| overall | Average of `(grammar+vocab+fluency+task)/4` across sessions |
-| estimatedLevel | `estimatedLevel` from most recent rated session |
-| ratedSessions | Count of sessions with rating (max 10) |
+| Skill          | Formula                                                     |
+| -------------- | ----------------------------------------------------------- |
+| grammar        | Average of `rating.grammar` (1 decimal)                     |
+| vocabulary     | Average of `rating.vocabulary`                              |
+| fluency        | Average of `rating.fluency`                                 |
+| task           | Average of `rating.task`                                    |
+| overall        | Average of `(grammar+vocab+fluency+task)/4` across sessions |
+| estimatedLevel | `estimatedLevel` from most recent rated session             |
+| ratedSessions  | Count of sessions with rating (max 10)                      |
 
 `skills` is `null` when no rated sessions.
 
@@ -264,6 +265,7 @@ Group corrections by `category`, count occurrences, keep latest `Correction` per
 ### Focus Context (for Adaptive Mode)
 
 `getFocusContext()` returns a string like:
+
 ```
 "Current estimated level: B1. Recent correction categories to revisit: Tense (3) — e.g. "I go" -> "I went"; Articles (2). Words to recycle naturally: commute, deadline, schedule."
 ```

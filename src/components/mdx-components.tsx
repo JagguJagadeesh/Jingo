@@ -32,12 +32,18 @@ function extractText(node: React.ReactNode): string {
 export const mdxComponents = {
   // Headings
   h1: ({ children, ...props }: React.HTMLAttributes<HTMLHeadingElement>) => (
-    <h1 {...props} className="mb-6 mt-10 border-b border-arc-400/15 pb-3 font-display text-3xl font-bold tracking-wide text-ink-50">
+    <h1
+      {...props}
+      className="mb-6 mt-10 border-b border-arc-400/15 pb-3 font-display text-3xl font-bold tracking-wide text-ink-50"
+    >
       {children}
     </h1>
   ),
   h2: ({ children, ...props }: React.HTMLAttributes<HTMLHeadingElement>) => (
-    <h2 {...props} className="mb-4 mt-10 border-b border-arc-400/10 pb-2 font-display text-2xl font-bold tracking-wide text-ink-50">
+    <h2
+      {...props}
+      className="mb-4 mt-10 border-b border-arc-400/10 pb-2 font-display text-2xl font-bold tracking-wide text-ink-50"
+    >
       {children}
     </h2>
   ),
@@ -78,7 +84,10 @@ export const mdxComponents = {
       );
     }
     return (
-      <code {...props} className="rounded border border-arc-400/15 bg-abyss/60 px-1.5 py-0.5 font-mono text-[13px] text-arc-200">
+      <code
+        {...props}
+        className="rounded border border-arc-400/15 bg-abyss/60 px-1.5 py-0.5 font-mono text-[13px] text-arc-200"
+      >
         {children}
       </code>
     );
@@ -156,7 +165,10 @@ export const mdxComponents = {
     </tbody>
   ),
   th: ({ children, ...props }: React.HTMLAttributes<HTMLTableCellElement>) => (
-    <th {...props} className="px-3 py-2.5 text-left font-display text-[11px] font-semibold uppercase tracking-[0.14em] text-arc-200">
+    <th
+      {...props}
+      className="px-3 py-2.5 text-left font-display text-[11px] font-semibold uppercase tracking-[0.14em] text-arc-200"
+    >
       {children}
     </th>
   ),
@@ -172,7 +184,9 @@ export const mdxComponents = {
   ),
 
   // Horizontal rule
-  hr: ({ ...props }: React.HTMLAttributes<HTMLHRElement>) => <hr {...props} className="hud-line my-8" />,
+  hr: ({ ...props }: React.HTMLAttributes<HTMLHRElement>) => (
+    <hr {...props} className="hud-line my-8" />
+  ),
 
   // Icons referenced in MDX JSX expressions (for example `icon={<Zap />}`)
   MessageSquare,
@@ -190,7 +204,12 @@ export const mdxComponents = {
   SkillBar,
 
   // Custom components
-  Callout: ({ type = "arc", title, children, icon }: {
+  Callout: ({
+    type = "arc",
+    title,
+    children,
+    icon,
+  }: {
     type?: "arc" | "gold" | "ember" | "signal";
     title?: string;
     children: React.ReactNode;
@@ -205,17 +224,28 @@ export const mdxComponents = {
     const config = configs[type] ?? configs.arc;
     const Icon = config.Icon;
     return (
-      <div className={`hud-callout hud-callout-${type} my-6 flex gap-3`} role={type === "ember" ? "alert" : "status"}>
+      <div
+        className={`hud-callout hud-callout-${type} my-6 flex gap-3`}
+        role={type === "ember" ? "alert" : "status"}
+      >
         {icon || <Icon className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${config.iconColor}`} />}
         <div className="min-w-0 flex-1">
-          {title && <p className="mb-1 font-display text-[10px] font-semibold uppercase tracking-[0.14em]">{title}</p>}
+          {title && (
+            <p className="mb-1 font-display text-[10px] font-semibold uppercase tracking-[0.14em]">
+              {title}
+            </p>
+          )}
           <div className="text-sm leading-relaxed">{children}</div>
         </div>
       </div>
     );
   },
 
-  CodeBlock: ({ children, filename, language }: {
+  CodeBlock: ({
+    children,
+    filename,
+    language,
+  }: {
     children: React.ReactNode;
     filename?: string;
     language?: string;
@@ -235,7 +265,11 @@ export const mdxComponents = {
     );
   },
 
-  Endpoint: ({ method, path, description }: {
+  Endpoint: ({
+    method,
+    path,
+    description,
+  }: {
     method: "GET" | "POST" | "DELETE" | "PUT" | "PATCH";
     path: string;
     description: string;
@@ -251,15 +285,27 @@ export const mdxComponents = {
     return (
       <div className={`hud-panel my-4 border p-4 ${colors}`}>
         <div className="mb-2 flex flex-wrap items-baseline gap-3">
-          <span className={`rounded border px-2 py-0.5 font-display text-[10px] font-bold uppercase ${colors}`}>{method}</span>
-          <code className="rounded border border-arc-400/15 bg-abyss/60 px-2 py-0.5 font-mono text-[13px] text-ink-100">{path}</code>
+          <span
+            className={`rounded border px-2 py-0.5 font-display text-[10px] font-bold uppercase ${colors}`}
+          >
+            {method}
+          </span>
+          <code className="rounded border border-arc-400/15 bg-abyss/60 px-2 py-0.5 font-mono text-[13px] text-ink-100">
+            {path}
+          </code>
         </div>
         <p className="text-sm text-ink-300">{description}</p>
       </div>
     );
   },
 
-  ParamRow: ({ name, type, required, description, default: defaultValue }: {
+  ParamRow: ({
+    name,
+    type,
+    required,
+    description,
+    default: defaultValue,
+  }: {
     name: string;
     type: string;
     required?: boolean;
@@ -269,8 +315,12 @@ export const mdxComponents = {
     <tr>
       <td className="px-3 py-2.5">
         <code className="font-mono text-[12px] text-arc-200">{name}</code>
-        {required && <span className="ml-1.5 font-mono text-[10px] text-ember-300">(required)</span>}
-        {defaultValue && <span className="ml-1.5 font-mono text-[10px] text-ink-400">= {defaultValue}</span>}
+        {required && (
+          <span className="ml-1.5 font-mono text-[10px] text-ember-300">(required)</span>
+        )}
+        {defaultValue && (
+          <span className="ml-1.5 font-mono text-[10px] text-ink-400">= {defaultValue}</span>
+        )}
       </td>
       <td className="px-3 py-2.5">
         <code className="font-mono text-[11px] text-ink-400">{type}</code>
@@ -279,14 +329,20 @@ export const mdxComponents = {
     </tr>
   ),
 
-  FeatureCard: ({ title, description, icon }: {
+  FeatureCard: ({
+    title,
+    description,
+    icon,
+  }: {
     title: string;
     description: string;
     icon?: React.ReactNode;
   }) => (
     <div className="hud-panel h-full p-5 transition-all hover:border-arc-400/40 hover:bg-arc-400/[0.04]">
       {icon && <div className="mb-3 text-arc-400">{icon}</div>}
-      <h4 className="mb-2 font-display text-[11px] font-semibold uppercase tracking-[0.14em] text-arc-200">{title}</h4>
+      <h4 className="mb-2 font-display text-[11px] font-semibold uppercase tracking-[0.14em] text-arc-200">
+        {title}
+      </h4>
       <p className="text-[13px] leading-relaxed text-ink-300">{description}</p>
     </div>
   ),
@@ -303,19 +359,30 @@ export const mdxComponents = {
     </kbd>
   ),
 
-  Step: ({ number, title, children }: {
+  Step: ({
+    number,
+    title,
+    children,
+  }: {
     number: number;
     title: string;
     children: React.ReactNode;
   }) => (
     <div className="hud-panel relative my-4 p-4 pl-12">
-      <span className="absolute left-4 top-4 font-display text-xl font-bold text-arc-400/30">{number}.</span>
-      <h4 className="mb-2 font-display text-[11px] font-semibold uppercase tracking-[0.14em] text-arc-200">{title}</h4>
+      <span className="absolute left-4 top-4 font-display text-xl font-bold text-arc-400/30">
+        {number}.
+      </span>
+      <h4 className="mb-2 font-display text-[11px] font-semibold uppercase tracking-[0.14em] text-arc-200">
+        {title}
+      </h4>
       <div className="ml-8 text-sm text-ink-100">{children}</div>
     </div>
   ),
 
-  Badge: ({ variant = "arc", children }: {
+  Badge: ({
+    variant = "arc",
+    children,
+  }: {
     variant?: "arc" | "gold" | "ember" | "signal";
     children: React.ReactNode;
   }) => {
@@ -326,20 +393,27 @@ export const mdxComponents = {
       signal: "border-signal-400/30 bg-signal-400/10 text-signal-300",
     };
     return (
-      <span className={`inline-flex items-center rounded border px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] ${variants[variant] ?? variants.arc}`}>
+      <span
+        className={`inline-flex items-center rounded border px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] ${variants[variant] ?? variants.arc}`}
+      >
         {children}
       </span>
     );
   },
 
-  Collapsible: ({ title, children }: {
+  Collapsible: ({
+    title,
+    children,
+  }: {
     title: string;
     children: React.ReactNode;
     defaultOpen?: boolean;
   }) => (
     <details className="hud-panel group my-4">
       <summary className="flex cursor-pointer list-none items-center justify-between p-4">
-        <h4 className="font-display text-[11px] font-semibold uppercase tracking-[0.14em] text-arc-200">{title}</h4>
+        <h4 className="font-display text-[11px] font-semibold uppercase tracking-[0.14em] text-arc-200">
+          {title}
+        </h4>
         <ChevronRight className="h-4 w-4 text-ink-400 transition-transform group-open:rotate-90" />
       </summary>
       <div className="border-t border-arc-400/10 px-4 pb-4">{children}</div>
@@ -361,7 +435,11 @@ export const mdxComponents = {
     <div className="my-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">{children}</div>
   ),
 
-  IconFeature: ({ icon, title, description }: {
+  IconFeature: ({
+    icon,
+    title,
+    description,
+  }: {
     icon: React.ReactNode;
     title: string;
     description: string;
@@ -373,7 +451,13 @@ export const mdxComponents = {
     </div>
   ),
 
-  ProviderCard: ({ name, models, keyRequired, description, baseUrl }: {
+  ProviderCard: ({
+    name,
+    models,
+    keyRequired,
+    description,
+    baseUrl,
+  }: {
     name: string;
     models: string[];
     keyRequired: boolean;
@@ -383,11 +467,13 @@ export const mdxComponents = {
     <div className="hud-panel my-4 p-5 transition-all hover:border-arc-400/40 hover:bg-arc-400/[0.04]">
       <div className="mb-3 flex items-baseline justify-between gap-2">
         <h4 className="font-display text-lg font-semibold text-ink-50">{name}</h4>
-        <span className={`rounded border px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] ${
-          keyRequired
-            ? "border-ember-400/30 bg-ember-400/10 text-ember-200"
-            : "border-signal-400/30 bg-signal-400/10 text-signal-300"
-        }`}>
+        <span
+          className={`rounded border px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] ${
+            keyRequired
+              ? "border-ember-400/30 bg-ember-400/10 text-ember-200"
+              : "border-signal-400/30 bg-signal-400/10 text-signal-300"
+          }`}
+        >
           {keyRequired ? "API Key Required" : "No Key Required"}
         </span>
       </div>
@@ -399,7 +485,10 @@ export const mdxComponents = {
       )}
       <div className="flex flex-wrap gap-1.5">
         {models.map((model) => (
-          <span key={model} className="rounded border border-arc-400/15 bg-abyss/60 px-2 py-0.5 font-mono text-[11px] text-ink-300">
+          <span
+            key={model}
+            className="rounded border border-arc-400/15 bg-abyss/60 px-2 py-0.5 font-mono text-[11px] text-ink-300"
+          >
             {model}
           </span>
         ))}
@@ -407,7 +496,13 @@ export const mdxComponents = {
     </div>
   ),
 
-  ModeCard: ({ title, description, scenarios, icon, color }: {
+  ModeCard: ({
+    title,
+    description,
+    scenarios,
+    icon,
+    color,
+  }: {
     title: string;
     description: string;
     scenarios?: string[];
@@ -423,7 +518,9 @@ export const mdxComponents = {
     return (
       <div className="hud-panel my-4 p-5 transition-all hover:border-arc-400/40 hover:bg-arc-400/[0.04]">
         <div className="mb-3 flex items-start gap-4">
-          <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border ${config}`}>
+          <div
+            className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border ${config}`}
+          >
             {icon}
           </div>
           <div className="min-w-0 flex-1">
@@ -436,7 +533,10 @@ export const mdxComponents = {
             <p className="hud-label mb-2">Scenarios</p>
             <div className="flex flex-wrap gap-1.5">
               {scenarios.map((s) => (
-                <span key={s} className="rounded border border-arc-400/15 bg-abyss/60 px-2 py-0.5 font-mono text-[11px] text-ink-300">
+                <span
+                  key={s}
+                  className="rounded border border-arc-400/15 bg-abyss/60 px-2 py-0.5 font-mono text-[11px] text-ink-300"
+                >
                   {s}
                 </span>
               ))}
@@ -447,7 +547,11 @@ export const mdxComponents = {
     );
   },
 
-  LevelCard: ({ label, hint, description }: {
+  LevelCard: ({
+    label,
+    hint,
+    description,
+  }: {
     label: string;
     hint: string;
     description: string;
@@ -465,12 +569,19 @@ export const mdxComponents = {
     <div className="my-8 grid gap-4 sm:grid-cols-2">{children}</div>
   ),
 
-  NextStep: ({ href, title, description }: {
+  NextStep: ({
+    href,
+    title,
+    description,
+  }: {
     href: string;
     title: string;
     description: string;
   }) => (
-    <Link href={href} className="hud-btn-ghost px-4 py-3 text-left transition-colors hover:bg-arc-400/05">
+    <Link
+      href={href}
+      className="hud-btn-ghost px-4 py-3 text-left transition-colors hover:bg-arc-400/05"
+    >
       <h4 className="mb-1 font-display text-lg font-semibold text-ink-50">{title}</h4>
       <p className="text-sm text-ink-300">{description}</p>
     </Link>

@@ -73,8 +73,15 @@ export function wordsIn(text: string): number {
   return (text.match(/[A-Za-z]+(?:'[A-Za-z]+)?/g) ?? []).length;
 }
 
-export function overallRating(rating: { grammar: number; vocabulary: number; fluency: number; task: number }): number {
-  return Math.round(((rating.grammar + rating.vocabulary + rating.fluency + rating.task) / 4) * 10) / 10;
+export function overallRating(rating: {
+  grammar: number;
+  vocabulary: number;
+  fluency: number;
+  task: number;
+}): number {
+  return (
+    Math.round(((rating.grammar + rating.vocabulary + rating.fluency + rating.task) / 4) * 10) / 10
+  );
 }
 
 export function containsTelugu(text: string): boolean {

@@ -90,21 +90,21 @@ This design is for a personal app on your own machine. Do not expose this server
 
 ## Configuration
 
-| Setting | Default | Notes |
-| --- | --- | --- |
-| Database path | `data/jingo.db` | Override with the `JINGO_DB_PATH` environment variable. Legacy `MAATALU_DB_PATH` also works. |
-| Dev server port | `3000` | `pnpm dev -- -p 3001` to change. |
+| Setting         | Default         | Notes                                                                                        |
+| --------------- | --------------- | -------------------------------------------------------------------------------------------- |
+| Database path   | `data/jingo.db` | Override with the `JINGO_DB_PATH` environment variable. Legacy `MAATALU_DB_PATH` also works. |
+| Dev server port | `3000`          | `pnpm dev -- -p 3001` to change.                                                             |
 
 Model lists in Settings are examples only. Model names change often — type the exact model name from your provider's dashboard if it is not listed.
 
 ### Supported provider APIs
 
-| Provider | API used | Base URL |
-| --- | --- | --- |
-| OpenAI, custom, Ollama | OpenAI-compatible `POST /chat/completions` | Provider base URL, usually ends in `/v1` |
-| OpenRouter | OpenAI-compatible `POST /chat/completions` | `https://openrouter.ai/api/v1` |
-| Anthropic | `POST /messages` | `https://api.anthropic.com/v1` |
-| Gemini | `POST /models/{model}:generateContent` | `https://generativelanguage.googleapis.com/v1beta` |
+| Provider               | API used                                   | Base URL                                           |
+| ---------------------- | ------------------------------------------ | -------------------------------------------------- |
+| OpenAI, custom, Ollama | OpenAI-compatible `POST /chat/completions` | Provider base URL, usually ends in `/v1`           |
+| OpenRouter             | OpenAI-compatible `POST /chat/completions` | `https://openrouter.ai/api/v1`                     |
+| Anthropic              | `POST /messages`                           | `https://api.anthropic.com/v1`                     |
+| Gemini                 | `POST /models/{model}:generateContent`     | `https://generativelanguage.googleapis.com/v1beta` |
 
 For a custom endpoint, the base URL must be the prefix before `/chat/completions` — for example `https://api.example.com/v1`.
 
@@ -179,13 +179,13 @@ Read the full documentation in the app at [`/docs`](http://localhost:3000/docs) 
 
 ## Commands
 
-| Command | Purpose |
-| --- | --- |
-| `pnpm install` | Install dependencies (lockfile is `pnpm-lock.yaml`). |
-| `pnpm dev` | Dev server on http://localhost:3000. |
-| `pnpm typecheck` | `tsc --noEmit`. Must pass before committing. |
-| `pnpm build` | Production build. Must pass before committing. |
-| `pnpm start` | Serve the production build. |
+| Command          | Purpose                                              |
+| ---------------- | ---------------------------------------------------- |
+| `pnpm install`   | Install dependencies (lockfile is `pnpm-lock.yaml`). |
+| `pnpm dev`       | Dev server on http://localhost:3000.                 |
+| `pnpm typecheck` | `tsc --noEmit`. Must pass before committing.         |
+| `pnpm build`     | Production build. Must pass before committing.       |
+| `pnpm start`     | Serve the production build.                          |
 
 Requires **Node.js 24+** (the app uses built-in `node:sqlite`) and **pnpm** (`packageManager` is pinned in `package.json`). No native build step. Do not add an npm `package-lock.json`.
 

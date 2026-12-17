@@ -1,4 +1,5 @@
 ---
+
 title: "Configuration"
 description: "Environment variables, database, AI settings"
 ---
@@ -7,10 +8,10 @@ description: "Environment variables, database, AI settings"
 
 ## Environment Variables
 
-| Variable | Default | Purpose |
-|----------|---------|---------|
-| `JINGO_DB_PATH` | `data/jingo.db` | SQLite database file. Parent directories created automatically. |
-| `MAATALU_DB_PATH` | (legacy) | Fallback for old database path. One-time migration from `data/maatalu.db`. |
+| Variable          | Default         | Purpose                                                                    |
+| ----------------- | --------------- | -------------------------------------------------------------------------- |
+| `JINGO_DB_PATH`   | `data/jingo.db` | SQLite database file. Parent directories created automatically.            |
+| `MAATALU_DB_PATH` | (legacy)        | Fallback for old database path. One-time migration from `data/maatalu.db`. |
 
 AI settings are **not** environment variables — they live in the browser's `localStorage` (`jingo.aiConfig.v1`) and are configured through the Settings screen.
 
@@ -37,52 +38,52 @@ Configured in **Settings** screen, stored in `localStorage` under `jingo.aiConfi
 
 ### Provider Details
 
-<ProviderCard 
-  name="OpenAI"
-  models={["gpt-4o-mini", "gpt-4.1-mini", "gpt-4o"]}
-  keyRequired={true}
-  description="GPT models from OpenAI"
-  baseUrl="https://api.openai.com/v1"
+<ProviderCard
+name="OpenAI"
+models={["gpt-4o-mini", "gpt-4.1-mini", "gpt-4o"]}
+keyRequired={true}
+description="GPT models from OpenAI"
+baseUrl="https://api.openai.com/v1"
 />
 
-<ProviderCard 
-  name="Anthropic"
-  models={["claude-3-5-haiku-latest", "claude-3-5-sonnet-latest"]}
-  keyRequired={true}
-  description="Claude models from Anthropic"
-  baseUrl="https://api.anthropic.com/v1"
+<ProviderCard
+name="Anthropic"
+models={["claude-3-5-haiku-latest", "claude-3-5-sonnet-latest"]}
+keyRequired={true}
+description="Claude models from Anthropic"
+baseUrl="https://api.anthropic.com/v1"
 />
 
-<ProviderCard 
-  name="Google Gemini"
-  models={["gemini-2.0-flash", "gemini-2.5-flash"]}
-  keyRequired={true}
-  description="Gemini models through Google AI API"
-  baseUrl="https://generativelanguage.googleapis.com/v1beta"
+<ProviderCard
+name="Google Gemini"
+models={["gemini-2.0-flash", "gemini-2.5-flash"]}
+keyRequired={true}
+description="Gemini models through Google AI API"
+baseUrl="https://generativelanguage.googleapis.com/v1beta"
 />
 
-<ProviderCard 
-  name="OpenRouter"
-  models={["openai/gpt-4o-mini", "anthropic/claude-3.5-haiku", "google/gemini-2.0-flash-001"]}
-  keyRequired={true}
-  description="Many models through one OpenAI-compatible API"
-  baseUrl="https://openrouter.ai/api/v1"
+<ProviderCard
+name="OpenRouter"
+models={["openai/gpt-4o-mini", "anthropic/claude-3.5-haiku", "google/gemini-2.0-flash-001"]}
+keyRequired={true}
+description="Many models through one OpenAI-compatible API"
+baseUrl="https://openrouter.ai/api/v1"
 />
 
-<ProviderCard 
-  name="Custom OpenAI-compatible"
-  models={["(any)"]}
-  keyRequired={false}
-  description="Any endpoint that speaks the OpenAI chat completions API"
-  baseUrl="(user defined)"
+<ProviderCard
+name="Custom OpenAI-compatible"
+models={["(any)"]}
+keyRequired={false}
+description="Any endpoint that speaks the OpenAI chat completions API"
+baseUrl="(user defined)"
 />
 
-<ProviderCard 
-  name="Ollama (local)"
-  models={["llama3.2", "qwen2.5:7b"]}
-  keyRequired={false}
-  description="A local model running on this computer"
-  baseUrl="http://localhost:11434/v1"
+<ProviderCard
+name="Ollama (local)"
+models={["llama3.2", "qwen2.5:7b"]}
+keyRequired={false}
+description="A local model running on this computer"
+baseUrl="http://localhost:11434/v1"
 />
 
 ## Key Handling

@@ -1,4 +1,5 @@
 ---
+
 title: "Common Recipes"
 description: "Add providers, modes, routes, modify progress"
 ---
@@ -46,7 +47,9 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { errorResponse, handleRouteError, readJson } from "@/lib/http";
 
-const RequestSchema = z.object({ /* ... */ });
+const RequestSchema = z.object({
+  /* ... */
+});
 
 export async function POST(request: Request) {
   try {

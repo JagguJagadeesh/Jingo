@@ -1,5 +1,5 @@
-import { readFileSync } from "fs";
-import { join } from "path";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { compileMDX } from "next-mdx-remote/rsc";
 import rehypePrettyCode from "rehype-pretty-code";
 
@@ -10,7 +10,7 @@ export async function getDocContent(slug: string) {
   const page = docPages.find((candidate) => candidate.slug === slug);
   if (!page) return null;
 
-  const filePath = join(process.cwd(), "docs", ...slug.split("/")) + ".md";
+  const filePath = `${join(process.cwd(), "docs", ...slug.split("/"))}.md`;
   const rawSource = readFileSync(filePath, "utf-8");
   // The docs layout already renders the page title in its header; strip the frontmatter
   // (metadata comes from doc-types) and the duplicated first H1 heading.

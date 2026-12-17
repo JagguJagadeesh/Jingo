@@ -202,13 +202,19 @@
 
 @keyframes pulse-ring {
   0% {
-    box-shadow: 0 0 0 0 rgba(255, 107, 91, 0.55), 0 0 22px rgba(255, 107, 91, 0.45);
+    box-shadow:
+      0 0 0 0 rgba(255, 107, 91, 0.55),
+      0 0 22px rgba(255, 107, 91, 0.45);
   }
   70% {
-    box-shadow: 0 0 0 12px rgba(255, 107, 91, 0), 0 0 22px rgba(255, 107, 91, 0.45);
+    box-shadow:
+      0 0 0 12px rgba(255, 107, 91, 0),
+      0 0 22px rgba(255, 107, 91, 0.45);
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(255, 107, 91, 0), 0 0 22px rgba(255, 107, 91, 0.45);
+    box-shadow:
+      0 0 0 0 rgba(255, 107, 91, 0),
+      0 0 22px rgba(255, 107, 91, 0.45);
   }
 }
 
@@ -620,7 +626,8 @@ select.hud-input option {
 }
 
 .reactor-core {
-  filter: drop-shadow(0 0 10px rgba(130, 244, 255, 0.95)) drop-shadow(0 0 26px rgba(46, 215, 255, 0.7));
+  filter: drop-shadow(0 0 10px rgba(130, 244, 255, 0.95))
+    drop-shadow(0 0 26px rgba(46, 215, 255, 0.7));
   transform-origin: center;
   transform-box: fill-box;
   animation: reactor-pulse 2.8s ease-in-out infinite;
@@ -690,9 +697,13 @@ select.hud-input option {
   *,
   *::before,
   *::after {
+    /* biome-ignore lint/complexity/noImportantStyles: needed for prefers-reduced-motion */
     animation-duration: 0.001ms !important;
+    /* biome-ignore lint/complexity/noImportantStyles: needed for prefers-reduced-motion */
     animation-delay: 0s !important;
+    /* biome-ignore lint/complexity/noImportantStyles: needed for prefers-reduced-motion */
     animation-iteration-count: 1 !important;
+    /* biome-ignore lint/complexity/noImportantStyles: needed for prefers-reduced-motion */
     transition-duration: 0.001ms !important;
   }
 

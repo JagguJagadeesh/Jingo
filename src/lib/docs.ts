@@ -1,7 +1,7 @@
-import { DocPage, docPages, getDocPagesBySection } from "./doc-types";
+import { type DocPage, docPages, getDocPagesBySection } from "./doc-types";
 
-export { docPages, getDocPagesBySection };
 export type { DocPage };
+export { docPages, getDocPagesBySection };
 
 export function getDocPage(slug: string): DocPage | undefined {
   return docPages.find((p) => p.slug === slug);

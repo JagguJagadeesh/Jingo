@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import type { ReactNode } from "react";
 import { JetBrains_Mono, Noto_Sans_Telugu, Orbitron, Rajdhani } from "next/font/google";
+import type { ReactNode } from "react";
 
 import "./globals.css";
 import { AppShell } from "@/components/app-shell";

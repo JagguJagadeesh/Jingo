@@ -1,4 +1,5 @@
 ---
+
 title: "Design System"
 description: "JARVIS-style HUD tokens, components, and UI patterns"
 ---
@@ -11,37 +12,38 @@ A dark, premium **JARVIS / Iron Man–inspired HUD**: deep navy-black surfaces, 
 
 ### Surfaces
 
-| Token | Hex | Use |
-|-------|-----|-----|
-| `void` | `#03080f` | Page background base |
-| `abyss` | `#050d16` | Card backgrounds, deeper surfaces |
-| `panel` | `#08141f` | Primary HUD panel background |
-| `panel-2` | `#0c1d2c` | Secondary panel variant |
-| `line` | `#143044` | Subtle borders, dividers |
-| `line-2` | `#1f4a63` | Stronger borders |
+| Token     | Hex       | Use                               |
+| --------- | --------- | --------------------------------- |
+| `void`    | `#03080f` | Page background base              |
+| `abyss`   | `#050d16` | Card backgrounds, deeper surfaces |
+| `panel`   | `#08141f` | Primary HUD panel background      |
+| `panel-2` | `#0c1d2c` | Secondary panel variant           |
+| `line`    | `#143044` | Subtle borders, dividers          |
+| `line-2`  | `#1f4a63` | Stronger borders                  |
 
 ### Accent Colours
 
-| Family | Tokens | Purpose |
-|--------|--------|---------|
-| **Arc (cyan)** | `arc-50`…`arc-900` | Primary interaction, system online, links, focus rings |
-| **Gold** | `gold-100`…`gold-800` | Energy, level, main CTAs (Start talking, End & review) |
-| **Ember** | `ember-100`…`ember-800` | Corrections, errors, destructive actions |
-| **Signal** | `signal-300`…`signal-800` | Success, "what went well", online indicator |
-| **Ink** | `ink-50`…`ink-800` | Text on dark: `ink-100`/`ink-50` primary, `ink-300` secondary, `ink-400` meta |
+| Family         | Tokens                    | Purpose                                                                       |
+| -------------- | ------------------------- | ----------------------------------------------------------------------------- |
+| **Arc (cyan)** | `arc-50`…`arc-900`        | Primary interaction, system online, links, focus rings                        |
+| **Gold**       | `gold-100`…`gold-800`     | Energy, level, main CTAs (Start talking, End & review)                        |
+| **Ember**      | `ember-100`…`ember-800`   | Corrections, errors, destructive actions                                      |
+| **Signal**     | `signal-300`…`signal-800` | Success, "what went well", online indicator                                   |
+| **Ink**        | `ink-50`…`ink-800`        | Text on dark: `ink-100`/`ink-50` primary, `ink-300` secondary, `ink-400` meta |
 
 **Rule**: Avoid raw hex outside `globals.css` and a few gradient stop classes. Use the tokens.
 
 ## Typography
 
-| Role | Font | CSS Variable | Use |
-|------|------|--------------|-----|
-| Display | Orbitron | `--font-display` | Page titles, headings, buttons, big numbers, HUD labels |
-| Sans | Rajdhani | `--font-sans` | Body copy, UI text |
-| Mono | JetBrains Mono | `--font-mono` | Metrics, model names, URLs, micro-labels, timestamps |
-| Telugu | Noto Sans Telugu | `--font-telugu` | **Only** for `newWords[].meaningTelugu` in chat bubbles |
+| Role    | Font             | CSS Variable     | Use                                                     |
+| ------- | ---------------- | ---------------- | ------------------------------------------------------- |
+| Display | Orbitron         | `--font-display` | Page titles, headings, buttons, big numbers, HUD labels |
+| Sans    | Rajdhani         | `--font-sans`    | Body copy, UI text                                      |
+| Mono    | JetBrains Mono   | `--font-mono`    | Metrics, model names, URLs, micro-labels, timestamps    |
+| Telugu  | Noto Sans Telugu | `--font-telugu`  | **Only** for `newWords[].meaningTelugu` in chat bubbles |
 
 **Rules**:
+
 - Never uppercase or letter-space Telugu text
 - Body copy ≥15px; meta ≥13px; micro-labels 10–11px uppercase tracked
 - `.telugu` class applies Telugu font + `line-height: 1.85`
@@ -53,7 +55,7 @@ A dark, premium **JARVIS / Iron Man–inspired HUD**: deep navy-black surfaces, 
 Animated SVG mark. Props: `size?: number` (default 88), `className?`. Used in headers, empty states, loading.
 
 ```tsx
-<ArcReactor size={64} className="mx-auto mb-6" />
+<ArcReactor size={64} className="mx-auto mb-6" />;
 ```
 
 ### `RadialGauge`
@@ -70,7 +72,7 @@ Circular progress gauge for ratings.
   tone="gold"
   size={132}
   className="self-center"
-/>
+/>;
 ```
 
 Props: `value: number` (0–5), `max?: number` (default 5), `display?: string`, `label?: string`, `sublabel?: string`, `tone: "gold" | "arc" | "signal"`, `size?: number` (default 120), `className?`.
@@ -141,23 +143,24 @@ Select options get dark backgrounds via base styles.
 
 ### Animations (respect `prefers-reduced-motion`)
 
-| Token | Keyframes | Use |
-|-------|-----------|-----|
-| `animate-fade-up` | `fade-up` 0.55s | Page sections entrance |
-| `animate-fade-in` | `fade-in` 0.35s | Small elements |
-| `animate-bar-grow` | `bar-grow` 0.9s | SkillBar fill |
-| `animate-bar-rise` | `bar-rise` 0.8s | Vertical bars |
-| `animate-pulse-dot` | `pulse-dot` 1.8s | Live indicators |
-| `animate-core` | `reactor-pulse` 2.8s | ArcReactor core |
-| `animate-shimmer` | `shimmer` 1.8s | Skeleton loading |
-| `animate-spin` | `spin` 1s | Spinners |
-| `listening-ring` | `pulse-ring` 1.4s | Mic button when listening |
+| Token               | Keyframes            | Use                       |
+| ------------------- | -------------------- | ------------------------- |
+| `animate-fade-up`   | `fade-up` 0.55s      | Page sections entrance    |
+| `animate-fade-in`   | `fade-in` 0.35s      | Small elements            |
+| `animate-bar-grow`  | `bar-grow` 0.9s      | SkillBar fill             |
+| `animate-bar-rise`  | `bar-rise` 0.8s      | Vertical bars             |
+| `animate-pulse-dot` | `pulse-dot` 1.8s     | Live indicators           |
+| `animate-core`      | `reactor-pulse` 2.8s | ArcReactor core           |
+| `animate-shimmer`   | `shimmer` 1.8s       | Skeleton loading          |
+| `animate-spin`      | `spin` 1s            | Spinners                  |
+| `listening-ring`    | `pulse-ring` 1.4s    | Mic button when listening |
 
 **Reduced motion**: All animations/transitions collapse to 0.001ms; scanlines hidden; body vignette remains.
 
 ## Screen Anatomy
 
 ### Talk — Setup
+
 - Header: ArcReactor brand + "Jingo Core // Standby"
 - Title: "Start a **conversation**"; subtitle: one sentence
 - **Not configured**: gold callout → "Connect your own AI first" + link to Settings
@@ -167,6 +170,7 @@ Select options get dark backgrounds via base styles.
 - **Footer**: privacy note + gold "Start talking" button (disabled until configured)
 
 ### Talk — Chat
+
 - Top bar: mode // level badge, Orbitron topic, timer (mono `mm:ss`), gold "End & review" button
 - Chat card: `h-[calc(100dvh-17rem)] min-h-[340px] sm:h-[calc(100dvh-15rem)]`, `.hud-panel` + `.scanline`
   - Header bar: pulsing "AI Coach // Online" dot, VoiceSelector, Auto-speak toggle
@@ -181,6 +185,7 @@ Select options get dark backgrounds via base styles.
   - "Get hint" button (gold style), "Voice works best in Chrome/Edge" note
 
 ### Talk — Summary
+
 - Header: green pulse dot "Session complete // Debrief ready", topic, date + duration
 - Stat tiles (3-col): turns (arc), corrections (gold), time (arc)
 - `SessionSummaryBlock` (if summary exists)
@@ -188,6 +193,7 @@ Select options get dark backgrounds via base styles.
 - Actions: gold "Practise again", ghost "Read transcript", arc "View progress"
 
 ### Settings
+
 - Header: "Settings // AI Configuration"
 - Provider picker: radio cards (6 providers) with label, description, key hint
 - Model input, API key input (password, shows "Key saved" when present), Base URL input (prefilled from preset)
@@ -196,6 +202,7 @@ Select options get dark backgrounds via base styles.
 - "How your key is handled" panel (`.hud-panel-quiet` with signal check icon, 4 bullet points)
 
 ### Progress
+
 - Header: "Progress // Dashboard" + ArcReactor
 - **Empty state**: centered ArcReactor + "Start with one conversation" + gold "Start talking" link
 - **Stat strip** (4-col grid): Sessions, Minutes, Turns, Words
@@ -206,6 +213,7 @@ Select options get dark backgrounds via base styles.
 - **Recent conversations**: list with topic, meta line, summary preview, rating badge, arrow
 
 ### Session Detail
+
 - Top row: back link + ember "Delete conversation" (confirm)
 - Review panel (`.hud-panel` + `.scanline` + faint ArcReactor top-right): HUD meta, topic, date/duration/turns/corrections, stat tiles, callouts, "Finish & review" panel if unfinished, `SessionSummaryBlock` / `SessionRatingBlock` (or "No AI rating was saved")
 - Transcript panel: `MessageSquareText` + "// Transcript" heading, `MessageBubble` list (no speak/suggest handlers)
@@ -214,6 +222,7 @@ Select options get dark backgrounds via base styles.
 ## Shared Components
 
 ### `MessageBubble` (`src/components/message-bubble.tsx`)
+
 Renders both user and assistant messages. User messages are right-aligned gold-tinted bubbles; assistant messages are left-aligned HUD bubbles showing:
 
 - Content (Rajdhani, 15px)
@@ -231,21 +240,22 @@ Shared review UI used verbatim by Talk summary and Session detail.
 - **`SessionRatingBlock`**: Estimated level badge + explanation; `RadialGauge` (gold, overall/5); 2×2 SkillBars (Grammar, Vocabulary, Fluency, Task completion); coach note (gold left-border callout) shown only when the comment contains no Telugu (`containsTelugu()` filter).
 
 ### `VoiceSelector` (`src/components/voice-selector.tsx`)
+
 Dropdown button + popover list of English voices (sorted `en-IN` first). Stores preference in `localStorage["jingo.voice.v1"]`; "Auto (system)" clears it.
 
 ## Interaction Patterns
 
-| Pattern | Style |
-|---------|-------|
-| Primary action | `.hud-btn-primary` (cyan) on Settings/retry/transcript/empty progress |
+| Pattern           | Style                                                                          |
+| ----------------- | ------------------------------------------------------------------------------ |
+| Primary action    | `.hud-btn-primary` (cyan) on Settings/retry/transcript/empty progress          |
 | Conversation CTAs | `.hud-btn-gold` (Start talking, End & review, Finish & review, Practise again) |
-| Secondary | `.hud-btn-ghost` |
-| Destructive | Mono text with ember hover; full delete confirm via `window.confirm` |
-| Inputs | `.hud-input`; focus = cyan border + outer glow |
-| Selects | Dark option backgrounds (in `globals.css`) |
-| Loading | `Loader2` spinner in buttons; `.hud-skeleton` for page loads |
-| Confirmations | Native `window.confirm` for ending with turns, deleting session |
-| Empty states | Short calm sentence + ArcReactor motif (Progress, error panels) |
+| Secondary         | `.hud-btn-ghost`                                                               |
+| Destructive       | Mono text with ember hover; full delete confirm via `window.confirm`           |
+| Inputs            | `.hud-input`; focus = cyan border + outer glow                                 |
+| Selects           | Dark option backgrounds (in `globals.css`)                                     |
+| Loading           | `Loader2` spinner in buttons; `.hud-skeleton` for page loads                   |
+| Confirmations     | Native `window.confirm` for ending with turns, deleting session                |
+| Empty states      | Short calm sentence + ArcReactor motif (Progress, error panels)                |
 
 ## Accessibility & Responsiveness
 

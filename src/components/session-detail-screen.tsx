@@ -1,16 +1,25 @@
 "use client";
 
+import {
+  AlertCircle,
+  ArrowLeft,
+  ArrowRight,
+  Info,
+  Loader2,
+  MessageSquareText,
+  RefreshCw,
+  Trash2,
+} from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AlertCircle, ArrowLeft, ArrowRight, Info, Loader2, MessageSquareText, RefreshCw, Trash2 } from "lucide-react";
 
 import { ArcReactor } from "@/components/hud";
 import { MessageBubble } from "@/components/message-bubble";
 import { SessionRatingBlock, SessionSummaryBlock } from "@/components/session-review";
+import { levelLabels, modeLabels } from "@/lib/ai/presets";
 import { apiFetch } from "@/lib/api-client";
 import { loadAiConfig } from "@/lib/client-config";
-import { levelLabels, modeLabels } from "@/lib/ai/presets";
 import { formatCompactDuration, formatDateTime, formatDuration } from "@/lib/format";
 import type { Session, SessionDetail } from "@/lib/types";
 
@@ -71,10 +80,12 @@ export function SessionDetailScreen() {
         {
           method: "POST",
           body: JSON.stringify({ aiConfig: config ?? undefined }),
-        },
+        }
       );
       setDetail((current) =>
-        current && current.session.id === sessionId ? { ...current, session: result.session } : current,
+        current && current.session.id === sessionId
+          ? { ...current, session: result.session }
+          : current
       );
       setWarning(result.warning ?? null);
     } catch (caught) {
@@ -86,7 +97,8 @@ export function SessionDetailScreen() {
 
   async function removeSession() {
     if (!detail || deleting || ending) return;
-    if (!window.confirm("Delete this conversation and its transcript? Your word bank will stay.")) return;
+    if (!window.confirm("Delete this conversation and its transcript? Your word bank will stay."))
+      return;
     const sessionId = detail.session.id;
     setDeleting(true);
     setError(null);
@@ -121,7 +133,11 @@ export function SessionDetailScreen() {
         </h1>
         <p className="mt-2 text-sm text-ink-300">{error}</p>
         <div className="mt-5 flex flex-wrap justify-center gap-2.5">
-          <button type="button" onClick={() => void loadDetail()} className="hud-btn-primary px-4 py-2.5">
+          <button
+            type="button"
+            onClick={() => void loadDetail()}
+            className="hud-btn-primary px-4 py-2.5"
+          >
             <RefreshCw className="h-3.5 w-3.5" />
             Try again
           </button>
@@ -138,7 +154,9 @@ export function SessionDetailScreen() {
 
   const { session, messages } = detail;
   const turns = messages.filter((message) => message.role === "user").length;
-  const corrections = messages.filter((message) => message.role === "assistant" && message.correction).length;
+  const corrections = messages.filter(
+    (message) => message.role === "assistant" && message.correction
+  ).length;
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -156,7 +174,11 @@ export function SessionDetailScreen() {
           disabled={deleting || ending}
           className="inline-flex items-center gap-1.5 rounded border border-transparent px-2 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-400 transition-all hover:border-ember-400/35 hover:bg-ember-400/[0.07] hover:text-ember-300 disabled:opacity-50"
         >
-          {deleting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
+          {deleting ? (
+            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+          ) : (
+            <Trash2 className="h-3.5 w-3.5" />
+          )}
           {deleting ? "Deleting…" : "Delete conversation"}
         </button>
       </div>
@@ -169,11 +191,11 @@ export function SessionDetailScreen() {
         <div className="relative">
           <p className="hud-label flex flex-wrap items-center gap-x-2 gap-y-1">
             <span>{modeLabels[session.mode]}</span>
-            <span className="text-ink-600">//</span>
+            <span className="text-ink-600">{/* */}</span>
             <span>{levelLabels[session.level].split(" · ")[0]}</span>
             {!session.endedAt ? (
               <>
-                <span className="text-ink-600">//</span>
+                <span className="text-ink-600">{/* */}</span>
                 <span className="text-gold-300">In progress</span>
               </>
             ) : null}
@@ -182,26 +204,33 @@ export function SessionDetailScreen() {
             {session.topic}
           </h1>
           <p className="mt-2 font-mono text-xs text-ink-400">
-            {formatDateTime(session.startedAt)} · {formatDuration(session.durationSeconds)} · {turns}{" "}
-            {turns === 1 ? "turn" : "turns"} · {corrections} {corrections === 1 ? "correction" : "corrections"}
+            {formatDateTime(session.startedAt)} · {formatDuration(session.durationSeconds)} ·{" "}
+            {turns} {turns === 1 ? "turn" : "turns"} · {corrections}{" "}
+            {corrections === 1 ? "correction" : "corrections"}
           </p>
 
           <div className="mt-5 grid grid-cols-3 gap-2.5">
             <div className="rounded border border-arc-400/14 bg-arc-400/[0.04] px-3 py-3">
-              <p className="font-display text-2xl font-bold leading-none text-arc-200 text-glow-arc">{turns}</p>
+              <p className="font-display text-2xl font-bold leading-none text-arc-200 text-glow-arc">
+                {turns}
+              </p>
               <p className="hud-label mt-2 text-[8px] tracking-[0.16em] text-ink-400">Your turns</p>
             </div>
             <div className="rounded border border-gold-400/18 bg-gold-400/[0.05] px-3 py-3">
               <p className="font-display text-2xl font-bold leading-none text-gold-300 text-glow-gold">
                 {corrections}
               </p>
-              <p className="hud-label mt-2 text-[8px] tracking-[0.16em] text-ink-400">Corrections</p>
+              <p className="hud-label mt-2 text-[8px] tracking-[0.16em] text-ink-400">
+                Corrections
+              </p>
             </div>
             <div className="rounded border border-arc-400/14 bg-arc-400/[0.04] px-3 py-3">
               <p className="font-display text-2xl font-bold leading-none text-arc-200 text-glow-arc">
                 {formatCompactDuration(session.durationSeconds)}
               </p>
-              <p className="hud-label mt-2 text-[8px] tracking-[0.16em] text-ink-400">Practice time</p>
+              <p className="hud-label mt-2 text-[8px] tracking-[0.16em] text-ink-400">
+                Practice time
+              </p>
             </div>
           </div>
 
@@ -221,8 +250,8 @@ export function SessionDetailScreen() {
           {!session.endedAt ? (
             <div className="mt-5 flex flex-col gap-3 rounded border border-gold-400/30 bg-gold-400/[0.06] p-4 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-[13px] leading-relaxed text-gold-100/90">
-                This conversation wasn&apos;t finished, so there is no review yet. End it now to save a summary
-                and, if your AI settings are available, a rating.
+                This conversation wasn&apos;t finished, so there is no review yet. End it now to
+                save a summary and, if your AI settings are available, a rating.
               </p>
               <button
                 type="button"
@@ -258,10 +287,12 @@ export function SessionDetailScreen() {
           <MessageSquareText className="h-4 w-4 text-arc-400" />
           <div>
             <h2 className="font-display text-[11px] font-semibold uppercase tracking-[0.18em] text-arc-200">
-              <span className="mr-2 text-arc-400/70">//</span>
+              <span className="mr-2 text-arc-400/70">{/* */}</span>
               Transcript
             </h2>
-            <p className="mt-1 text-[13px] text-ink-300">Every message and correction from this conversation.</p>
+            <p className="mt-1 text-[13px] text-ink-300">
+              Every message and correction from this conversation.
+            </p>
           </div>
         </div>
 

@@ -1,4 +1,5 @@
 ---
+
 title: "Ollama (local)"
 description: "Local models on your machine"
 ---
@@ -9,35 +10,37 @@ Run models locally on your computer with Ollama — no API key needed, no intern
 
 ## Configuration
 
-| Field | Value |
-|-------|-------|
-| **Provider ID** | `ollama` |
-| **Base URL** | `http://localhost:11434/v1` |
-| **API Key Required** | No |
-| **Key Format** | (leave empty) |
+| Field                | Value                       |
+| -------------------- | --------------------------- |
+| **Provider ID**      | `ollama`                    |
+| **Base URL**         | `http://localhost:11434/v1` |
+| **API Key Required** | No                          |
+| **Key Format**       | (leave empty)               |
 
 ## Prerequisites
 
 1. Install Ollama from [ollama.com](https://ollama.com)
 2. Pull a model:
+
    ```bash
    ollama pull llama3.2
    ollama pull qwen2.5:7b
    ```
 3. Start Ollama (runs on port 11434 by default):
+
    ```bash
    ollama serve
    ```
 
 ## Supported Models (Examples)
 
-| Model | Size | Notes |
-|-------|------|-------|
-| `llama3.2` | ~2GB | Fast, good general chat |
-| `qwen2.5:7b` | ~4.7GB | Strong multilingual |
-| `llama3.1:8b` | ~4.7GB | Good reasoning |
-| `mistral:7b` | ~4.1GB | Efficient |
-| `phi3:3.8b` | ~2.3GB | Small, fast |
+| Model         | Size   | Notes                   |
+| ------------- | ------ | ----------------------- |
+| `llama3.2`    | ~2GB   | Fast, good general chat |
+| `qwen2.5:7b`  | ~4.7GB | Strong multilingual     |
+| `llama3.1:8b` | ~4.7GB | Good reasoning          |
+| `mistral:7b`  | ~4.1GB | Efficient               |
+| `phi3:3.8b`   | ~2.3GB | Small, fast             |
 
 > **Tip**: List local models with `ollama list`. Use exact name in Jingo Settings.
 
@@ -47,8 +50,8 @@ Run models locally on your computer with Ollama — no API key needed, no intern
 2. In Jingo Settings: select **Ollama (local)**
 3. Enter model name (e.g., `llama3.2`)
 4. Leave **API Key** empty
-4. Click **Test connection** → should show success
-5. Click **Save settings**
+5. Click **Test connection** → should show success
+6. Click **Save settings**
 
 ## API Details
 
@@ -67,21 +70,21 @@ Run models locally on your computer with Ollama — no API key needed, no intern
 
 ## Performance Tips
 
-| Tip | Impact |
-|-----|--------|
-| Use smaller models (3B–7B) | Faster responses |
-| Keep Ollama running | Avoids cold start |
-| SSD storage | Faster model loading |
-| Sufficient RAM | 8GB+ for 7B models |
+| Tip                        | Impact               |
+| -------------------------- | -------------------- |
+| Use smaller models (3B–7B) | Faster responses     |
+| Keep Ollama running        | Avoids cold start    |
+| SSD storage                | Faster model loading |
+| Sufficient RAM             | 8GB+ for 7B models   |
 
 ## Troubleshooting
 
-| Error | Fix |
-|-------|-----|
-| "Could not reach the AI provider" | Start Ollama: `ollama serve` |
-| "Model not found" | Pull model: `ollama pull <name>` |
-| "Connection refused" | Check port 11434, firewall |
-| Slow responses | Use smaller model, check RAM |
+| Error                             | Fix                              |
+| --------------------------------- | -------------------------------- |
+| "Could not reach the AI provider" | Start Ollama: `ollama serve`     |
+| "Model not found"                 | Pull model: `ollama pull <name>` |
+| "Connection refused"              | Check port 11434, firewall       |
+| Slow responses                    | Use smaller model, check RAM     |
 
 ## Next Steps
 

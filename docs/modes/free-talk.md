@@ -1,4 +1,5 @@
 ---
+
 title: "Free Talk"
 description: "Open conversation mode details"
 ---
@@ -16,12 +17,12 @@ Open everyday conversation led by you. The coach follows your lead — talk abou
 
 ## Coach Behaviour
 
-| Aspect | Behaviour |
-|--------|-----------|
-| **Tone** | Warm, patient, conversational |
-| **Questions** | One thoughtful follow-up per reply |
-| **Corrections** | Only clear mistakes, explained simply |
-| **Vocabulary** | 0–2 useful words from the reply |
+| Aspect          | Behaviour                              |
+| --------------- | -------------------------------------- |
+| **Tone**        | Warm, patient, conversational          |
+| **Questions**   | One thoughtful follow-up per reply     |
+| **Corrections** | Only clear mistakes, explained simply  |
+| **Vocabulary**  | 0–2 useful words from the reply        |
 | **Suggestions** | 2–3 natural replies you could say next |
 
 ## Level Adaptation

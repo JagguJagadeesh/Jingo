@@ -1,4 +1,5 @@
 ---
+
 title: "Smart Practice"
 description: "Adapts to your mistakes, recycles vocabulary, uses your level"
 ---
@@ -24,17 +25,18 @@ The coach creates natural chances to reuse target words and practice weak areas 
 
 ## Coach Behaviour
 
-| Aspect | Behaviour |
-|--------|-----------|
-| **Personalization** | Uses your actual data, not generic exercises |
+| Aspect                  | Behaviour                                       |
+| ----------------------- | ----------------------------------------------- |
+| **Personalization**     | Uses your actual data, not generic exercises    |
 | **Natural integration** | Target words appear organically in conversation |
-| **No drill feel** | Never announces "now practicing past tense" |
-| **Level calibration** | Uses your estimated level over selected level |
-| **Balanced fallback** | New users get varied everyday topics |
+| **No drill feel**       | Never announces "now practicing past tense"     |
+| **Level calibration**   | Uses your estimated level over selected level   |
+| **Balanced fallback**   | New users get varied everyday topics            |
 
 ## First Session (No History)
 
 If you have no practice data yet, the coach runs a balanced conversation sampling:
+
 - Everyday experiences
 - Work or study
 - Simple opinions

@@ -1,4 +1,5 @@
 ---
+
 title: "Custom OpenAI-compatible"
 description: "Any endpoint that speaks the OpenAI chat completions API"
 ---
@@ -9,21 +10,21 @@ Any endpoint that implements the OpenAI `/chat/completions` API format.
 
 ## Configuration
 
-| Field | Value |
-|-------|-------|
-| **Provider ID** | `custom` |
-| **Base URL** | **Required** — prefix before `/chat/completions` |
-| **API Key Required** | No (optional) |
-| **Key Format** | Any (or empty) |
+| Field                | Value                                            |
+| -------------------- | ------------------------------------------------ |
+| **Provider ID**      | `custom`                                         |
+| **Base URL**         | **Required** — prefix before `/chat/completions` |
+| **API Key Required** | No (optional)                                    |
+| **Key Format**       | Any (or empty)                                   |
 
 ## Base URL Format
 
 The base URL must be the **prefix** before `/chat/completions`.
 
-| Your Endpoint | Base URL to Enter |
-|---------------|-------------------|
-| `https://api.example.com/v1/chat/completions` | `https://api.example.com/v1` |
-| `http://localhost:8080/v1/chat/completions` | `http://localhost:8080/v1` |
+| Your Endpoint                                  | Base URL to Enter             |
+| ---------------------------------------------- | ----------------------------- |
+| `https://api.example.com/v1/chat/completions`  | `https://api.example.com/v1`  |
+| `http://localhost:8080/v1/chat/completions`    | `http://localhost:8080/v1`    |
 | `https://my-proxy.com/openai/chat/completions` | `https://my-proxy.com/openai` |
 
 ## Setup
@@ -53,6 +54,7 @@ The base URL must be the **prefix** before `/chat/completions`.
 ## Requirements
 
 Your endpoint must accept:
+
 ```json
 POST /chat/completions
 {
@@ -66,25 +68,28 @@ POST /chat/completions
 ```
 
 And return:
+
 ```json
 {
-  "choices": [{
-    "message": {
-      "role": "assistant",
-      "content": "..."
+  "choices": [
+    {
+      "message": {
+        "role": "assistant",
+        "content": "..."
+      }
     }
-  }]
+  ]
 }
 ```
 
 ## Troubleshooting
 
-| Error | Fix |
-|-------|-----|
-| "Add the provider's base URL in Settings" | Base URL is required for custom |
-| "Could not reach the AI provider" | Check URL, network, endpoint running |
-| "Invalid base URL" | Must be http:// or https:// URL |
-| "Unexpected response shape" | Endpoint must return OpenAI format |
+| Error                                     | Fix                                  |
+| ----------------------------------------- | ------------------------------------ |
+| "Add the provider's base URL in Settings" | Base URL is required for custom      |
+| "Could not reach the AI provider"         | Check URL, network, endpoint running |
+| "Invalid base URL"                        | Must be http:// or https:// URL      |
+| "Unexpected response shape"               | Endpoint must return OpenAI format   |
 
 ## Next Steps
 

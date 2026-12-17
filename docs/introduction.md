@@ -1,4 +1,5 @@
 ---
+
 title: "Introduction"
 description: "What is Jingo and why it exists"
 ---
@@ -19,13 +20,13 @@ Most language apps focus on flashcards, multiple choice, or gamified exercises. 
 
 ## Core Philosophy
 
-| Principle | What it means |
-|-----------|---------------|
-| **Personal & Local** | Single-user, no login, no cloud, no telemetry |
-| **BYOK (Bring Your Own Key)** | Your API key stays in browser localStorage and is never stored by the server |
-| **Deterministic Progress** | Stats calculated from your data, never invented by AI |
-| **No Fake Scores** | If AI review fails, you get a plain recap — no made-up ratings |
-| **English Interface, Telugu for Learning** | UI in English; Telugu only for new word meanings in chat |
+| Principle                                  | What it means                                                                |
+| ------------------------------------------ | ---------------------------------------------------------------------------- |
+| **Personal & Local**                       | Single-user, no login, no cloud, no telemetry                                |
+| **BYOK (Bring Your Own Key)**              | Your API key stays in browser localStorage and is never stored by the server |
+| **Deterministic Progress**                 | Stats calculated from your data, never invented by AI                        |
+| **No Fake Scores**                         | If AI review fails, you get a plain recap — no made-up ratings               |
+| **English Interface, Telugu for Learning** | UI in English; Telugu only for new word meanings in chat                     |
 
 ## What You Get
 

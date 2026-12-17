@@ -1,3 +1,4 @@
+// biome-ignore lint/correctness/noUnusedImports: types used in function signatures below
 import type { Level, Message, Mode, Session } from "@/lib/types";
 
 const levelGuidance: Record<Level, string> = {
@@ -113,7 +114,10 @@ function sessionTopicLine(session: Pick<Session, "mode" | "topic">): string {
   }
 }
 
-function sessionContext(session: Pick<Session, "level" | "mode" | "topic">, focusContext?: string): string {
+function sessionContext(
+  session: Pick<Session, "level" | "mode" | "topic">,
+  focusContext?: string
+): string {
   return [
     `Learner level: ${session.level}.`,
     `Session mode: ${session.mode}.`,
@@ -183,7 +187,7 @@ ${JSON_RULES}`;
 
 export function buildTurnPrompt(
   history: Pick<Message, "role" | "content">[],
-  learnerMessage: string,
+  learnerMessage: string
 ): string {
   return `Here is the conversation so far:
 

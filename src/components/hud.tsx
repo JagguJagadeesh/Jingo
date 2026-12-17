@@ -16,8 +16,25 @@ export function ArcReactor({ size = 120, className = "" }: ArcReactorProps) {
       aria-hidden="true"
     >
       {/* Outer halo */}
-      <circle cx="100" cy="100" r="96" fill="none" stroke="currentColor" strokeOpacity="0.14" strokeWidth="1" />
-      <circle cx="100" cy="100" r="90" fill="none" stroke="currentColor" strokeOpacity="0.16" strokeWidth="0.75" strokeDasharray="2 7" />
+      <circle
+        cx="100"
+        cy="100"
+        r="96"
+        fill="none"
+        stroke="currentColor"
+        strokeOpacity="0.14"
+        strokeWidth="1"
+      />
+      <circle
+        cx="100"
+        cy="100"
+        r="90"
+        fill="none"
+        stroke="currentColor"
+        strokeOpacity="0.16"
+        strokeWidth="0.75"
+        strokeDasharray="2 7"
+      />
 
       {/* Slow rotating segmented rings */}
       <g className="reactor-spin-slow">
@@ -70,7 +87,15 @@ export function ArcReactor({ size = 120, className = "" }: ArcReactorProps) {
       </g>
 
       {/* Inner housing + coil notches */}
-      <circle cx="100" cy="100" r="50" fill="rgba(46,215,255,0.05)" stroke="currentColor" strokeOpacity="0.38" strokeWidth="1" />
+      <circle
+        cx="100"
+        cy="100"
+        r="50"
+        fill="rgba(46,215,255,0.05)"
+        stroke="currentColor"
+        strokeOpacity="0.38"
+        strokeWidth="1"
+      />
       <g stroke="currentColor" strokeOpacity="0.55" strokeWidth="1.4" strokeLinecap="round">
         <line x1="100" y1="52" x2="100" y2="66" />
         <line x1="100" y1="134" x2="100" y2="148" />
@@ -133,8 +158,22 @@ export function RadialGauge({
       className={`relative inline-flex shrink-0 items-center justify-center ${toneClasses[tone]} ${className}`}
       style={{ width: size, height: size }}
     >
-      <svg viewBox="0 0 120 120" width={size} height={size} className="-rotate-90" aria-hidden="true">
-        <circle cx="60" cy="60" r="54" fill="none" stroke="currentColor" strokeOpacity="0.1" strokeWidth="1" />
+      <svg
+        viewBox="0 0 120 120"
+        width={size}
+        height={size}
+        className="-rotate-90"
+        aria-hidden="true"
+      >
+        <circle
+          cx="60"
+          cy="60"
+          r="54"
+          fill="none"
+          stroke="currentColor"
+          strokeOpacity="0.1"
+          strokeWidth="1"
+        />
         <circle
           cx="60"
           cy="60"
@@ -145,7 +184,15 @@ export function RadialGauge({
           strokeWidth="1.5"
           strokeDasharray="2 6"
         />
-        <circle cx="60" cy="60" r={radius} fill="none" stroke="currentColor" strokeOpacity="0.12" strokeWidth={stroke} />
+        <circle
+          cx="60"
+          cy="60"
+          r={radius}
+          fill="none"
+          stroke="currentColor"
+          strokeOpacity="0.12"
+          strokeWidth={stroke}
+        />
         <circle
           cx="60"
           cy="60"
@@ -166,7 +213,9 @@ export function RadialGauge({
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center px-4 text-center">
-        <span className="font-display text-2xl font-bold leading-none text-ink-50 text-glow-arc">{display}</span>
+        <span className="font-display text-2xl font-bold leading-none text-ink-50 text-glow-arc">
+          {display}
+        </span>
         <span className="hud-label mt-1.5 text-[9px] tracking-[0.16em] text-ink-300">{label}</span>
         {sublabel ? <span className="mt-0.5 text-[11px] text-ink-400">{sublabel}</span> : null}
       </div>
