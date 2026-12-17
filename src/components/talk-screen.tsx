@@ -234,7 +234,7 @@ export function TalkScreen() {
 
   async function startSession() {
     if (!config || !configIsUsable(config)) {
-      setError("Add your AI provider, model and API key in Settings first.");
+      setError("Add your AI provider and model (and API key if required) in Settings first.");
       return;
     }
     if (starting || startingRef.current) return;

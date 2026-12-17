@@ -221,8 +221,8 @@ export function SessionDetailScreen() {
           {!session.endedAt ? (
             <div className="mt-5 flex flex-col gap-3 rounded border border-gold-400/30 bg-gold-400/[0.06] p-4 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-[13px] leading-relaxed text-gold-100/90">
-                This conversation wasn&apos;t finished, so there is no review yet. End it now to get a summary and
-                rating.
+                This conversation wasn&apos;t finished, so there is no review yet. End it now to save a summary
+                and, if your AI settings are available, a rating.
               </p>
               <button
                 type="button"

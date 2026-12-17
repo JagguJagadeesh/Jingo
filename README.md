@@ -128,9 +128,13 @@ src/
     progress/page.tsx        "/progress" → ProgressScreen
     sessions/[id]/page.tsx   "/sessions/[id]" → SessionDetailScreen
     settings/page.tsx        "/settings"  → SettingsScreen
-    api/                     route handlers (see docs/API.md)
+    docs/                    "/docs" documentation site (MDX)
+    api/                     route handlers (see docs/api-reference.md)
   components/
     app-shell.tsx            sticky header with reactor brand, desktop nav, mobile bottom nav
+    docs-layout.tsx          docs sidebar, navigation, previous/next links
+    mdx-components.tsx       MDX component map for docs
+    mdx-copy-button.tsx      copy button for docs code blocks
     hud.tsx                  ArcReactor SVG mark + RadialGauge
     talk-screen.tsx          setup → chat → summary stages + voice wiring
     message-bubble.tsx       coach/user message, corrections, hints, new words, suggestions
@@ -159,10 +163,19 @@ src/
 
 ## Documentation
 
-- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — request flows, AI layer, database, progress calculations, privacy model.
-- [`docs/API.md`](docs/API.md) — every route, request/response shape, and error behaviour.
-- [`docs/DESIGN.md`](docs/DESIGN.md) — the JARVIS-style HUD design system and rules for adding UI.
-- [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) — local setup, mock AI testing, verification checklist, cleanup.
+Read the full documentation in the app at [`/docs`](http://localhost:3000/docs) when the dev server is running, or browse the Markdown files:
+
+- [`docs/introduction.md`](docs/introduction.md) — what Jingo is and why it exists.
+- [`docs/quickstart.md`](docs/quickstart.md) — get running in 5 minutes.
+- [`docs/configuration.md`](docs/configuration.md) — environment variables, database, AI settings.
+- [`docs/architecture.md`](docs/architecture.md) — request flows, AI layer, database, progress calculations, privacy model.
+- [`docs/api-reference.md`](docs/api-reference.md) — every route, request/response shape, and error behaviour.
+- [`docs/design-system.md`](docs/design-system.md) — the JARVIS-style HUD design system and rules for adding UI.
+- [`docs/development/setup.md`](docs/development/setup.md) — local setup, browser/speech notes, git notes.
+- [`docs/development/testing.md`](docs/development/testing.md) — mock AI end-to-end testing, verification checklist, cleanup.
+- [`docs/development/recipes.md`](docs/development/recipes.md) — common change recipes.
+- [`docs/development/troubleshooting.md`](docs/development/troubleshooting.md) — common issues and fixes.
+- [`docs/privacy.md`](docs/privacy.md) — data handling, key safety, threat model.
 
 ## Commands
 

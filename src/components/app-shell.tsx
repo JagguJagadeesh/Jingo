@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, MessageCircle, Settings } from "lucide-react";
+import { BarChart3, BookOpen, MessageCircle, Settings } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { ArcReactor } from "@/components/hud";
@@ -11,6 +11,7 @@ const navItems = [
   { href: "/", label: "Talk", code: "01", icon: MessageCircle },
   { href: "/progress", label: "Progress", code: "02", icon: BarChart3 },
   { href: "/settings", label: "Settings", code: "03", icon: Settings },
+  { href: "/docs", label: "Docs", code: "04", icon: BookOpen },
 ];
 
 function isActive(pathname: string, href: string): boolean {
@@ -20,6 +21,11 @@ function isActive(pathname: string, href: string): boolean {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+
+  // Docs pages render their own full-screen shell (sidebar + docs header).
+  if (pathname === "/docs" || pathname.startsWith("/docs/")) {
+    return <>{children}</>;
+  }
 
   return (
     <div className="relative flex min-h-dvh flex-col">

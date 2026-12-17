@@ -4,11 +4,16 @@ Jingo is a personal, single-user, local-first web app that helps a Telugu native
 
 **Read these before making non-trivial changes:**
 
-- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — request flows, AI layer, database, progress calculations, privacy model.
-- [`docs/API.md`](docs/API.md) — every route, request/response shape, and error behaviour.
-- [`docs/DESIGN.md`](docs/DESIGN.md) — the JARVIS-style HUD design system and rules for adding UI.
-- [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) — local setup, mock AI testing, verification checklist, cleanup.
+- [`docs/architecture.md`](docs/architecture.md) — request flows, AI layer, database, progress calculations, privacy model.
+- [`docs/api-reference.md`](docs/api-reference.md) — every route, request/response shape, and error behaviour.
+- [`docs/design-system.md`](docs/design-system.md) — the JARVIS-style HUD design system and rules for adding UI.
+- [`docs/development/setup.md`](docs/development/setup.md) — local setup, configuration, browser/speech notes, git notes.
+- [`docs/development/testing.md`](docs/development/testing.md) — mock AI end-to-end testing, verification checklist, cleanup.
+- [`docs/development/recipes.md`](docs/development/recipes.md) — common change recipes.
+- [`docs/development/troubleshooting.md`](docs/development/troubleshooting.md) — common issues and fixes.
+- [`docs/privacy.md`](docs/privacy.md) — data handling, key safety, threat model.
 - [`README.md`](README.md) — user-facing docs (setup and features).
+- The docs are also rendered in the app at `/docs` from the Markdown files in `docs/`; keep page metadata in `src/lib/doc-types.ts` in sync when adding/removing pages.
 
 ## Commands
 
@@ -28,14 +33,14 @@ Requires **Node.js 24+** (the app uses built-in `node:sqlite`) and **pnpm** (`pa
 - **BYOK and key safety.** The AI config (provider, model, API key, base URL) lives only in browser `localStorage` under `jingo.aiConfig.v1`. It is sent per request to local API routes, used to call the provider, and never written to SQLite, files, or logs. Provider errors are redacted (`redact()` in `src/lib/ai/providers.ts`). Never weaken this. Never log request bodies.
 - **Progress numbers are deterministic.** Totals, words, streaks, correction rates, activity and recurring mistakes are computed in `src/lib/progress.ts` from stored messages/session metadata — never ask the AI to compute them. The AI only labels corrections and optionally rates a finished session.
 - **No fake scores.** If the AI review fails, `fallbackSummary()` saves a plain recap with `rating: null` and the UI says no rating was saved. Do not invent ratings.
-- **Preserve API contracts.** Existing request/response shapes are documented in `docs/API.md`; UI work must not break them.
+- **Preserve API contracts.** Existing request/response shapes are documented in `docs/api-reference.md`; UI work must not break them.
 - **Language policy.** Keep the whole interface and coaching copy in English. Telugu script is allowed only inside chat for understanding new words (`newWords[].meaningTelugu`, shown in `MessageBubble`). The legacy field names `explanationTelugu` and `hintTelugu` stay for API/DB compatibility but hold English text; old stored Telugu values in those fields and coach comments are hidden by `containsTelugu()`. Never add Telugu UI labels or setup copy.
 - **Zero-key providers must keep working.** Ollama and custom endpoints with an empty key are valid (`requiresKey: false` in `presets.ts`).
 - **No new dependencies** unless clearly needed. The app deliberately uses `fetch` adapters and `node:sqlite` instead of SDKs/ORMs.
 
 ## Stack and layout
 
-- Next.js 16.5 App Router, React 19, TypeScript 5.9 (strict), Tailwind CSS 4 (`@theme` tokens in `src/app/globals.css`), Zod 4, `lucide-react`, `next/font` (Orbitron, Rajdhani, JetBrains Mono, Noto Sans Telugu).
+- Next.js 16.5 App Router, React 19, TypeScript 5.9 (strict), Tailwind CSS 4 (`@theme` tokens in `src/app/globals.css`), Zod 4, `lucide-react`, `next/font` (Orbitron, Rajdhani, JetBrains Mono, Noto Sans Telugu), `next-mdx-remote` + `rehype-pretty-code`/`shiki` for the `/docs` site.
 - Path alias `@/*` → `src/*`.
 - No `src/app/api` helper layer beyond `src/lib/http.ts` and `src/lib/api-client.ts`.
 
@@ -48,9 +53,14 @@ src/
     progress/page.tsx        "/progress" → ProgressScreen
     sessions/[id]/page.tsx   "/sessions/[id]" → SessionDetailScreen
     settings/page.tsx        "/settings"  → SettingsScreen
-    api/                     route handlers (see docs/API.md)
+    docs/page.tsx            "/docs"      → docs introduction
+    docs/[slug]/page.tsx     "/docs/:slug" → rendered Markdown docs
+    api/                     route handlers (see docs/api-reference.md)
   components/
-    app-shell.tsx            sticky header with reactor brand, desktop nav, mobile bottom nav
+    app-shell.tsx            sticky header with reactor brand, desktop nav, mobile bottom nav (skipped on /docs)
+    docs-layout.tsx          full-screen docs shell: sidebar nav, breadcrumb, prev/next links
+    mdx-components.tsx       MDX component map for docs (Callout, CodeBlock, ProviderCard, icons, HUD primitives)
+    mdx-copy-button.tsx      client copy button for docs code blocks
     hud.tsx                  ArcReactor SVG mark + RadialGauge
     talk-screen.tsx          setup → chat → summary stages + voice wiring
     message-bubble.tsx       coach/user message, corrections, hints, new words, suggestions
@@ -59,6 +69,7 @@ src/
     progress-screen.tsx      dashboard (stats, level, accuracy, chart, mistakes, words, recent)
     settings-screen.tsx      provider/model/key/base URL form, test connection, save/remove
     skill-bar.tsx            cyan 0–5 bar, props: label, value, max?
+    voice-selector.tsx       speech synthesis voice picker
   hooks/use-speech.ts        useSpeechRecognition (Web Speech API) + useSpeechSynthesis
   lib/
     types.ts                 shared domain types
@@ -74,6 +85,9 @@ src/
     server-config.ts         normalize AiConfig on the server
     api-client.ts            apiFetch<T>() + ApiError
     http.ts                  errorResponse, handleRouteError (sanitised), readJson
+    doc-types.ts             canonical docs page list/sections metadata
+    docs.ts                  doc source loading/lookup
+    docs-server.ts           MDX compile + frontmatter/H1 stripping + syntax highlighting
 ```
 
 ## How the pieces connect (short version)
@@ -86,7 +100,7 @@ src/
 6. **Progress** is computed on demand by `GET /api/progress`; **export** returns a JSON backup without the AI key.
 7. Unfinished sessions can be finished from the session detail page. Deleting a session cascades its messages but leaves the word bank.
 
-Full details, including prompts, retries, and every calculation, are in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+Full details, including prompts, retries, and every calculation, are in [`docs/architecture.md`](docs/architecture.md).
 
 ## UI rules (important)
 
@@ -101,7 +115,7 @@ The UI is a dark, premium **JARVIS / Iron Man–inspired HUD**: deep navy-black 
 - All motion must stay behind the `prefers-reduced-motion` rules in `globals.css` (scanlines hidden, animations/transitions collapsed). Keep body scanlines subtle.
 - Premium effects must never break readability or overlap controls: body text is `ink-100`/`ink-50`, secondary `ink-300`, meta `ink-400`; new-word Telugu meanings stay ≥13–15px with `.telugu`; scanlines are `pointer-events-none`.
 
-More in [`docs/DESIGN.md`](docs/DESIGN.md).
+More in [`docs/design-system.md`](docs/design-system.md).
 
 ## Conventions and gotchas
 
@@ -120,7 +134,7 @@ More in [`docs/DESIGN.md`](docs/DESIGN.md).
 ## Verification before committing
 
 1. `pnpm typecheck` and `pnpm build` both pass.
-2. For UI or flow changes, run the mock-provider end-to-end check from [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) (test connection → start each mode → turn with correction/word → hint → end/review → progress → detail → export) and check the browser console is clean.
+2. For UI or flow changes, run the mock-provider end-to-end check from [`docs/development/testing.md`](docs/development/testing.md) (test connection → start each mode → turn with correction/word → hint → end/review → progress → detail → export) and check the browser console is clean.
 3. For visual changes, inspect Talk setup/chat/summary, Settings, Progress, and session detail at desktop and narrow widths; keep test data out of the repo.
 4. Clean up: stop dev/prod and mock servers, delete `data/jingo.db*` test data and remove any test AI config from `localStorage`.
 
@@ -134,10 +148,11 @@ More in [`docs/DESIGN.md`](docs/DESIGN.md).
 | Fix provider error handling / redaction | `src/lib/ai/providers.ts` |
 | Add a DB query or table | `src/lib/db.ts` (+ types in `src/lib/types.ts`) |
 | Change dashboard calculations | `src/lib/progress.ts` |
-| Add/change an API route | `src/app/api/**/route.ts`, document it in `docs/API.md` |
+| Add/change an API route | `src/app/api/**/route.ts`, document it in `docs/api-reference.md` |
 | Change chat/session UI flow | `src/components/talk-screen.tsx`, `message-bubble.tsx`, `session-review.tsx` |
-| Change visual style | `src/app/globals.css` first, then components; update `docs/DESIGN.md` |
+| Change visual style | `src/app/globals.css` first, then components; update `docs/design-system.md` |
 | Change speech behaviour | `src/hooks/use-speech.ts` |
+| Add/change a docs page | `docs/**/*.md`, metadata in `src/lib/doc-types.ts`; MDX components in `src/components/mdx-components.tsx` |
 
 <!-- BEGIN:nextjs-agent-rules -->
 
