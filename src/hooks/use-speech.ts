@@ -44,12 +44,7 @@ type SpeechWindow = Window & {
 };
 
 type OfflineVoiceStatus =
-  | "unknown"
-  | "unsupported"
-  | "downloadable"
-  | "downloading"
-  | "available"
-  | "unavailable";
+  "unknown" | "unsupported" | "downloadable" | "downloading" | "available" | "unavailable";
 
 type VoiceErrorKind =
   | "permission"
@@ -90,7 +85,7 @@ function normalizeOfflineStatus(value: unknown): OfflineVoiceStatus {
 
 function describeSpeechError(
   code: string | undefined,
-  options: { isMobileSafari: boolean; local: boolean },
+  options: { isMobileSafari: boolean; local: boolean }
 ): VoiceErrorDescription {
   const { isMobileSafari, local } = options;
   if (isMobileSafari && (code === "not-allowed" || code === "service-not-allowed")) {
@@ -146,7 +141,8 @@ function describeSpeechError(
     case "language-not-supported":
       return {
         kind: "language",
-        message: "English speech recognition is not supported in this browser. Please type instead.",
+        message:
+          "English speech recognition is not supported in this browser. Please type instead.",
       };
     default:
       return {
@@ -580,7 +576,7 @@ export function useSpeechRecognition(onFinal: (text: string) => void) {
       fail,
       flushPendingFinal,
       isMobileSafari,
-    ],
+    ]
   );
 
   useEffect(() => {
@@ -594,7 +590,8 @@ export function useSpeechRecognition(onFinal: (text: string) => void) {
     if (!Ctor) {
       fail({
         kind: "generic",
-        message: "Voice input is not supported in this browser. Chrome or Edge works best — or type instead.",
+        message:
+          "Voice input is not supported in this browser. Chrome or Edge works best — or type instead.",
       });
       return;
     }
@@ -643,7 +640,7 @@ export function useSpeechRecognition(onFinal: (text: string) => void) {
         fail(describeMicrophoneError(caught, isMobileSafari));
         return;
       }
-      stream?.getTracks().forEach((track) => track.stop());
+      stream?.getTracks().forEach((track) => void track.stop());
       if (!mountedRef.current || intentTokenRef.current !== token) return;
       requestingRef.current = false;
       setRequesting(false);
@@ -686,7 +683,8 @@ export function useSpeechRecognition(onFinal: (text: string) => void) {
       if (!mountedRef.current) return;
       fail({
         kind: "network",
-        message: "Could not start the offline voice download. Tap the button again, or type your reply.",
+        message:
+          "Could not start the offline voice download. Tap the button again, or type your reply.",
       });
     } finally {
       if (mountedRef.current) setInstallingOfflineVoice(false);
@@ -736,7 +734,7 @@ export function useSpeechRecognition(onFinal: (text: string) => void) {
       offlineVoice,
       installingOfflineVoice,
       installOfflineVoice,
-    ],
+    ]
   );
 }
 
@@ -780,7 +778,7 @@ export function useSpeechSynthesis() {
         const parsed = JSON.parse(raw) as { name?: unknown; lang?: unknown } | null;
         if (!parsed || typeof parsed.name !== "string" || typeof parsed.lang !== "string") return;
         const matched = englishVoices.find(
-          (voice) => voice.name === parsed.name && voice.lang === parsed.lang,
+          (voice) => voice.name === parsed.name && voice.lang === parsed.lang
         );
         if (matched) {
           voiceRef.current = matched;
@@ -812,7 +810,7 @@ export function useSpeechSynthesis() {
       if (voice) {
         window.localStorage.setItem(
           VOICE_KEY,
-          JSON.stringify({ name: voice.name, lang: voice.lang }),
+          JSON.stringify({ name: voice.name, lang: voice.lang })
         );
         window.localStorage.removeItem(LEGACY_VOICE_KEY);
       } else {
@@ -900,6 +898,6 @@ export function useSpeechSynthesis() {
 
   return useMemo(
     () => ({ supported, speaking, speakingText, speak, stop, voices, selectedVoice, setVoice }),
-    [supported, speaking, speakingText, speak, stop, voices, selectedVoice, setVoice],
+    [supported, speaking, speakingText, speak, stop, voices, selectedVoice, setVoice]
   );
 }

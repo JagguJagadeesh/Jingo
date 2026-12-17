@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-
-import { AiConfigSchema } from "@/lib/ai/schemas";
 import { testAiConnection } from "@/lib/ai/providers";
+import { AiConfigSchema } from "@/lib/ai/schemas";
 import { errorResponse, handleRouteError, readJson } from "@/lib/http";
 import { normalizeAiConfig } from "@/lib/server-config";
 

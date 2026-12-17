@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import {
   AlertCircle,
   Check,
@@ -13,10 +12,10 @@ import {
   ShieldCheck,
   Trash2,
 } from "lucide-react";
-
+import { useEffect, useRef, useState } from "react";
+import { defaultAiConfig, providerOrder, providerPresets } from "@/lib/ai/presets";
 import { apiFetch } from "@/lib/api-client";
 import { clearAiConfig, loadAiConfig, normalizeConfig, saveAiConfig } from "@/lib/client-config";
-import { defaultAiConfig, providerOrder, providerPresets } from "@/lib/ai/presets";
 import type { AiConfig, ProviderId } from "@/lib/types";
 
 function errorText(error: unknown): string {
@@ -172,14 +171,14 @@ export function SettingsScreen() {
       <header className="animate-fade-up">
         <p className="hud-label flex items-center gap-2">
           <span className="h-1.5 w-1.5 rounded-full bg-arc-400 shadow-[0_0_8px_#2ed7ff] animate-pulse-dot" />
-          System Config // AI Uplink
+          System Config {/* AI Uplink */}
         </p>
         <h1 className="mt-2.5 font-display text-2xl font-bold tracking-wide text-ink-50 sm:text-3xl">
           AI <span className="text-arc-300 text-glow-arc">settings</span>
         </h1>
         <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink-300">
-          Connect the model you want to practise with. Any major provider or an OpenAI-compatible endpoint works —
-          you stay in control of the key and the cost.
+          Connect the model you want to practise with. Any major provider or an OpenAI-compatible
+          endpoint works — you stay in control of the key and the cost.
         </p>
       </header>
 
@@ -187,7 +186,7 @@ export function SettingsScreen() {
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 className="flex items-center gap-2 font-display text-[11px] font-semibold uppercase tracking-[0.18em] text-arc-200">
-              <span className="text-arc-400/70">//</span>
+              <span className="text-arc-400/70">{/* */}</span>
               Provider
             </h2>
             <p className="mt-1 text-[13px] text-ink-300">{preset.description}</p>
@@ -249,7 +248,10 @@ export function SettingsScreen() {
 
         <div className="mt-7 space-y-5">
           <div>
-            <label htmlFor="model" className="hud-label block text-[9px] tracking-[0.18em] text-ink-300">
+            <label
+              htmlFor="model"
+              className="hud-label block text-[9px] tracking-[0.18em] text-ink-300"
+            >
               Model
             </label>
             <input
@@ -259,7 +261,9 @@ export function SettingsScreen() {
               value={config.model}
               onChange={(event) => updateConfig({ model: event.target.value })}
               placeholder={
-                config.provider === "custom" ? "For example: llama-3.1-8b-instant" : "Enter a model name"
+                config.provider === "custom"
+                  ? "For example: llama-3.1-8b-instant"
+                  : "Enter a model name"
               }
               autoComplete="off"
               spellCheck={false}
@@ -272,7 +276,9 @@ export function SettingsScreen() {
             </datalist>
             {preset.models.length > 0 ? (
               <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-500">Examples:</span>
+                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-500">
+                  Examples:
+                </span>
                 {preset.models.map((model) => (
                   <button
                     key={model}
@@ -290,14 +296,17 @@ export function SettingsScreen() {
               </div>
             ) : (
               <p className="mt-2 text-xs leading-relaxed text-ink-400">
-                Type the exact model name your endpoint expects. Model names change often; your provider&apos;s
-                dashboard has the current list.
+                Type the exact model name your endpoint expects. Model names change often; your
+                provider&apos;s dashboard has the current list.
               </p>
             )}
           </div>
 
           <div>
-            <label htmlFor="api-key" className="hud-label block text-[9px] tracking-[0.18em] text-ink-300">
+            <label
+              htmlFor="api-key"
+              className="hud-label block text-[9px] tracking-[0.18em] text-ink-300"
+            >
               API key {preset.requiresKey ? "" : "(optional)"}
             </label>
             <div className="relative mt-2">
@@ -330,7 +339,10 @@ export function SettingsScreen() {
           </div>
 
           <div>
-            <label htmlFor="base-url" className="hud-label block text-[9px] tracking-[0.18em] text-ink-300">
+            <label
+              htmlFor="base-url"
+              className="hud-label block text-[9px] tracking-[0.18em] text-ink-300"
+            >
               Base URL
             </label>
             <input
@@ -344,7 +356,8 @@ export function SettingsScreen() {
               className="hud-input mt-2 font-mono"
             />
             <p className="mt-1.5 text-xs leading-relaxed text-ink-400">
-              Pre-filled for the selected provider. Change it only if you use a proxy, gateway, or local server.
+              Pre-filled for the selected provider. Change it only if you use a proxy, gateway, or
+              local server.
             </p>
           </div>
         </div>
@@ -393,7 +406,11 @@ export function SettingsScreen() {
             disabled={testing}
             className="hud-btn-ghost px-4 py-2.5"
           >
-            {testing ? <Loader2 className="h-4 w-4 animate-spin" /> : <PlugZap className="h-4 w-4" />}
+            {testing ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <PlugZap className="h-4 w-4" />
+            )}
             {testing ? "Testing…" : "Test connection"}
           </button>
           <button
@@ -419,8 +436,8 @@ export function SettingsScreen() {
           </li>
           <li className="flex items-start gap-2.5">
             <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-arc-400 shadow-[0_0_6px_#2ed7ff]" />
-            It is sent with each AI request to the local Jingo server, which forwards it to your provider and does
-            not save or log it.
+            It is sent with each AI request to the local Jingo server, which forwards it to your
+            provider and does not save or log it.
           </li>
           <li className="flex items-start gap-2.5">
             <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-arc-400 shadow-[0_0_6px_#2ed7ff]" />

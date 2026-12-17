@@ -2,7 +2,14 @@ import { z } from "zod";
 
 import type { ErrorCategory, EstimatedLevel } from "@/lib/types";
 
-export const providerIds = ["openai", "anthropic", "gemini", "openrouter", "custom", "ollama"] as const;
+export const providerIds = [
+  "openai",
+  "anthropic",
+  "gemini",
+  "openrouter",
+  "custom",
+  "ollama",
+] as const;
 
 export const AiConfigSchema = z.object({
   provider: z.enum(providerIds),

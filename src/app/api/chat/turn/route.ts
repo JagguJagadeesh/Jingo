@@ -1,16 +1,19 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-
-import { addTurnMessages, getMessages, getSession } from "@/lib/db";
-import { getFocusContext } from "@/lib/progress";
-import { AiConfigSchema } from "@/lib/ai/schemas";
 import { generateTurn } from "@/lib/ai/coach";
+import { AiConfigSchema } from "@/lib/ai/schemas";
+import { addTurnMessages, getMessages, getSession } from "@/lib/db";
 import { errorResponse, handleRouteError, readJson } from "@/lib/http";
+import { getFocusContext } from "@/lib/progress";
 import { normalizeAiConfig } from "@/lib/server-config";
 
 const TurnRequestSchema = z.object({
   sessionId: z.string().min(1),
-  content: z.string().trim().min(1, "Type or say something first.").max(2000, "Keep each message under 2000 characters."),
+  content: z
+    .string()
+    .trim()
+    .min(1, "Type or say something first.")
+    .max(2000, "Keep each message under 2000 characters."),
   aiConfig: AiConfigSchema,
 });
 
@@ -24,7 +27,11 @@ export async function POST(request: Request) {
     const { sessionId, content } = parsed.data;
     const session = getSession(sessionId);
     if (!session) return errorResponse("This session no longer exists.", 404);
-    if (session.endedAt) return errorResponse("This session has already ended. Start a new conversation to keep practising.", 400);
+    if (session.endedAt)
+      return errorResponse(
+        "This session has already ended. Start a new conversation to keep practising.",
+        400
+      );
 
     const config = normalizeAiConfig(parsed.data.aiConfig);
     const history = getMessages(sessionId).slice(-20);
@@ -41,7 +48,10 @@ export async function POST(request: Request) {
     });
     if (!saved) {
       return getSession(sessionId)
-        ? errorResponse("This session has already ended. Start a new conversation to keep practising.", 400)
+        ? errorResponse(
+            "This session has already ended. Start a new conversation to keep practising.",
+            400
+          )
         : errorResponse("This session no longer exists.", 404);
     }
 

@@ -16,7 +16,10 @@ import type {
   VocabularyItem,
 } from "@/lib/types";
 
-const DB_PATH = process.env.JINGO_DB_PATH || process.env.MAATALU_DB_PATH || path.join(process.cwd(), "data", "jingo.db");
+const DB_PATH =
+  process.env.JINGO_DB_PATH ||
+  process.env.MAATALU_DB_PATH ||
+  path.join(process.cwd(), "data", "jingo.db");
 const LEGACY_DEFAULT_DB_PATH = path.join(process.cwd(), "data", "maatalu.db");
 const DEFAULT_DB_PATH = path.join(process.cwd(), "data", "jingo.db");
 
@@ -180,7 +183,7 @@ export function createSession(input: { mode: Mode; level: Level; topic: string }
   const id = randomUUID();
   const startedAt = new Date().toISOString();
   db.prepare(
-    "INSERT INTO sessions (id, mode, level, topic, started_at) VALUES (?, ?, ?, ?, ?)",
+    "INSERT INTO sessions (id, mode, level, topic, started_at) VALUES (?, ?, ?, ?, ?)"
   ).run(id, input.mode, input.level, input.topic, startedAt);
   return getSession(id) as Session;
 }
@@ -192,9 +195,7 @@ export function getSession(id: string): Session | null {
 
 export function getMessages(sessionId: string): Message[] {
   const rows = db
-    .prepare(
-      "SELECT * FROM messages WHERE session_id = ? ORDER BY created_at ASC, rowid ASC",
-    )
+    .prepare("SELECT * FROM messages WHERE session_id = ? ORDER BY created_at ASC, rowid ASC")
     .all(sessionId) as unknown as MessageRow[];
   return rows.map(mapMessage);
 }
@@ -214,7 +215,7 @@ export function addMessage(input: {
   db.prepare(
     `INSERT INTO messages
       (id, session_id, role, content, correction_json, new_words_json, hint_telugu, suggested_replies_json, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
   ).run(
     id,
     input.sessionId,
@@ -224,7 +225,7 @@ export function addMessage(input: {
     newWords ? JSON.stringify(newWords) : null,
     input.hintTelugu ?? null,
     input.suggestedReplies?.length ? JSON.stringify(input.suggestedReplies) : null,
-    createdAt,
+    createdAt
   );
 
   if (newWords) {
@@ -253,7 +254,7 @@ function saveNewWords(sessionId: string, words: NewWord[], now: string): void {
        meaning_telugu = excluded.meaning_telugu,
        example = CASE WHEN excluded.example <> '' THEN excluded.example ELSE vocabulary.example END,
        last_seen_at = excluded.last_seen_at,
-       times_seen = vocabulary.times_seen + 1`,
+       times_seen = vocabulary.times_seen + 1`
   );
 
   const unique = new Map<string, NewWord>();
@@ -269,15 +270,7 @@ function saveNewWords(sessionId: string, words: NewWord[], now: string): void {
   }
 
   for (const word of unique.values()) {
-    statement.run(
-      randomUUID(),
-      word.term,
-      word.meaningTelugu,
-      word.example,
-      sessionId,
-      now,
-      now,
-    );
+    statement.run(randomUUID(), word.term, word.meaningTelugu, word.example, sessionId, now, now);
   }
 }
 
@@ -297,13 +290,13 @@ export interface TurnMessageInput {
 export function addTurnMessages(
   sessionId: string,
   userContent: string,
-  assistant: TurnMessageInput,
+  assistant: TurnMessageInput
 ): { userMessage: Message; assistantMessage: Message } | null {
   db.exec("BEGIN IMMEDIATE");
   try {
-    const row = db
-      .prepare("SELECT ended_at FROM sessions WHERE id = ?")
-      .get(sessionId) as { ended_at: string | null } | undefined;
+    const row = db.prepare("SELECT ended_at FROM sessions WHERE id = ?").get(sessionId) as
+      | { ended_at: string | null }
+      | undefined;
     if (!row || row.ended_at) {
       db.exec("ROLLBACK");
       return null;
@@ -341,19 +334,19 @@ export function endSession(
     durationSeconds: number;
     summary: SessionSummary | null;
     rating: SessionRating | null;
-  },
+  }
 ): Session | null {
   const endedAt = new Date().toISOString();
   db.prepare(
     `UPDATE sessions
      SET ended_at = ?, duration_seconds = ?, summary_json = ?, rating_json = ?
-     WHERE id = ? AND ended_at IS NULL`,
+     WHERE id = ? AND ended_at IS NULL`
   ).run(
     endedAt,
     input.durationSeconds,
     input.summary ? JSON.stringify(input.summary) : null,
     input.rating ? JSON.stringify(input.rating) : null,
-    id,
+    id
   );
   return getSession(id);
 }

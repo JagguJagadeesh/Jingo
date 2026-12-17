@@ -1,6 +1,6 @@
+import { categoryLabels } from "@/lib/ai/presets";
 import { getAllMessages, getAllSessions, getAllVocabulary } from "@/lib/db";
 import { wordsIn } from "@/lib/format";
-import { categoryLabels } from "@/lib/ai/presets";
 import type {
   ActivityDay,
   Correction,
@@ -71,7 +71,7 @@ export function getProgressData(): ProgressData {
   }
 
   const practiceSessions = sessions.filter((session) =>
-    (messagesBySession.get(session.id) ?? []).some((message) => message.role === "user"),
+    (messagesBySession.get(session.id) ?? []).some((message) => message.role === "user")
   );
 
   let totalTurns = 0;
@@ -178,7 +178,10 @@ export function getProgressData(): ProgressData {
       count,
       latest: latestByCategory.get(category) ?? null,
     }))
-    .sort((a, b) => b.count - a.count || categoryLabels[a.category].localeCompare(categoryLabels[b.category]));
+    .sort(
+      (a, b) =>
+        b.count - a.count || categoryLabels[a.category].localeCompare(categoryLabels[b.category])
+    );
 
   const recentSessions: SessionListItem[] = [...practiceSessions]
     .sort((a, b) => new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime())
@@ -187,7 +190,7 @@ export function getProgressData(): ProgressData {
       const sessionMessages = messagesBySession.get(session.id) ?? [];
       const turnCount = sessionMessages.filter((message) => message.role === "user").length;
       const correctionCount = sessionMessages.filter(
-        (message) => message.role === "assistant" && message.correction,
+        (message) => message.role === "assistant" && message.correction
       ).length;
       return {
         id: session.id,
@@ -213,7 +216,8 @@ export function getProgressData(): ProgressData {
       turns: totalTurns,
       words: totalWords,
       corrections: totalCorrections,
-      correctionsPer100: totalWords > 0 ? Math.round((totalCorrections / totalWords) * 100 * 10) / 10 : 0,
+      correctionsPer100:
+        totalWords > 0 ? Math.round((totalCorrections / totalWords) * 100 * 10) / 10 : 0,
       vocabulary: vocabulary.length,
       practiceDays: days.size,
     },

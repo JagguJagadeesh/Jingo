@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useRef, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { ChevronDown, ChevronUp, Volume2 } from "lucide-react";
+import { type KeyboardEvent as ReactKeyboardEvent, useEffect, useMemo, useRef } from "react";
 
 interface VoiceSelectorProps {
   voice: SpeechSynthesisVoice | null;
@@ -87,11 +87,16 @@ export function VoiceSelector({
   }
 
   function handleMenuKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
-    if (event.key !== "ArrowDown" && event.key !== "ArrowUp" && event.key !== "Home" && event.key !== "End") {
+    if (
+      event.key !== "ArrowDown" &&
+      event.key !== "ArrowUp" &&
+      event.key !== "Home" &&
+      event.key !== "End"
+    ) {
       return;
     }
     const items = Array.from(
-      menuRef.current?.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]') ?? [],
+      menuRef.current?.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]') ?? []
     );
     if (items.length === 0) return;
     event.preventDefault();
@@ -126,7 +131,11 @@ export function VoiceSelector({
         <span className="max-w-[120px] truncate normal-case tracking-normal sm:max-w-[160px]">
           {currentLabel}
         </span>
-        {open ? <ChevronUp className="h-3.5 w-3.5 shrink-0" /> : <ChevronDown className="h-3.5 w-3.5 shrink-0" />}
+        {open ? (
+          <ChevronUp className="h-3.5 w-3.5 shrink-0" />
+        ) : (
+          <ChevronDown className="h-3.5 w-3.5 shrink-0" />
+        )}
       </button>
 
       {open ? (
@@ -144,7 +153,9 @@ export function VoiceSelector({
             aria-checked={!voice}
             onClick={() => selectVoice(null)}
             className={`flex w-full items-center gap-2 rounded px-2.5 py-2 text-left font-mono text-[11px] transition-colors ${
-              !voice ? "bg-arc-400/15 text-arc-100" : "text-ink-300 hover:bg-arc-400/10 hover:text-arc-100"
+              !voice
+                ? "bg-arc-400/15 text-arc-100"
+                : "text-ink-300 hover:bg-arc-400/10 hover:text-arc-100"
             }`}
           >
             <Volume2 className="h-3.5 w-3.5 shrink-0" />
@@ -161,7 +172,9 @@ export function VoiceSelector({
                 aria-checked={selected}
                 onClick={() => selectVoice(item)}
                 className={`flex w-full items-center gap-2 rounded px-2.5 py-2 text-left font-mono text-[11px] transition-colors ${
-                  selected ? "bg-arc-400/15 text-arc-100" : "text-ink-300 hover:bg-arc-400/10 hover:text-arc-100"
+                  selected
+                    ? "bg-arc-400/15 text-arc-100"
+                    : "text-ink-300 hover:bg-arc-400/10 hover:text-arc-100"
                 }`}
               >
                 <Volume2 className="h-3.5 w-3.5 shrink-0" />

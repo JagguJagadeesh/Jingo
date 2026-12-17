@@ -1,7 +1,7 @@
 "use client";
 
-import type { AiConfig, ProviderId } from "@/lib/types";
 import { providerPresets } from "@/lib/ai/presets";
+import type { AiConfig, ProviderId } from "@/lib/types";
 
 const CONFIG_KEY = "jingo.aiConfig.v1";
 const LEGACY_CONFIG_KEY = "maatalu.aiConfig.v1";

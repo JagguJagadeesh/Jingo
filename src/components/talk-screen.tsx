@@ -1,7 +1,5 @@
 "use client";
 
-import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import {
   AlertCircle,
   ArrowRight,
@@ -12,6 +10,7 @@ import {
   Info,
   Lightbulb,
   Loader2,
+  type LucideIcon,
   MessageSquareText,
   Mic,
   RefreshCw,
@@ -21,18 +20,15 @@ import {
   Volume2,
   VolumeX,
   X,
-  ChevronDown,
-  ChevronUp,
-  type LucideIcon,
 } from "lucide-react";
+import Link from "next/link";
+import { type KeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
 
 import { ArcReactor } from "@/components/hud";
 import { MessageBubble } from "@/components/message-bubble";
 import { SessionRatingBlock, SessionSummaryBlock } from "@/components/session-review";
 import { VoiceSelector } from "@/components/voice-selector";
 import { useSpeechRecognition, useSpeechSynthesis } from "@/hooks/use-speech";
-import { apiFetch } from "@/lib/api-client";
-import { configIsUsable, loadAiConfig } from "@/lib/client-config";
 import {
   guidedTopics,
   levelLabels,
@@ -41,6 +37,8 @@ import {
   roleplayTopics,
   topicForMode,
 } from "@/lib/ai/presets";
+import { apiFetch } from "@/lib/api-client";
+import { configIsUsable, loadAiConfig } from "@/lib/client-config";
 import { formatClock, formatCompactDuration, formatDateTime, formatDuration } from "@/lib/format";
 import type { AiConfig, Level, Message, Mode, Session } from "@/lib/types";
 
@@ -54,10 +52,30 @@ interface ModeOption {
 }
 
 const modeOptions: ModeOption[] = [
-  { id: "free", title: "Free talk", description: "Talk about anything, like a real chat.", icon: MessageSquareText },
-  { id: "roleplay", title: "Roleplay", description: "Practise interviews, calls, shops and more.", icon: Briefcase },
-  { id: "guided", title: "Guided topic", description: "Stay on one useful everyday theme.", icon: Compass },
-  { id: "adaptive", title: "Smart practice", description: "The coach reuses your weak spots and new words.", icon: Sparkles },
+  {
+    id: "free",
+    title: "Free talk",
+    description: "Talk about anything, like a real chat.",
+    icon: MessageSquareText,
+  },
+  {
+    id: "roleplay",
+    title: "Roleplay",
+    description: "Practise interviews, calls, shops and more.",
+    icon: Briefcase,
+  },
+  {
+    id: "guided",
+    title: "Guided topic",
+    description: "Stay on one useful everyday theme.",
+    icon: Compass,
+  },
+  {
+    id: "adaptive",
+    title: "Smart practice",
+    description: "The coach reuses your weak spots and new words.",
+    icon: Sparkles,
+  },
 ];
 
 const levelOptions: Array<{ id: Level; title: string; hint: string }> = [
@@ -195,14 +213,14 @@ export function TalkScreen() {
     if (!textarea) return;
     textarea.style.height = "auto";
     textarea.style.height = `${Math.min(textarea.scrollHeight, 112)}px`;
-  }, [input]);
+  }, []);
 
   useEffect(() => {
     if (stage !== "chat" || !session) return;
     const update = () => {
       const seconds = Math.max(
         1,
-        Math.floor((Date.now() - new Date(session.startedAt).getTime()) / 1000),
+        Math.floor((Date.now() - new Date(session.startedAt).getTime()) / 1000)
       );
       setElapsed(seconds);
     };
@@ -217,7 +235,7 @@ export function TalkScreen() {
     if (!container) return;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     container.scrollTo({ top: container.scrollHeight, behavior: reduceMotion ? "auto" : "smooth" });
-  }, [messages, sending, stage, hint]);
+  }, [stage]);
 
   function chooseMode(nextMode: Mode) {
     setMode(nextMode);
@@ -234,7 +252,7 @@ export function TalkScreen() {
 
   async function startSession() {
     if (!config || !configIsUsable(config)) {
-      setError("Add your AI provider, model and API key in Settings first.");
+      setError("Add your AI provider and model (and API key if required) in Settings first.");
       return;
     }
     if (starting || startingRef.current) return;
@@ -258,7 +276,7 @@ export function TalkScreen() {
             topic: topicForMode(mode, topic),
             aiConfig: config,
           }),
-        },
+        }
       );
       setSession(data.session);
       setMessages(data.messages);
@@ -330,7 +348,7 @@ export function TalkScreen() {
             content: text,
             aiConfig: config,
           }),
-        },
+        }
       );
       setMessages((previous) => [
         ...previous.filter((message) => message.id !== tempId),
@@ -414,7 +432,7 @@ export function TalkScreen() {
             aiConfig: config ?? undefined,
             durationSeconds: Math.min(4 * 3600, Math.max(1, elapsed)),
           }),
-        },
+        }
       );
       setSession(data.session);
       setSummaryWarning(data.warning ?? null);
@@ -470,8 +488,7 @@ export function TalkScreen() {
     recognitionSupported &&
     recognitionErrorKind !== "insecure" &&
     recognitionErrorKind !== "language";
-  const canUseOfflineVoice =
-    offlineVoice === "downloadable" || offlineVoice === "downloading";
+  const canUseOfflineVoice = offlineVoice === "downloadable" || offlineVoice === "downloading";
 
   if (stage === "chat" && session) {
     return (
@@ -480,7 +497,7 @@ export function TalkScreen() {
           <div className="min-w-0">
             <p className="hud-label flex flex-wrap items-center gap-x-2 gap-y-1">
               <span>{modeLabels[session.mode]}</span>
-              <span className="text-ink-600">//</span>
+              <span className="text-ink-600">{/* */}</span>
               <span>{levelLabels[session.level].split(" · ")[0]}</span>
             </p>
             <h1 className="mt-1.5 truncate font-display text-xl font-bold tracking-wide text-ink-50 sm:text-2xl">
@@ -502,7 +519,11 @@ export function TalkScreen() {
               title={sending ? "Wait for the coach's reply before ending" : undefined}
               className="hud-btn-gold px-3.5 py-2"
             >
-              {ending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Square className="h-3 w-3 fill-current" />}
+              {ending ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Square className="h-3 w-3 fill-current" />
+              )}
               {ending ? "Reviewing…" : "End & review"}
             </button>
           </div>
@@ -514,7 +535,7 @@ export function TalkScreen() {
             <div className="flex items-center gap-2">
               <span className="h-1.5 w-1.5 rounded-full bg-arc-400 text-arc-400 shadow-[0_0_8px_#2ed7ff] animate-pulse-dot" />
               <p className="font-display text-[10px] font-semibold uppercase tracking-[0.2em] text-arc-200">
-                AI Coach // Online
+                AI Coach {/* Online */}
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -538,7 +559,11 @@ export function TalkScreen() {
                       : "border-arc-400/15 text-ink-400 hover:border-arc-400/35 hover:text-arc-200"
                   }`}
                 >
-                  {autoSpeak ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
+                  {autoSpeak ? (
+                    <Volume2 className="h-3.5 w-3.5" />
+                  ) : (
+                    <VolumeX className="h-3.5 w-3.5" />
+                  )}
                   {autoSpeak ? "Voice on" : "Voice off"}
                 </button>
               ) : null}
@@ -561,7 +586,10 @@ export function TalkScreen() {
                 onSpeak={speechSupported ? handleSpeak : undefined}
                 isSpeaking={speaking && speakingText === message.content}
                 onSuggest={
-                  message.role === "assistant" && message.id === lastAssistantId && !sending && !ending
+                  message.role === "assistant" &&
+                  message.id === lastAssistantId &&
+                  !sending &&
+                  !ending
                     ? (reply) => void sendMessage(reply)
                     : undefined
                 }
@@ -646,8 +674,10 @@ export function TalkScreen() {
                   <p className="flex items-center gap-1.5 font-display text-[10px] font-semibold uppercase tracking-[0.18em] text-gold-300">
                     <Lightbulb className="h-3.5 w-3.5 text-gold-300 drop-shadow-[0_0_6px_rgba(255,181,58,0.7)]" />
                     Hint
-                    <span className="text-gold-300/50">//</span>
-                    <span className="text-[11px] tracking-[0.12em] text-gold-300/80">Reply helper</span>
+                    <span className="text-gold-300/50">{/* */}</span>
+                    <span className="text-[11px] tracking-[0.12em] text-gold-300/80">
+                      Reply helper
+                    </span>
                   </p>
                   <p className="mt-1 text-sm text-gold-100">{hint}</p>
                 </div>
@@ -730,7 +760,11 @@ export function TalkScreen() {
                 aria-label="Send message"
                 className="flex h-10 w-10 shrink-0 items-center justify-center rounded border border-arc-300/60 bg-gradient-to-b from-arc-300 to-arc-500 text-[#02131b] shadow-[0_0_20px_-6px_rgba(46,215,255,0.8)] transition-all hover:shadow-[0_0_28px_-4px_rgba(46,215,255,0.95)] disabled:border-arc-400/15 disabled:bg-abyss disabled:bg-none disabled:text-ink-600 disabled:shadow-none"
               >
-                {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                {sending ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Send className="h-4 w-4" />
+                )}
               </button>
             </div>
 
@@ -750,7 +784,9 @@ export function TalkScreen() {
                   {hintLoading ? "Thinking…" : "Get hint"}
                 </button>
                 {!recognitionSupported ? (
-                  <span className="text-[11px] text-ink-400">Voice works best in Chrome or Edge — typing always works.</span>
+                  <span className="text-[11px] text-ink-400">
+                    Voice works best in Chrome or Edge — typing always works.
+                  </span>
                 ) : null}
               </div>
               <span className="hidden font-mono text-[10px] text-ink-500 sm:inline">
@@ -766,7 +802,7 @@ export function TalkScreen() {
   if (stage === "summary" && session) {
     const turns = messages.filter((message) => message.role === "user").length;
     const corrections = messages.filter(
-      (message) => message.role === "assistant" && message.correction,
+      (message) => message.role === "assistant" && message.correction
     ).length;
     const rating = session.rating;
 
@@ -775,13 +811,14 @@ export function TalkScreen() {
         <header className="animate-fade-up">
           <p className="flex items-center gap-2 font-display text-[10px] font-semibold uppercase tracking-[0.22em] text-signal-300">
             <span className="h-1.5 w-1.5 rounded-full bg-signal-400 shadow-[0_0_8px_#3cf5aa] animate-pulse-dot" />
-            Session complete // Debrief ready
+            Session complete {/* Debrief ready */}
           </p>
           <h1 className="mt-2.5 font-display text-2xl font-bold tracking-wide text-ink-50 sm:text-3xl">
             {session.topic}
           </h1>
           <p className="mt-2 font-mono text-xs text-ink-400">
-            {formatDateTime(session.startedAt)} · {formatDuration(session.durationSeconds ?? elapsed)}
+            {formatDateTime(session.startedAt)} ·{" "}
+            {formatDuration(session.durationSeconds ?? elapsed)}
           </p>
         </header>
 
@@ -805,13 +842,17 @@ export function TalkScreen() {
               <p className="font-display text-2xl font-bold leading-none text-gold-300 text-glow-gold sm:text-3xl">
                 {corrections}
               </p>
-              <p className="hud-label mt-2 text-[8px] tracking-[0.18em] text-ink-400">Corrections</p>
+              <p className="hud-label mt-2 text-[8px] tracking-[0.18em] text-ink-400">
+                Corrections
+              </p>
             </div>
             <div className="rounded-md border border-arc-400/14 bg-arc-400/[0.04] px-3 py-3.5">
               <p className="font-display text-2xl font-bold leading-none text-arc-200 text-glow-arc sm:text-3xl">
                 {formatCompactDuration(session.durationSeconds ?? elapsed)}
               </p>
-              <p className="hud-label mt-2 text-[8px] tracking-[0.18em] text-ink-400">Practice time</p>
+              <p className="hud-label mt-2 text-[8px] tracking-[0.18em] text-ink-400">
+                Practice time
+              </p>
             </div>
           </div>
 
@@ -827,7 +868,8 @@ export function TalkScreen() {
             </div>
           ) : (
             <p className="rounded-md border border-arc-400/15 bg-abyss/60 px-3.5 py-3 text-sm text-ink-300">
-              No AI rating was available for this session. Your transcript and simple recap are still saved.
+              No AI rating was available for this session. Your transcript and simple recap are
+              still saved.
             </p>
           )}
 
@@ -861,13 +903,14 @@ export function TalkScreen() {
         </div>
         <p className="hud-label relative flex items-center gap-2">
           <span className="h-1.5 w-1.5 rounded-full bg-signal-400 shadow-[0_0_8px_#3cf5aa] animate-pulse-dot" />
-          Jingo Core // Standby
+          Jingo Core {/* Standby */}
         </p>
         <h1 className="relative mt-3 max-w-md font-display text-2xl font-bold leading-tight tracking-wide text-ink-50 sm:text-[2rem]">
           Start a <span className="text-arc-300 text-glow-arc">conversation</span>
         </h1>
         <p className="relative mt-3 max-w-md text-[15px] leading-relaxed text-ink-200">
-          Speak English every day, get gentle corrections, and build confidence one conversation at a time.
+          Speak English every day, get gentle corrections, and build confidence one conversation at
+          a time.
         </p>
       </header>
 
@@ -879,8 +922,8 @@ export function TalkScreen() {
               Connect your own AI first
             </h2>
             <p className="mt-1 max-w-xl text-[13px] leading-relaxed text-gold-100/80">
-              Add your provider, model and API key in Settings. The key stays in this browser and is only used to
-              power your conversations.
+              Add your provider, model and API key in Settings. The key stays in this browser and is
+              only used to power your conversations.
             </p>
           </div>
           <Link href="/settings" className="hud-btn-ghost shrink-0 px-3.5 py-2">
@@ -893,7 +936,7 @@ export function TalkScreen() {
       <section className="hud-panel animate-fade-up p-5 [animation-delay:120ms] sm:p-7">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="flex items-center gap-2 font-display text-[11px] font-semibold uppercase tracking-[0.18em] text-arc-200">
-            <span className="text-arc-400/70">//</span>
+            <span className="text-arc-400/70">{/* */}</span>
             How do you want to practise?
           </h2>
           {configured && config ? (
@@ -946,7 +989,9 @@ export function TalkScreen() {
                         <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-arc-300 shadow-[0_0_8px_#2ed7ff]" />
                       ) : null}
                     </span>
-                    <span className="mt-1 block text-[13px] leading-snug text-ink-300">{option.description}</span>
+                    <span className="mt-1 block text-[13px] leading-snug text-ink-300">
+                      {option.description}
+                    </span>
                   </span>
                 </button>
               );
@@ -1000,7 +1045,9 @@ export function TalkScreen() {
                   <span className="block font-display text-[9px] font-semibold uppercase tracking-[0.12em] sm:text-[10px]">
                     {option.title}
                   </span>
-                  <span className="mt-0.5 block font-mono text-[10px] text-ink-400">{option.hint}</span>
+                  <span className="mt-0.5 block font-mono text-[10px] text-ink-400">
+                    {option.hint}
+                  </span>
                 </button>
               );
             })}
@@ -1016,7 +1063,10 @@ export function TalkScreen() {
         {isMobileSafari ? (
           <div className="hud-callout hud-callout-gold mt-5">
             <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-            <p>On iOS: tap the mic button, then speak immediately. iOS requires a user gesture per session.</p>
+            <p>
+              On iOS: tap the mic button, then speak immediately. iOS requires a user gesture per
+              session.
+            </p>
           </div>
         ) : null}
 

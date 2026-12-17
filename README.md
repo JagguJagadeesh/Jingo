@@ -30,6 +30,8 @@ After you finish a conversation with **End & review**, your stats appear on **Pr
 
 ### Talk
 
+Four practice modes, each with a distinct coaching style:
+
 - **Free talk** — an open everyday conversation led by you.
 - **Roleplay** — job interview, phone call, shop, doctor, travel, workplace small talk, restaurant. The coach stays in character for the whole scenario.
 - **Guided topic** — introduce yourself, daily routine, work, weekend plans, food and family, asking for help. The coach keeps the conversation on your chosen topic.
@@ -39,26 +41,42 @@ After you finish a conversation with **End & review**, your stats appear on **Pr
 During a conversation:
 
 - Type, or tap the mic to speak in English (browser speech recognition; Chrome and Edge work best).
-- Replies can be read aloud using your browser's speech synthesis.
-- Each learner message can receive a correction card: what you said, a better version, a short English explanation, and an error category.
-- Useful words are saved to your word bank automatically, with a Telugu meaning shown inside the chat.
-- **Get hint** asks the coach for a short English nudge without giving away the full answer.
-- Suggested replies appear under the latest coach message for extra support.
+- Replies can be read aloud using your browser's speech synthesis (toggle **Auto-speak** or use the per-message listen button).
+- Each learner message can receive a **correction card**: what you said, a better version, a short English explanation, and an error category (grammar, vocabulary, word order, articles, prepositions, tense, spelling, politeness, other).
+- Useful words are saved to your **word bank** automatically, with a Telugu meaning shown inside the chat.
+- **Get hint** asks the coach for a short English nudge without giving away the full answer (shown in a dismissible gold callout).
+- **Suggested replies** appear under the latest coach message for extra support.
 - **End & review** creates a summary, strengths, focus areas, skill scores and an estimated CEFR range. If the AI review fails, a simple recap is saved instead and no fake scores are invented.
 
 ### Progress
 
-- Conversations, completed sessions, practice days, total practice minutes, speaking turns and English words spoken.
-- Current and longest streak.
-- Level estimate and skill bars (grammar, vocabulary, fluency, task completion) based on up to the last 10 rated conversations.
-- Corrections per 100 English words spoken.
-- 14-day practice chart.
-- Recurring mistake categories with your latest example and correction.
-- Word bank with terms, examples and how often you have seen them.
-- Recent conversations and full transcripts.
+- **Totals**: conversations, completed sessions, practice days, total practice minutes, speaking turns, English words spoken, corrections, corrections per 100 words, vocabulary size.
+- **Streaks**: current and longest streak (consecutive days with at least one speaking turn).
+- **Level estimate** and **skill bars** (grammar, vocabulary, fluency, task completion) based on up to the last 10 rated conversations.
+- **14-day practice chart** with minutes and sessions per day.
+- **Recurring mistake categories** with your latest example and correction.
+- **Word bank** with terms, examples and how often you have seen them.
+- **Recent conversations** and full transcripts.
 - **Export backup** downloads all sessions, messages and vocabulary as JSON. API keys are never included.
 
 You can reopen any conversation from Progress. If a conversation was left unfinished, its detail page lets you finish and review it. Deleting a conversation keeps your word bank.
+
+### Settings
+
+- Choose provider, model, API key, and base URL.
+- **Test connection** runs a tiny request against your provider and shows success/failure with a friendly message.
+- **Remove saved settings** clears the AI config from localStorage — use before leaving a shared computer.
+- The key is stored **only in your browser's `localStorage`** under `jingo.aiConfig.v1` (an earlier `maatalu.aiConfig.v1` value is migrated automatically on first load).
+- Each AI request sends the key to the local Next.js server, which forwards it to the provider and **does not save or log it**.
+- Provider error messages are redacted before being shown to you.
+- Conversations and progress live in `data/jingo.db` (SQLite) on this computer. An existing `data/maatalu.db` is moved to the new name automatically on first start. The database never stores the key.
+
+### Voice
+
+- **Speech recognition** (mic button): Web Speech API. Chrome and Edge work best; Firefox/Safari have limited support.
+- **iOS Safari**: tap the mic, then speak immediately — iOS requires a user gesture per session.
+- **Offline voice**: when the browser supports on-device recognition, a network error offers to install the English (India) language pack and run recognition locally.
+- **Speech synthesis** (auto-speak toggle + per-message listen): uses browser voices; preference stored in `localStorage` (`jingo.voice.v1`).
 
 ## How the AI key is handled
 
@@ -72,21 +90,21 @@ This design is for a personal app on your own machine. Do not expose this server
 
 ## Configuration
 
-| Setting | Default | Notes |
-| --- | --- | --- |
-| Database path | `data/jingo.db` | Override with the `JINGO_DB_PATH` environment variable. |
-| Dev server port | `3000` | `pnpm dev -- -p 3001` to change. |
+| Setting         | Default         | Notes                                                                                        |
+| --------------- | --------------- | -------------------------------------------------------------------------------------------- |
+| Database path   | `data/jingo.db` | Override with the `JINGO_DB_PATH` environment variable. Legacy `MAATALU_DB_PATH` also works. |
+| Dev server port | `3000`          | `pnpm dev -- -p 3001` to change.                                                             |
 
 Model lists in Settings are examples only. Model names change often — type the exact model name from your provider's dashboard if it is not listed.
 
 ### Supported provider APIs
 
-| Provider | API used | Base URL |
-| --- | --- | --- |
-| OpenAI, custom, Ollama | OpenAI-compatible `POST /chat/completions` | Provider base URL, usually ends in `/v1` |
-| OpenRouter | OpenAI-compatible `POST /chat/completions` | `https://openrouter.ai/api/v1` |
-| Anthropic | `POST /messages` | `https://api.anthropic.com/v1` |
-| Gemini | `POST /models/{model}:generateContent` | `https://generativelanguage.googleapis.com/v1beta` |
+| Provider               | API used                                   | Base URL                                           |
+| ---------------------- | ------------------------------------------ | -------------------------------------------------- |
+| OpenAI, custom, Ollama | OpenAI-compatible `POST /chat/completions` | Provider base URL, usually ends in `/v1`           |
+| OpenRouter             | OpenAI-compatible `POST /chat/completions` | `https://openrouter.ai/api/v1`                     |
+| Anthropic              | `POST /messages`                           | `https://api.anthropic.com/v1`                     |
+| Gemini                 | `POST /models/{model}:generateContent`     | `https://generativelanguage.googleapis.com/v1beta` |
 
 For a custom endpoint, the base URL must be the prefix before `/chat/completions` — for example `https://api.example.com/v1`.
 
@@ -99,77 +117,78 @@ pnpm start
 
 Then open [http://localhost:3000](http://localhost:3000).
 
-Other scripts:
+## Project structure (key files)
 
-```bash
-pnpm typecheck
+```
+src/
+  app/
+    layout.tsx               fonts, metadata, AppShell wrapper
+    globals.css              HUD design tokens, .hud-panel/.hud-btn/.hud-input, .telugu, animations
+    page.tsx                 "/"        → TalkScreen
+    progress/page.tsx        "/progress" → ProgressScreen
+    sessions/[id]/page.tsx   "/sessions/[id]" → SessionDetailScreen
+    settings/page.tsx        "/settings"  → SettingsScreen
+    docs/                    "/docs" documentation site (MDX)
+    api/                     route handlers (see docs/api-reference.md)
+  components/
+    app-shell.tsx            sticky header with reactor brand, desktop nav, mobile bottom nav
+    docs-layout.tsx          docs sidebar, navigation, previous/next links
+    mdx-components.tsx       MDX component map for docs
+    mdx-copy-button.tsx      copy button for docs code blocks
+    hud.tsx                  ArcReactor SVG mark + RadialGauge
+    talk-screen.tsx          setup → chat → summary stages + voice wiring
+    message-bubble.tsx       coach/user message, corrections, hints, new words, suggestions
+    session-review.tsx       SessionSummaryBlock + SessionRatingBlock (shared by summary & detail)
+    session-detail-screen.tsx transcript/review page, finish unfinished, delete
+    progress-screen.tsx      dashboard (stats, level, accuracy, chart, mistakes, words, recent)
+    settings-screen.tsx      provider/model/key/base URL form, test connection, save/remove
+    skill-bar.tsx            cyan 0–5 bar, props: label, value, max?
+    voice-selector.tsx       voice picker for speech synthesis
+  hooks/use-speech.ts        useSpeechRecognition (Web Speech API) + useSpeechSynthesis
+  lib/
+    types.ts                 shared domain types
+    ai/presets.ts            provider presets, labels, topics, defaults
+    ai/providers.ts          fetch adapters (OpenAI-compatible, Anthropic, Gemini), redaction, JSON parsing
+    ai/prompts.ts            system/user prompts for opening, turn, hint, summary, test
+    ai/schemas.ts            Zod schemas for AI config and structured AI output
+    ai/coach.ts              structured calls with 1 retry, fallbackSummary
+    db.ts                    node:sqlite schema + queries (sessions, messages, vocabulary)
+    progress.ts              getProgressData(), getFocusContext()
+    format.ts                duration/date/word-count/rating helpers
+    client-config.ts         localStorage load/save/clear/normalize/is-usable
+    server-config.ts         normalize AiConfig on the server
+    api-client.ts            apiFetch<T>() + ApiError
+    http.ts                  errorResponse, handleRouteError (sanitised), readJson
 ```
 
 ## Documentation
 
-- [`AGENTS.md`](AGENTS.md) — guide for coding agents working on this repo (rules, layout, conventions, verification).
-- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — request flows, AI layer, database schema, progress calculations, privacy model.
-- [`docs/API.md`](docs/API.md) — every local API route, request/response shape, and error behaviour.
-- [`docs/DESIGN.md`](docs/DESIGN.md) — the JARVIS-style HUD design system and rules for adding UI.
-- [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) — local setup, testing without a real API key (mock provider), verification checklist, cleanup.
+Read the full documentation in the app at [`/docs`](http://localhost:3000/docs) when the dev server is running, or browse the Markdown files:
 
-## How it is built
+- [`docs/introduction.md`](docs/introduction.md) — what Jingo is and why it exists.
+- [`docs/quickstart.md`](docs/quickstart.md) — get running in 5 minutes.
+- [`docs/configuration.md`](docs/configuration.md) — environment variables, database, AI settings.
+- [`docs/architecture.md`](docs/architecture.md) — request flows, AI layer, database, progress calculations, privacy model.
+- [`docs/api-reference.md`](docs/api-reference.md) — every route, request/response shape, and error behaviour.
+- [`docs/design-system.md`](docs/design-system.md) — the JARVIS-style HUD design system and rules for adding UI.
+- [`docs/development/setup.md`](docs/development/setup.md) — local setup, browser/speech notes, git notes.
+- [`docs/development/testing.md`](docs/development/testing.md) — mock AI end-to-end testing, verification checklist, cleanup.
+- [`docs/development/recipes.md`](docs/development/recipes.md) — common change recipes.
+- [`docs/development/troubleshooting.md`](docs/development/troubleshooting.md) — common issues and fixes.
+- [`docs/privacy.md`](docs/privacy.md) — data handling, key safety, threat model.
 
-- **Next.js 16 (App Router) + React 19 + TypeScript**
-- **Tailwind CSS 4** with a dark JARVIS / Iron Man–inspired HUD design system in `src/app/globals.css` (arc-reactor cyan, gold, glass panels, HUD gauges and animations)
-- **SQLite** through Node's built-in `node:sqlite` (`src/lib/db.ts`) — no native build step
-- **Zod** for validating AI settings and AI responses
-- Provider calls are made directly with `fetch` in `src/lib/ai/providers.ts`; no provider SDK is required
-- `lucide-react` icons
+## Commands
 
-### Project layout
+| Command          | Purpose                                              |
+| ---------------- | ---------------------------------------------------- |
+| `pnpm install`   | Install dependencies (lockfile is `pnpm-lock.yaml`). |
+| `pnpm dev`       | Dev server on http://localhost:3000.                 |
+| `pnpm typecheck` | `tsc --noEmit`. Must pass before committing.         |
+| `pnpm build`     | Production build. Must pass before committing.       |
+| `pnpm start`     | Serve the production build.                          |
 
-```text
-src/
-  app/
-    page.tsx                 Talk screen
-    progress/page.tsx        Progress dashboard
-    sessions/[id]/page.tsx   Conversation detail / transcript
-    settings/page.tsx        AI provider and key settings
-    api/
-      sessions/              Create, read, delete, end sessions
-      chat/turn/             One conversation turn + correction
-      chat/hint/             English hint
-      progress/              Aggregated progress data
-      export/                JSON backup
-      ai/test/               Provider connection test
-  components/                UI screens and reusable pieces
-  hooks/use-speech.ts        Browser speech recognition and speech synthesis
-  lib/
-    ai/presets.ts            Provider presets, labels, topic lists
-    ai/providers.ts          OpenAI-compatible, Anthropic, Gemini calls
-    ai/prompts.ts            Coach, hint, opening and evaluation prompts
-    ai/schemas.ts            Zod schemas for AI output
-    ai/coach.ts              Structured generation + fallbacks
-    db.ts                    SQLite schema and queries
-    progress.ts              Deterministic progress aggregation
-    types.ts                 Shared types
-```
+Requires **Node.js 24+** (the app uses built-in `node:sqlite`) and **pnpm** (`packageManager` is pinned in `package.json`). No native build step. Do not add an npm `package-lock.json`.
 
-### Data notes
+## License
 
-- Progress counts are computed from stored messages and session metadata, not generated by the AI. The AI only labels corrections and rates completed sessions.
-- Level estimates are a practice aid, not a certificate. They come from a simple rubric applied to recent conversations.
-- Pronunciation is not scored. Browser speech recognition is used only to turn speech into text and can mishear words.
-- AI responses are validated; if structured output is invalid, the server retries once and then reports an error or falls back where possible.
-
-## Known limitations
-
-- Text and voice input are turn-based; replies are not streamed token by token.
-- Voice recognition and speech synthesis depend on the browser and operating system. Typing always works.
-- The app is single-user and has no login. Keep it on localhost or a trusted private network.
-- Model names and provider free tiers/quotas can change; check your provider dashboard if a call fails.
-- Conversation quality and corrections depend on the model you choose. Larger models generally give better explanations and more reliable JSON.
-
-## Troubleshooting
-
-- **"The AI provider rejected the API key"** — re-paste the key in Settings, check for extra spaces, and confirm the key is active for the chosen provider.
-- **"The model or endpoint was not found"** — check the model name and base URL. For custom endpoints, include the `/v1` prefix if the provider expects it.
-- **"Could not reach the AI provider"** — check your internet connection (or that Ollama is running at the base URL shown in Settings).
-- **Voice button is disabled** — the browser does not support the Web Speech API. Use Chrome or Edge, or type your replies.
-- **AI returns an unexpected response** — try again or switch to a stronger model; click **Test connection** first.
+Private project — not for distribution.

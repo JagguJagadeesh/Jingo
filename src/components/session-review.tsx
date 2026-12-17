@@ -9,7 +9,7 @@ export function SessionSummaryBlock({ summary }: { summary: SessionSummary }) {
   return (
     <div className="space-y-5">
       <div>
-        <h3 className="hud-label">Debrief // Summary</h3>
+        <h3 className="hud-label">Debrief {/* Summary */}</h3>
         <p className="mt-2 text-[15px] leading-relaxed text-ink-100">{summary.summary}</p>
       </div>
 
@@ -21,8 +21,11 @@ export function SessionSummaryBlock({ summary }: { summary: SessionSummary }) {
           </h3>
           {summary.strengths.length > 0 ? (
             <ul className="mt-3 space-y-2">
-              {summary.strengths.map((item, index) => (
-                <li key={`${item}-${index}`} className="flex items-start gap-2.5 text-sm leading-relaxed text-ink-100">
+              {summary.strengths.map((item) => (
+                <li
+                  key={item}
+                  className="flex items-start gap-2.5 text-sm leading-relaxed text-ink-100"
+                >
                   <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-signal-400 shadow-[0_0_8px_#3cf5aa]" />
                   {item}
                 </li>
@@ -40,15 +43,20 @@ export function SessionSummaryBlock({ summary }: { summary: SessionSummary }) {
           </h3>
           {summary.focusAreas.length > 0 ? (
             <ul className="mt-3 space-y-2">
-              {summary.focusAreas.map((item, index) => (
-                <li key={`${item}-${index}`} className="flex items-start gap-2.5 text-sm leading-relaxed text-ink-100">
+              {summary.focusAreas.map((item) => (
+                <li
+                  key={item}
+                  className="flex items-start gap-2.5 text-sm leading-relaxed text-ink-100"
+                >
                   <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-gold-400 shadow-[0_0_8px_#ffb53a]" />
                   {item}
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="mt-2.5 text-sm text-ink-300">Try a new topic in your next conversation.</p>
+            <p className="mt-2.5 text-sm text-ink-300">
+              Try a new topic in your next conversation.
+            </p>
           )}
         </div>
       </div>
@@ -69,11 +77,13 @@ export function SessionRatingBlock({ rating }: { rating: SessionRating }) {
               <span className="font-display text-2xl font-bold leading-none text-gold-200 text-glow-gold">
                 {rating.estimatedLevel}
               </span>
-              <span className="hud-label mt-1 text-[7px] tracking-[0.18em] text-gold-300/80">Level</span>
+              <span className="hud-label mt-1 text-[7px] tracking-[0.18em] text-gold-300/80">
+                Level
+              </span>
             </div>
             <p className="max-w-xs text-xs leading-relaxed text-ink-300">
-              A practice estimate from this conversation, not an exam result. Averaged across grammar, vocabulary,
-              fluency and task completion.
+              A practice estimate from this conversation, not an exam result. Averaged across
+              grammar, vocabulary, fluency and task completion.
             </p>
           </div>
         </div>

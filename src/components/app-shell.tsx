@@ -1,8 +1,8 @@
 "use client";
 
+import { BarChart3, BookOpen, MessageCircle, Settings } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, MessageCircle, Settings } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { ArcReactor } from "@/components/hud";
@@ -11,6 +11,7 @@ const navItems = [
   { href: "/", label: "Talk", code: "01", icon: MessageCircle },
   { href: "/progress", label: "Progress", code: "02", icon: BarChart3 },
   { href: "/settings", label: "Settings", code: "03", icon: Settings },
+  { href: "/docs", label: "Docs", code: "04", icon: BookOpen },
 ];
 
 function isActive(pathname: string, href: string): boolean {
@@ -20,6 +21,11 @@ function isActive(pathname: string, href: string): boolean {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+
+  // Docs pages render their own full-screen shell (sidebar + docs header).
+  if (pathname === "/docs" || pathname.startsWith("/docs/")) {
+    return <>{children}</>;
+  }
 
   return (
     <div className="relative flex min-h-dvh flex-col">
@@ -41,7 +47,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 JINGO
               </span>
               <span className="hud-label mt-1.5 text-[8px] tracking-[0.24em] text-arc-300/70">
-                English // Practice Core
+                English {/* Practice Core */}
               </span>
             </span>
           </Link>
@@ -75,7 +81,10 @@ export function AppShell({ children }: { children: ReactNode }) {
               })}
             </nav>
 
-            <span className="hidden items-center gap-2 lg:flex" title="Everything runs on this computer">
+            <span
+              className="hidden items-center gap-2 lg:flex"
+              title="Everything runs on this computer"
+            >
               <span className="h-1.5 w-1.5 rounded-full bg-signal-400 text-signal-400 shadow-[0_0_8px_#3cf5aa] animate-pulse-dot" />
               <span className="hud-label text-[9px] text-signal-400/90">Local Core</span>
             </span>
@@ -93,7 +102,9 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <footer className="hidden border-t border-arc-400/10 sm:block">
         <div className="mx-auto flex w-full max-w-5xl items-center justify-between px-8 py-4">
-          <span className="hud-label text-[9px] text-ink-500">Jingo // Personal English Protocol</span>
+          <span className="hud-label text-[9px] text-ink-500">
+            Jingo {/* Personal English Protocol */}
+          </span>
           <span className="hud-label text-[9px] text-ink-500">Data stays on this machine</span>
         </div>
       </footer>
