@@ -149,7 +149,7 @@ Shared review blocks used by the Talk summary stage and the session detail page:
 - Chat panel fits the viewport: `hud-panel flex h-[calc(100dvh-17rem)] min-h-[340px] flex-col overflow-hidden sm:h-[calc(100dvh-15rem)]` with a sweeping `.scanline`. Keep it so the page does not scroll at short window heights (~626px).
 - Panel header strip: pulsing dot + "AI Coach // Online"; right-side "Voice on/off" toggle (cyan glowing when on) controlling auto-speak.
 - Scrollable messages area (`.scroll-slim`) with `MessageBubble`s; `TypingBubble` ("J.A.R.V.I.S." + three glowing cyan dots) while waiting.
-- Composer footer: notice/error/voice-error callouts, dismissible standalone Telugu hint callout, interim transcript line, then mic button (ember pulse ring while listening), `.hud-input` textarea (Enter sends, Shift+Enter newline), cyan gradient send button. Below: "Hint in Telugu" gold ghost chip + keyboard hint.
+- Composer footer: notice/error/voice-error callouts, dismissible standalone Telugu hint callout, interim transcript line, then mic button (spinner while checking mic permission, ember pulse ring while listening), `.hud-input` textarea (Enter sends, Shift+Enter newline), cyan gradient send button. Voice-error callouts include "Try mic again" and "Type instead" actions, plus "Use offline voice" on network errors when the browser offers an on-device pack. Below: "Hint in Telugu" gold ghost chip + keyboard hint.
 - Ending asks `window.confirm` if there was at least one user turn.
 
 #### Talk — summary

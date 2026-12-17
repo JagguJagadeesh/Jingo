@@ -8,6 +8,7 @@ import {
   Briefcase,
   Clock,
   Compass,
+  Download,
   Info,
   Lightbulb,
   Loader2,
@@ -133,12 +134,17 @@ export function TalkScreen() {
   const {
     supported: recognitionSupported,
     listening,
+    requesting: requestingMic,
     interim,
     error: recognitionError,
-    setError: setRecognitionError,
+    errorKind: recognitionErrorKind,
+    clearError: clearRecognitionError,
     cancel: cancelRecognition,
     toggle: toggleRecognition,
     isMobileSafari,
+    offlineVoice,
+    installingOfflineVoice,
+    installOfflineVoice,
   } = useSpeechRecognition((text) => {
     setInput((previous) => {
       const existing = previous.trim();
@@ -447,6 +453,12 @@ export function TalkScreen() {
   const lastAssistantId = messages.findLast((message) => message.role === "assistant")?.id;
   const providerLabel = config ? providerPresets[config.provider].label : "";
   const topicOptions = mode === "roleplay" ? roleplayTopics : mode === "guided" ? guidedTopics : [];
+  const canRetryVoice =
+    recognitionSupported &&
+    recognitionErrorKind !== "insecure" &&
+    recognitionErrorKind !== "language";
+  const canUseOfflineVoice =
+    offlineVoice === "downloadable" || offlineVoice === "downloading";
 
   if (stage === "chat" && session) {
     return (
@@ -562,11 +574,52 @@ export function TalkScreen() {
             {recognitionError ? (
               <div className="hud-callout hud-callout-gold mb-3" role="status">
                 <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                <p>{recognitionError}</p>
+                <div className="min-w-0 flex-1">
+                  <p>{recognitionError}</p>
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    {canRetryVoice ? (
+                      <button
+                        type="button"
+                        onClick={toggleRecognition}
+                        disabled={requestingMic || sending || ending}
+                        className="inline-flex items-center gap-1 rounded border border-gold-400/30 bg-gold-400/[0.08] px-2 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-gold-100 transition-colors hover:border-gold-300/60 hover:bg-gold-400/15 disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        {requestingMic ? (
+                          <Loader2 className="h-3 w-3 animate-spin" />
+                        ) : (
+                          <RefreshCw className="h-3 w-3" />
+                        )}
+                        {requestingMic ? "Checking mic…" : "Try mic again"}
+                      </button>
+                    ) : null}
+                    {recognitionErrorKind === "network" && canUseOfflineVoice ? (
+                      <button
+                        type="button"
+                        onClick={() => void installOfflineVoice()}
+                        disabled={installingOfflineVoice || requestingMic || sending || ending}
+                        className="inline-flex items-center gap-1 rounded border border-gold-400/30 bg-gold-400/[0.08] px-2 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-gold-100 transition-colors hover:border-gold-300/60 hover:bg-gold-400/15 disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        {installingOfflineVoice ? (
+                          <Loader2 className="h-3 w-3 animate-spin" />
+                        ) : (
+                          <Download className="h-3 w-3" />
+                        )}
+                        {installingOfflineVoice ? "Preparing offline voice…" : "Use offline voice"}
+                      </button>
+                    ) : null}
+                    <button
+                      type="button"
+                      onClick={() => textareaRef.current?.focus()}
+                      className="inline-flex items-center rounded border border-arc-400/25 px-2 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-arc-200 transition-colors hover:border-arc-400/60 hover:bg-arc-400/10"
+                    >
+                      Type instead
+                    </button>
+                  </div>
+                </div>
                 <button
                   type="button"
-                  onClick={() => setRecognitionError(null)}
-                  className="ml-auto shrink-0 text-gold-300 hover:text-gold-100"
+                  onClick={clearRecognitionError}
+                  className="ml-auto shrink-0 self-start text-gold-300 hover:text-gold-100"
                   aria-label="Dismiss voice message"
                 >
                   <X className="h-3.5 w-3.5" />
@@ -603,24 +656,39 @@ export function TalkScreen() {
               <button
                 type="button"
                 onClick={toggleRecognition}
-                disabled={sending || ending || !recognitionSupported}
+                disabled={sending || ending || !recognitionSupported || requestingMic}
                 title={
-                  isMobileSafari
-                    ? "Tap to start listening, then speak immediately"
-                    : recognitionSupported
-                      ? listening
-                        ? "Stop listening"
-                        : "Speak your reply"
-                      : "Voice input works best in Chrome or Edge"
+                  requestingMic
+                    ? "Waiting for microphone permission…"
+                    : isMobileSafari
+                      ? "Tap to start listening, then speak immediately"
+                      : recognitionSupported
+                        ? listening
+                          ? "Stop listening"
+                          : "Speak your reply"
+                        : "Voice input works best in Chrome or Edge"
                 }
-                aria-label={listening ? "Stop voice input" : "Start voice input"}
+                aria-label={
+                  requestingMic
+                    ? "Waiting for microphone permission"
+                    : listening
+                      ? "Stop voice input"
+                      : "Start voice input"
+                }
+                aria-busy={requestingMic}
                 className={`flex h-10 w-10 shrink-0 items-center justify-center rounded border transition-all disabled:opacity-30 ${
                   listening
                     ? "listening-ring border-ember-400 bg-ember-500/90 text-white"
                     : "border-arc-400/25 bg-abyss/60 text-arc-200 hover:border-arc-400/70 hover:bg-arc-400/10 hover:shadow-[0_0_18px_-6px_rgba(46,215,255,0.6)]"
                 }`}
               >
-                {listening ? <Square className="h-3.5 w-3.5 fill-current" /> : <Mic className="h-4 w-4" />}
+                {requestingMic ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : listening ? (
+                  <Square className="h-3.5 w-3.5 fill-current" />
+                ) : (
+                  <Mic className="h-4 w-4" />
+                )}
               </button>
 
               <textarea
@@ -632,9 +700,11 @@ export function TalkScreen() {
                 maxLength={2000}
                 disabled={sending || ending}
                 placeholder={
-                  listening
-                    ? "Listening… speak in English"
-                    : "Type your reply, or tap the mic to speak…"
+                  requestingMic
+                    ? "Waiting for microphone permission…"
+                    : listening
+                      ? "Listening… speak in English"
+                      : "Type your reply, or tap the mic to speak…"
                 }
                 className="hud-input max-h-28 min-h-10 flex-1 resize-none overflow-y-auto py-2 leading-relaxed"
               />

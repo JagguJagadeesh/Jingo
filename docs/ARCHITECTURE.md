@@ -202,7 +202,7 @@ Requires an existing, unfinished session with at least one assistant message. Ca
 ## Security and privacy model
 
 - No accounts, no cookies/sessions, no analytics. Everything is on localhost.
-- The only persistent storage is the SQLite file and the browser's `localStorage`. Speech uses the browser's Web Speech API (Chrome/Edge may use their own online recognition service — that is the browser's behaviour, not this app's).
+- The only persistent storage is the SQLite file and the browser's `localStorage`. Speech uses the browser's Web Speech API (Chrome/Edge may use their own online recognition service — that is the browser's behaviour, not this app's). When the browser supports on-device recognition and the language pack is installed (via "Use offline voice"), Maatalu runs recognition locally with `processLocally = true`.
 - `data/maatalu.db` never contains API keys. Backups never contain API keys.
 - Server routes receive the key in the request body; they must never log request bodies or headers.
 - Provider error text is redacted and truncated before surfacing.
