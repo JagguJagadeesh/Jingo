@@ -43,11 +43,11 @@ Restructure the Jingo codebase from a flat `src/{app,components,hooks,lib}` layo
 
 ## Approaches Considered
 
-| Approach | Trade-off | Decision |
-|----------|-----------|----------|
-| **1. Light Reorg** | Minimal moves, but stays flat; doesn't solve scaling | Rejected |
-| **2. Domain-Driven** | Clear feature ownership, matches AGENTS.md domains, scales | **Chosen** |
-| **3. Vertical Slice + Route Groups** | Maximum colocation, but Next.js 16 route groups add complexity; overkill for current size | Rejected |
+| Approach                             | Trade-off                                                                                 | Decision   |
+| ------------------------------------ | ----------------------------------------------------------------------------------------- | ---------- |
+| **1. Light Reorg**                   | Minimal moves, but stays flat; doesn't solve scaling                                      | Rejected   |
+| **2. Domain-Driven**                 | Clear feature ownership, matches AGENTS.md domains, scales                                | **Chosen** |
+| **3. Vertical Slice + Route Groups** | Maximum colocation, but Next.js 16 route groups add complexity; overkill for current size | Rejected   |
 
 ---
 
@@ -158,91 +158,100 @@ src/
 
 ## Migration Mapping (Current → New)
 
-| Current | New | Notes |
-|---------|-----|-------|
-| `src/app/page.tsx` | `src/app/(talk)/page.tsx` | Route group |
-| `src/app/progress/page.tsx` | `src/app/(dashboard)/progress/page.tsx` | Route group |
-| `src/app/sessions/[id]/page.tsx` | `src/app/(dashboard)/sessions/[id]/page.tsx` | Route group |
-| `src/app/settings/page.tsx` | `src/app/(dashboard)/settings/page.tsx` | Route group |
-| `src/app/api/chat/turn/route.ts` | `src/app/(talk)/api/chat/turn/route.ts` | Route group |
-| `src/app/api/chat/hint/route.ts` | `src/app/(talk)/api/chat/hint/route.ts` | Route group |
-| `src/app/api/sessions/route.ts` | `src/app/(talk)/api/sessions/route.ts` | Route group |
-| `src/app/api/sessions/[id]/route.ts` | `src/app/api/sessions/[id]/route.ts` | Shared (used by detail) |
-| `src/app/api/sessions/[id]/end/route.ts` | `src/app/api/sessions/[id]/end/route.ts` | Shared |
-| `src/app/api/ai/test/route.ts` | `src/app/api/ai/test/route.ts` | Shared |
-| `src/app/api/export/route.ts` | `src/app/api/export/route.ts` | Shared |
-| `src/app/api/progress/route.ts` | `src/app/api/progress/route.ts` | Shared |
-| `src/components/talk-screen.tsx` | `src/features/talk/components/talk-screen.tsx` | |
-| `src/components/message-bubble.tsx` | `src/features/talk/components/message-bubble.tsx` | |
-| `src/components/voice-selector.tsx` | `src/features/talk/components/voice-selector.tsx` | |
-| `src/components/progress-screen.tsx` | `src/features/progress/components/progress-screen.tsx` | |
-| `src/components/skill-bar.tsx` | `src/features/progress/components/skill-bar.tsx` | |
-| `src/components/session-detail-screen.tsx` | `src/features/sessions/components/session-detail-screen.tsx` | |
-| `src/components/session-review.tsx` | `src/features/sessions/components/session-review.tsx` | |
-| `src/components/settings-screen.tsx` | `src/features/settings/components/settings-screen.tsx` | |
-| `src/components/hud.tsx` | `src/shared/ui/hud.tsx` + split primitives | |
-| `src/components/app-shell.tsx` | `src/shared/components/app-shell.tsx` | |
-| `src/components/docs-layout.tsx` | `src/features/docs/components/docs-layout.tsx` | |
-| `src/components/mdx-components.tsx` | `src/features/docs/components/mdx-components.tsx` | |
-| `src/components/mdx-copy-button.tsx` | `src/features/docs/components/mdx-copy-button.tsx` | |
-| `src/hooks/use-speech.ts` | `src/features/talk/hooks/use-speech.ts` | |
-| `src/lib/progress.ts` | `src/features/progress/lib/progress.ts` | |
-| `src/lib/docs.ts` | `src/features/docs/lib/docs.ts` | |
-| `src/lib/docs-server.ts` | `src/features/docs/lib/docs-server.ts` | |
-| `src/lib/doc-types.ts` | `src/features/docs/lib/doc-types.ts` | |
-| `src/lib/ai/*` | `src/shared/lib/ai/*` | Unchanged location, new parent |
-| `src/lib/db.ts` | `src/shared/lib/db.ts` | |
-| `src/lib/types.ts` | `src/shared/lib/types.ts` | |
-| `src/lib/format.ts` | `src/shared/lib/format.ts` | |
-| `src/lib/http.ts` | `src/shared/lib/http.ts` | |
-| `src/lib/api-client.ts` | `src/shared/lib/api-client.ts` | |
-| `src/lib/client-config.ts` | `src/shared/lib/client-config.ts` | |
-| `src/lib/server-config.ts` | `src/shared/lib/server-config.ts` | |
+| Current                                    | New                                                          | Notes                          |
+| ------------------------------------------ | ------------------------------------------------------------ | ------------------------------ |
+| `src/app/page.tsx`                         | `src/app/(talk)/page.tsx`                                    | Route group                    |
+| `src/app/progress/page.tsx`                | `src/app/(dashboard)/progress/page.tsx`                      | Route group                    |
+| `src/app/sessions/[id]/page.tsx`           | `src/app/(dashboard)/sessions/[id]/page.tsx`                 | Route group                    |
+| `src/app/settings/page.tsx`                | `src/app/(dashboard)/settings/page.tsx`                      | Route group                    |
+| `src/app/api/chat/turn/route.ts`           | `src/app/(talk)/api/chat/turn/route.ts`                      | Route group                    |
+| `src/app/api/chat/hint/route.ts`           | `src/app/(talk)/api/chat/hint/route.ts`                      | Route group                    |
+| `src/app/api/sessions/route.ts`            | `src/app/(talk)/api/sessions/route.ts`                       | Route group                    |
+| `src/app/api/sessions/[id]/route.ts`       | `src/app/api/sessions/[id]/route.ts`                         | Shared (used by detail)        |
+| `src/app/api/sessions/[id]/end/route.ts`   | `src/app/api/sessions/[id]/end/route.ts`                     | Shared                         |
+| `src/app/api/ai/test/route.ts`             | `src/app/api/ai/test/route.ts`                               | Shared                         |
+| `src/app/api/export/route.ts`              | `src/app/api/export/route.ts`                                | Shared                         |
+| `src/app/api/progress/route.ts`            | `src/app/api/progress/route.ts`                              | Shared                         |
+| `src/components/talk-screen.tsx`           | `src/features/talk/components/talk-screen.tsx`               |                                |
+| `src/components/message-bubble.tsx`        | `src/features/talk/components/message-bubble.tsx`            |                                |
+| `src/components/voice-selector.tsx`        | `src/features/talk/components/voice-selector.tsx`            |                                |
+| `src/components/progress-screen.tsx`       | `src/features/progress/components/progress-screen.tsx`       |                                |
+| `src/components/skill-bar.tsx`             | `src/features/progress/components/skill-bar.tsx`             |                                |
+| `src/components/session-detail-screen.tsx` | `src/features/sessions/components/session-detail-screen.tsx` |                                |
+| `src/components/session-review.tsx`        | `src/features/sessions/components/session-review.tsx`        |                                |
+| `src/components/settings-screen.tsx`       | `src/features/settings/components/settings-screen.tsx`       |                                |
+| `src/components/hud.tsx`                   | `src/shared/ui/hud.tsx` + split primitives                   |                                |
+| `src/components/app-shell.tsx`             | `src/shared/components/app-shell.tsx`                        |                                |
+| `src/components/docs-layout.tsx`           | `src/features/docs/components/docs-layout.tsx`               |                                |
+| `src/components/mdx-components.tsx`        | `src/features/docs/components/mdx-components.tsx`            |                                |
+| `src/components/mdx-copy-button.tsx`       | `src/features/docs/components/mdx-copy-button.tsx`           |                                |
+| `src/hooks/use-speech.ts`                  | `src/features/talk/hooks/use-speech.ts`                      |                                |
+| `src/lib/progress.ts`                      | `src/features/progress/lib/progress.ts`                      |                                |
+| `src/lib/docs.ts`                          | `src/features/docs/lib/docs.ts`                              |                                |
+| `src/lib/docs-server.ts`                   | `src/features/docs/lib/docs-server.ts`                       |                                |
+| `src/lib/doc-types.ts`                     | `src/features/docs/lib/doc-types.ts`                         |                                |
+| `src/lib/ai/*`                             | `src/shared/lib/ai/*`                                        | Unchanged location, new parent |
+| `src/lib/db.ts`                            | `src/shared/lib/db.ts`                                       |                                |
+| `src/lib/types.ts`                         | `src/shared/lib/types.ts`                                    |                                |
+| `src/lib/format.ts`                        | `src/shared/lib/format.ts`                                   |                                |
+| `src/lib/http.ts`                          | `src/shared/lib/http.ts`                                     |                                |
+| `src/lib/api-client.ts`                    | `src/shared/lib/api-client.ts`                               |                                |
+| `src/lib/client-config.ts`                 | `src/shared/lib/client-config.ts`                            |                                |
+| `src/lib/server-config.ts`                 | `src/shared/lib/server-config.ts`                            |                                |
 
 ---
 
 ## Migration Plan (Staged Commits)
 
 ### Stage 1: Create directory scaffolding + barrel exports
+
 - Create all new directories
 - Add `index.ts` barrel files for `shared/ui`, `shared/components`, `shared/lib`, `features/*/components`, `features/*/lib`
 
 ### Stage 2: Move shared/lib (lowest dependency)
+
 - `src/lib/ai/*` → `src/shared/lib/ai/`
 - `src/lib/db.ts`, `types.ts`, `format.ts`, `http.ts`, `api-client.ts`, `client-config.ts`, `server-config.ts` → `src/shared/lib/`
 - Update all imports in **all** files (global search-replace)
 
 ### Stage 3: Move shared/ui + shared/components
+
 - `src/components/hud.tsx` → `src/shared/ui/hud.tsx` (split ArcReactor, RadialGauge)
 - `src/components/app-shell.tsx` → `src/shared/components/app-shell.tsx`
 - Update imports
 
 ### Stage 4: Move features/talk (most complex)
+
 - Components, hooks, types
 - API routes under `app/(talk)/api/`
 - Extract turn/hint logic to `features/talk/lib/`
 - Update imports
 
 ### Stage 5: Move features/progress
+
 - Components, lib/progress.ts, types
 - Page under `app/(dashboard)/progress/`
 - API route stays in `app/api/progress/` (shared)
 
 ### Stage 6: Move features/sessions
+
 - Components, lib
 - Detail page under `app/(dashboard)/sessions/[id]/`
 - API routes: `[id]/route.ts` and `[id]/end/route.ts` stay in `app/api/sessions/` (shared)
 
 ### Stage 7: Move features/settings
+
 - Components, lib
 - Page under `app/(dashboard)/settings/`
 - API route `app/api/ai/test/` stays shared
 
 ### Stage 8: Move features/docs
+
 - Components, lib
 - Pages stay in `app/docs/` (unchanged)
 
 ### Stage 9: Verify & Cleanup
+
 - `pnpm typecheck`
 - `pnpm build`
 - Run mock E2E test per `docs/development/testing.md`
@@ -263,12 +272,12 @@ src/
 
 ## Risks & Mitigations
 
-| Risk | Mitigation |
-|------|------------|
-| Import path errors | Use TypeScript strict mode + `pnpm typecheck` after each stage |
-| Route group `(talk)` / `(dashboard)` not working | Test dev server after Stage 4; Next.js 16 supports route groups |
-| Circular dependencies | `shared/lib` has no deps on `features/*`; features only import from `shared` |
-| API route path changes | Routes keep same URL paths — only filesystem location changes |
+| Risk                                             | Mitigation                                                                   |
+| ------------------------------------------------ | ---------------------------------------------------------------------------- |
+| Import path errors                               | Use TypeScript strict mode + `pnpm typecheck` after each stage               |
+| Route group `(talk)` / `(dashboard)` not working | Test dev server after Stage 4; Next.js 16 supports route groups              |
+| Circular dependencies                            | `shared/lib` has no deps on `features/*`; features only import from `shared` |
+| API route path changes                           | Routes keep same URL paths — only filesystem location changes                |
 
 ---
 

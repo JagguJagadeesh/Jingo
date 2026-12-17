@@ -16,7 +16,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { ArcReactor } from "@/shared/ui";
 import { MessageBubble } from "@/features/talk/components/message-bubble";
-import { SessionRatingBlock, SessionSummaryBlock } from "@/features/sessions/components/session-review";
+import {
+  SessionRatingBlock,
+  SessionSummaryBlock,
+} from "@/features/sessions/components/session-review";
 import { levelLabels, modeLabels } from "@/shared/lib/ai/presets";
 import { apiFetch } from "@/shared/lib/api-client";
 import { loadAiConfig } from "@/shared/lib/client-config";
@@ -316,4 +319,3 @@ export function SessionDetailScreen() {
     </div>
   );
 }
-

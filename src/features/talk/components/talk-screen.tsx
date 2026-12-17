@@ -26,7 +26,10 @@ import { type KeyboardEvent, useCallback, useEffect, useRef, useState } from "re
 
 import { ArcReactor } from "@/shared/ui";
 import { MessageBubble } from "@/features/talk/components/message-bubble";
-import { SessionRatingBlock, SessionSummaryBlock } from "@/features/sessions/components/session-review";
+import {
+  SessionRatingBlock,
+  SessionSummaryBlock,
+} from "@/features/sessions/components/session-review";
 import { VoiceSelector } from "@/features/talk/components/voice-selector";
 import { useSpeechRecognition, useSpeechSynthesis } from "@/features/talk/hooks/use-speech";
 import {
@@ -39,7 +42,12 @@ import {
 } from "@/shared/lib/ai/presets";
 import { apiFetch } from "@/shared/lib/api-client";
 import { configIsUsable, loadAiConfig } from "@/shared/lib/client-config";
-import { formatClock, formatCompactDuration, formatDateTime, formatDuration } from "@/shared/lib/format";
+import {
+  formatClock,
+  formatCompactDuration,
+  formatDateTime,
+  formatDuration,
+} from "@/shared/lib/format";
 import type { AiConfig, Level, Message, Mode, Session } from "@/shared/lib/types";
 
 type Stage = "setup" | "chat" | "summary";
@@ -1099,4 +1107,3 @@ export function TalkScreen() {
     </div>
   );
 }
-

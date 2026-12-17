@@ -563,4 +563,3 @@ export function ProgressScreen() {
     </div>
   );
 }
-

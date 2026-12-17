@@ -116,4 +116,3 @@ export function SessionRatingBlock({ rating }: { rating: SessionRating }) {
     </div>
   );
 }
-

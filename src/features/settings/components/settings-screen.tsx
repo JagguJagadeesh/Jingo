@@ -15,7 +15,12 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { defaultAiConfig, providerOrder, providerPresets } from "@/shared/lib/ai/presets";
 import { apiFetch } from "@/shared/lib/api-client";
-import { clearAiConfig, loadAiConfig, normalizeConfig, saveAiConfig } from "@/shared/lib/client-config";
+import {
+  clearAiConfig,
+  loadAiConfig,
+  normalizeConfig,
+  saveAiConfig,
+} from "@/shared/lib/client-config";
 import type { AiConfig, ProviderId } from "@/shared/lib/types";
 
 function errorText(error: unknown): string {

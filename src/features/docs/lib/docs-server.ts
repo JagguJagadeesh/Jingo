@@ -34,4 +34,3 @@ export async function getDocContent(slug: string) {
 
   return { content, frontmatter };
 }
-

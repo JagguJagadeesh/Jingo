@@ -29,16 +29,16 @@
 
 ## Review Focus
 
-| Input / Condition | Expected Behavior |
-|-------------------|-------------------|
-| Import path `@/lib/ai/providers` after move | Resolves to `src/shared/lib/ai/providers.ts` |
-| Import path `@/components/talk-screen` after move | Resolves to `src/features/talk/components/talk-screen.tsx` |
-| Route `POST /api/chat/turn` after move | Still works, handler at `src/app/(talk)/api/chat/turn/route.ts` |
-| Route group `(talk)` | No `/talk` prefix in URL; `page.tsx` at `/` |
-| Route group `(dashboard)` | No `/dashboard` prefix; `progress/page.tsx` at `/progress` |
-| `pnpm typecheck` after each stage | Passes with zero errors |
-| `pnpm build` after each stage | Passes with zero errors |
-| Mock E2E test after final stage | All flows work: test connection → start each mode → turn → hint → end → progress → detail → export |
+| Input / Condition                                 | Expected Behavior                                                                                  |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Import path `@/lib/ai/providers` after move       | Resolves to `src/shared/lib/ai/providers.ts`                                                       |
+| Import path `@/components/talk-screen` after move | Resolves to `src/features/talk/components/talk-screen.tsx`                                         |
+| Route `POST /api/chat/turn` after move            | Still works, handler at `src/app/(talk)/api/chat/turn/route.ts`                                    |
+| Route group `(talk)`                              | No `/talk` prefix in URL; `page.tsx` at `/`                                                        |
+| Route group `(dashboard)`                         | No `/dashboard` prefix; `progress/page.tsx` at `/progress`                                         |
+| `pnpm typecheck` after each stage                 | Passes with zero errors                                                                            |
+| `pnpm build` after each stage                     | Passes with zero errors                                                                            |
+| Mock E2E test after final stage                   | All flows work: test connection → start each mode → turn → hint → end → progress → detail → export |
 
 ---
 
@@ -46,26 +46,26 @@
 
 See spec for full mapping. Key moves:
 
-| Current | New | Stage |
-|---------|-----|-------|
-| `src/lib/ai/*` | `src/shared/lib/ai/*` | 2 |
-| `src/lib/db.ts, types.ts, format.ts, http.ts, api-client.ts, client-config.ts, server-config.ts` | `src/shared/lib/*` | 2 |
-| `src/components/hud.tsx` | `src/shared/ui/hud.tsx` (+ split) | 3 |
-| `src/components/app-shell.tsx` | `src/shared/components/app-shell.tsx` | 3 |
-| `src/components/talk-screen.tsx, message-bubble.tsx, voice-selector.tsx` | `src/features/talk/components/*` | 4 |
-| `src/hooks/use-speech.ts` | `src/features/talk/hooks/use-speech.ts` | 4 |
-| `src/app/api/chat/turn/route.ts` | `src/app/(talk)/api/chat/turn/route.ts` | 4 |
-| `src/app/api/chat/hint/route.ts` | `src/app/(talk)/api/chat/hint/route.ts` | 4 |
-| `src/app/api/sessions/route.ts` | `src/app/(talk)/api/sessions/route.ts` | 4 |
-| `src/lib/progress.ts` | `src/features/progress/lib/progress.ts` | 5 |
-| `src/components/progress-screen.tsx, skill-bar.tsx` | `src/features/progress/components/*` | 5 |
-| `src/app/progress/page.tsx` | `src/app/(dashboard)/progress/page.tsx` | 5 |
-| `src/components/session-detail-screen.tsx, session-review.tsx` | `src/features/sessions/components/*` | 6 |
-| `src/app/sessions/[id]/page.tsx` | `src/app/(dashboard)/sessions/[id]/page.tsx` | 6 |
-| `src/components/settings-screen.tsx` | `src/features/settings/components/settings-screen.tsx` | 7 |
-| `src/app/settings/page.tsx` | `src/app/(dashboard)/settings/page.tsx` | 7 |
-| `src/components/docs-layout.tsx, mdx-components.tsx, mdx-copy-button.tsx` | `src/features/docs/components/*` | 8 |
-| `src/lib/docs.ts, docs-server.ts, doc-types.ts` | `src/features/docs/lib/*` | 8 |
+| Current                                                                                          | New                                                    | Stage |
+| ------------------------------------------------------------------------------------------------ | ------------------------------------------------------ | ----- |
+| `src/lib/ai/*`                                                                                   | `src/shared/lib/ai/*`                                  | 2     |
+| `src/lib/db.ts, types.ts, format.ts, http.ts, api-client.ts, client-config.ts, server-config.ts` | `src/shared/lib/*`                                     | 2     |
+| `src/components/hud.tsx`                                                                         | `src/shared/ui/hud.tsx` (+ split)                      | 3     |
+| `src/components/app-shell.tsx`                                                                   | `src/shared/components/app-shell.tsx`                  | 3     |
+| `src/components/talk-screen.tsx, message-bubble.tsx, voice-selector.tsx`                         | `src/features/talk/components/*`                       | 4     |
+| `src/hooks/use-speech.ts`                                                                        | `src/features/talk/hooks/use-speech.ts`                | 4     |
+| `src/app/api/chat/turn/route.ts`                                                                 | `src/app/(talk)/api/chat/turn/route.ts`                | 4     |
+| `src/app/api/chat/hint/route.ts`                                                                 | `src/app/(talk)/api/chat/hint/route.ts`                | 4     |
+| `src/app/api/sessions/route.ts`                                                                  | `src/app/(talk)/api/sessions/route.ts`                 | 4     |
+| `src/lib/progress.ts`                                                                            | `src/features/progress/lib/progress.ts`                | 5     |
+| `src/components/progress-screen.tsx, skill-bar.tsx`                                              | `src/features/progress/components/*`                   | 5     |
+| `src/app/progress/page.tsx`                                                                      | `src/app/(dashboard)/progress/page.tsx`                | 5     |
+| `src/components/session-detail-screen.tsx, session-review.tsx`                                   | `src/features/sessions/components/*`                   | 6     |
+| `src/app/sessions/[id]/page.tsx`                                                                 | `src/app/(dashboard)/sessions/[id]/page.tsx`           | 6     |
+| `src/components/settings-screen.tsx`                                                             | `src/features/settings/components/settings-screen.tsx` | 7     |
+| `src/app/settings/page.tsx`                                                                      | `src/app/(dashboard)/settings/page.tsx`                | 7     |
+| `src/components/docs-layout.tsx, mdx-components.tsx, mdx-copy-button.tsx`                        | `src/features/docs/components/*`                       | 8     |
+| `src/lib/docs.ts, docs-server.ts, doc-types.ts`                                                  | `src/features/docs/lib/*`                              | 8     |
 
 ---
 
@@ -74,6 +74,7 @@ See spec for full mapping. Key moves:
 ### Task 1: Create Directory Scaffolding + Barrel Exports
 
 **Files:**
+
 - Create: `src/shared/ui/index.ts`
 - Create: `src/shared/components/index.ts`
 - Create: `src/shared/lib/index.ts`
@@ -99,6 +100,7 @@ See spec for full mapping. Key moves:
 - Create: `src/app/(dashboard)/settings/page.tsx` (placeholder)
 
 **Interfaces:**
+
 - Consumes: None (first task)
 - Produces: Directory structure + empty barrel exports for all subsequent tasks
 
@@ -118,6 +120,7 @@ mkdir -p src/app/\(dashboard\)/progress src/app/\(dashboard\)/sessions/\[id\] sr
 - [ ] **Step 1.2: Write barrel export files**
 
 Each `index.ts` exports from its directory. Example:
+
 ```ts
 // src/shared/ui/index.ts
 export { ArcReactor } from "./arc-reactor";
@@ -150,7 +153,9 @@ export * from "./schemas";
 
 ```ts
 // src/app/(talk)/api/chat/turn/route.ts
-export async function POST() { return new Response(null, { status: 501 }); }
+export async function POST() {
+  return new Response(null, { status: 501 });
+}
 ```
 
 - [ ] **Step 4: Verify structure**
@@ -172,6 +177,7 @@ git commit -m "chore: scaffold domain-driven directory structure with barrel exp
 ### Task 2: Move Shared Lib (`lib/ai`, `db`, `types`, `format`, `http`, `api-client`, `config`)
 
 **Files:**
+
 - Move: `src/lib/ai/coach.ts` → `src/shared/lib/ai/coach.ts`
 - Move: `src/lib/ai/presets.ts` → `src/shared/lib/ai/presets.ts`
 - Move: `src/lib/ai/prompts.ts` → `src/shared/lib/ai/prompts.ts`
@@ -187,6 +193,7 @@ git commit -m "chore: scaffold domain-driven directory structure with barrel exp
 - Modify: All files importing from `@/lib/*` → `@/shared/lib/*`
 
 **Interfaces:**
+
 - Consumes: Task 1 barrel exports
 - Produces: `src/shared/lib/*` with updated internal imports
 
@@ -250,6 +257,7 @@ git commit -m "refactor: move shared lib to src/shared/lib (ai, db, types, forma
 ### Task 3: Move Shared UI + Components (`hud.tsx`, `app-shell.tsx`)
 
 **Files:**
+
 - Move: `src/components/hud.tsx` → `src/shared/ui/hud.tsx`
 - Split: Extract `ArcReactor` and `RadialGauge` from `hud.tsx` into `src/shared/ui/arc-reactor.tsx` and `src/shared/ui/radial-gauge.tsx`
 - Move: `src/components/app-shell.tsx` → `src/shared/components/app-shell.tsx`
@@ -258,6 +266,7 @@ git commit -m "refactor: move shared lib to src/shared/lib (ai, db, types, forma
 - Modify: All files importing from `@/components/hud` or `@/components/app-shell` → new paths
 
 **Interfaces:**
+
 - Consumes: Task 2 (shared lib available)
 - Produces: `src/shared/ui/*`, `src/shared/components/*` with updated exports
 
@@ -316,6 +325,7 @@ git commit -m "refactor: move shared UI to src/shared/ui (hud, arc-reactor, radi
 ### Task 4: Move Talk Feature (Components, Hooks, API Routes, Lib)
 
 **Files:**
+
 - Move: `src/components/talk-screen.tsx` → `src/features/talk/components/talk-screen.tsx`
 - Move: `src/components/message-bubble.tsx` → `src/features/talk/components/message-bubble.tsx`
 - Move: `src/components/voice-selector.tsx` → `src/features/talk/components/voice-selector.tsx`
@@ -331,6 +341,7 @@ git commit -m "refactor: move shared UI to src/shared/ui (hud, arc-reactor, radi
 - Modify: Route handlers to import from `features/talk/lib/*`
 
 **Interfaces:**
+
 - Consumes: Tasks 1-3 (shared lib, UI, components available)
 - Produces: `src/features/talk/*`, `src/app/(talk)/*` with working Talk flow
 
@@ -425,6 +436,7 @@ git commit -m "refactor: move talk feature to src/features/talk (components, hoo
 ### Task 5: Move Progress Feature
 
 **Files:**
+
 - Move: `src/components/progress-screen.tsx` → `src/features/progress/components/progress-screen.tsx`
 - Move: `src/components/skill-bar.tsx` → `src/features/progress/components/skill-bar.tsx`
 - Move: `src/lib/progress.ts` → `src/features/progress/lib/progress.ts`
@@ -434,6 +446,7 @@ git commit -m "refactor: move talk feature to src/features/talk (components, hoo
 - Modify: `src/app/api/progress/route.ts` imports (stays in shared API, imports from features)
 
 **Interfaces:**
+
 - Consumes: Tasks 1-3
 - Produces: `src/features/progress/*`, `src/app/(dashboard)/progress/*`
 
@@ -506,6 +519,7 @@ git commit -m "refactor: move progress feature to src/features/progress (compone
 ### Task 6: Move Sessions Feature
 
 **Files:**
+
 - Move: `src/components/session-detail-screen.tsx` → `src/features/sessions/components/session-detail-screen.tsx`
 - Move: `src/components/session-review.tsx` → `src/features/sessions/components/session-review.tsx`
 - Move: `src/app/sessions/[id]/page.tsx` → `src/app/(dashboard)/sessions/[id]/page.tsx`
@@ -515,6 +529,7 @@ git commit -m "refactor: move progress feature to src/features/progress (compone
 - Note: API routes `src/app/api/sessions/[id]/route.ts` and `src/app/api/sessions/[id]/end/route.ts` stay in `src/app/api/sessions/` (shared)
 
 **Interfaces:**
+
 - Consumes: Tasks 1-3
 - Produces: `src/features/sessions/*`, `src/app/(dashboard)/sessions/*`
 
@@ -583,6 +598,7 @@ git commit -m "refactor: move sessions feature to src/features/sessions (compone
 ### Task 7: Move Settings Feature
 
 **Files:**
+
 - Move: `src/components/settings-screen.tsx` → `src/features/settings/components/settings-screen.tsx`
 - Move: `src/app/settings/page.tsx` → `src/app/(dashboard)/settings/page.tsx`
 - Create: `src/features/settings/lib/settings.ts`
@@ -591,6 +607,7 @@ git commit -m "refactor: move sessions feature to src/features/sessions (compone
 - Note: API route `src/app/api/ai/test/route.ts` stays in shared API
 
 **Interfaces:**
+
 - Consumes: Tasks 1-3
 - Produces: `src/features/settings/*`, `src/app/(dashboard)/settings/*`
 
@@ -654,6 +671,7 @@ git commit -m "refactor: move settings feature to src/features/settings (compone
 ### Task 8: Move Docs Feature
 
 **Files:**
+
 - Move: `src/components/docs-layout.tsx` → `src/features/docs/components/docs-layout.tsx`
 - Move: `src/components/mdx-components.tsx` → `src/features/docs/components/mdx-components.tsx`
 - Move: `src/components/mdx-copy-button.tsx` → `src/features/docs/components/mdx-copy-button.tsx`
@@ -664,6 +682,7 @@ git commit -m "refactor: move settings feature to src/features/settings (compone
 - Note: Pages in `src/app/docs/` stay unchanged (they import from features)
 
 **Interfaces:**
+
 - Consumes: Tasks 1-3
 - Produces: `src/features/docs/*`
 
@@ -735,12 +754,14 @@ git commit -m "refactor: move docs feature to src/features/docs (components, lib
 ### Task 9: Final Verification & Cleanup
 
 **Files:**
+
 - Remove: Empty `src/lib/` directory (if empty)
 - Remove: Empty `src/components/` directory (if empty)
 - Remove: Empty `src/hooks/` directory (if empty)
 - Verify: All imports resolve, no dead code
 
 **Interfaces:**
+
 - Consumes: Tasks 1-8 complete
 - Produces: Clean repository with new structure
 
@@ -762,6 +783,7 @@ pnpm build
 - [ ] **Step 9.3: Run mock E2E test** (per `docs/development/testing.md`)
 
 Start mock provider, run through:
+
 - Test connection (Settings)
 - Start each mode (Free, Roleplay, Guided, Adaptive)
 - Turn with correction + new word
@@ -794,6 +816,7 @@ git commit -m "refactor: complete domain-driven restructure — all features und
 ## Rollback Points
 
 Each task commits independently. To rollback:
+
 ```bash
 git reset --hard HEAD~1  # Undo last task
 ```

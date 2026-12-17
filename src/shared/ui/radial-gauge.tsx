@@ -85,11 +85,13 @@ export function RadialGauge({
           strokeLinecap="round"
           strokeDasharray={circumference}
           className="gauge-arc gauge-arc-glow"
-          style={{
-            "--dash-from": circumference,
-            "--dash-to": dashTo,
-            strokeDashoffset: dashTo,
-          } as CSSProperties}
+          style={
+            {
+              "--dash-from": circumference,
+              "--dash-to": dashTo,
+              strokeDashoffset: dashTo,
+            } as CSSProperties
+          }
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center px-4 text-center">
