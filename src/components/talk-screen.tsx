@@ -95,7 +95,13 @@ export function TalkScreen() {
   const [stage, setStage] = useState<Stage>("setup");
   const [mode, setMode] = useState<Mode>("free");
   const [level, setLevel] = useState<Level>("beginner");
-  const [topic, setTopic] = useState<string>("Everyday conversation");
+  const [topics, setTopics] = useState<Record<Mode, string>>(() => ({
+    free: topicForMode("free", ""),
+    roleplay: topicForMode("roleplay", ""),
+    guided: topicForMode("guided", ""),
+    adaptive: topicForMode("adaptive", ""),
+  }));
+  const topic = topics[mode];
 
   const [session, setSession] = useState<Session | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -215,8 +221,15 @@ export function TalkScreen() {
 
   function chooseMode(nextMode: Mode) {
     setMode(nextMode);
-    setTopic((current) => topicForMode(nextMode, current));
+    setTopics((current) => ({
+      ...current,
+      [nextMode]: current[nextMode] || topicForMode(nextMode, current[nextMode] ?? ""),
+    }));
     setError(null);
+  }
+
+  function chooseTopic(nextTopic: string) {
+    setTopics((current) => ({ ...current, [mode]: nextTopic }));
   }
 
   async function startSession() {
@@ -631,11 +644,12 @@ export function TalkScreen() {
                 <Lightbulb className="mt-1 h-3.5 w-3.5 shrink-0 text-gold-300 drop-shadow-[0_0_6px_rgba(255,181,58,0.7)]" />
                 <div className="min-w-0 flex-1">
                   <p className="flex items-center gap-1.5 font-display text-[10px] font-semibold uppercase tracking-[0.18em] text-gold-300">
+                    <Lightbulb className="h-3.5 w-3.5 text-gold-300 drop-shadow-[0_0_6px_rgba(255,181,58,0.7)]" />
                     Hint
                     <span className="text-gold-300/50">//</span>
-                    <span className="telugu text-[12px] normal-case tracking-normal">సూచన</span>
+                    <span className="text-[11px] tracking-[0.12em] text-gold-300/80">Reply helper</span>
                   </p>
-                  <p className="telugu mt-1 text-sm text-gold-100">{hint}</p>
+                  <p className="mt-1 text-sm text-gold-100">{hint}</p>
                 </div>
                 <button
                   type="button"
@@ -733,7 +747,7 @@ export function TalkScreen() {
                   ) : (
                     <Lightbulb className="h-3.5 w-3.5" />
                   )}
-                  {hintLoading ? "Thinking…" : "Hint in Telugu"}
+                  {hintLoading ? "Thinking…" : "Get hint"}
                 </button>
                 {!recognitionSupported ? (
                   <span className="text-[11px] text-ink-400">Voice works best in Chrome or Edge — typing always works.</span>
@@ -847,13 +861,13 @@ export function TalkScreen() {
         </div>
         <p className="hud-label relative flex items-center gap-2">
           <span className="h-1.5 w-1.5 rounded-full bg-signal-400 shadow-[0_0_8px_#3cf5aa] animate-pulse-dot" />
-          Maatalu Core // Standby
+          Jingo Core // Standby
         </p>
         <h1 className="relative mt-3 max-w-md font-display text-2xl font-bold leading-tight tracking-wide text-ink-50 sm:text-[2rem]">
           Start a <span className="text-arc-300 text-glow-arc">conversation</span>
         </h1>
-        <p className="telugu relative mt-3 max-w-sm text-[15px] text-ink-200">
-          తెలుగు నుంచి ఇంగ్లీష్ — రోజూ మాట్లాడి, తప్పులు సవరించుకుంటూ నేర్చుకోండి.
+        <p className="relative mt-3 max-w-md text-[15px] leading-relaxed text-ink-200">
+          Speak English every day, get gentle corrections, and build confidence one conversation at a time.
         </p>
       </header>
 
@@ -948,7 +962,7 @@ export function TalkScreen() {
             <select
               id="scenario"
               value={topic}
-              onChange={(event) => setTopic(event.target.value)}
+              onChange={(event) => chooseTopic(event.target.value)}
               className="hud-input mt-2.5 sm:max-w-sm"
             >
               {topicOptions.map((option) => (
@@ -961,7 +975,7 @@ export function TalkScreen() {
         ) : (
           <p className="mt-6 rounded-md border border-arc-400/12 bg-arc-400/[0.035] px-3.5 py-2.5 text-[13px] leading-relaxed text-ink-300">
             {mode === "adaptive"
-              ? "The coach will shape the conversation around your recent corrections and new words."
+              ? "The coach reuses your recent corrections and saved words naturally. New here? It starts with a balanced conversation."
               : "The coach will follow your lead — talk about work, family, travel, food, anything you like."}
           </p>
         )}

@@ -34,7 +34,7 @@ const notoTelugu = Noto_Sans_Telugu({
 });
 
 export const metadata: Metadata = {
-  title: "Maatalu — Personal English speaking coach",
+  title: "Jingo — Personal English speaking coach",
   description:
     "Practice English one-on-one with your own AI coach and track your progress. Built for Telugu speakers.",
 };

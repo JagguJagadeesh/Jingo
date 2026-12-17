@@ -70,7 +70,8 @@ interface VoiceErrorDescription {
 const MAX_INTERIM_LENGTH = 500;
 const FINAL_DEBOUNCE_MS = 150;
 const STOP_FALLBACK_MS = 900;
-const VOICE_KEY = "maatalu.voice.v1";
+const VOICE_KEY = "jingo.voice.v1";
+const LEGACY_VOICE_KEY = "maatalu.voice.v1";
 const RECOGNITION_LANG = "en-IN";
 const MAX_NETWORK_RETRIES = 2;
 const NETWORK_RETRY_DELAYS_MS = [350, 900];
@@ -188,7 +189,7 @@ function describeMicrophoneError(caught: unknown, isMobileSafari: boolean): Voic
       return {
         kind: "insecure",
         message:
-          "Voice input needs a secure page. Open Maatalu at http://localhost or an https:// address, or type instead.",
+          "Voice input needs a secure page. Open Jingo at http://localhost or an https:// address, or type instead.",
       };
     default:
       return {
@@ -601,7 +602,7 @@ export function useSpeechRecognition(onFinal: (text: string) => void) {
       fail({
         kind: "insecure",
         message:
-          "Voice input needs a secure page. Open Maatalu at http://localhost or an https:// address, or type instead.",
+          "Voice input needs a secure page. Open Jingo at http://localhost or an https:// address, or type instead.",
       });
       return;
     }
@@ -761,11 +762,20 @@ export function useSpeechSynthesis() {
       setVoices(englishVoices);
 
       try {
-        const raw = window.localStorage.getItem(VOICE_KEY);
+        const raw =
+          window.localStorage.getItem(VOICE_KEY) ?? window.localStorage.getItem(LEGACY_VOICE_KEY);
         if (!raw) {
           voiceRef.current = null;
           setSelectedVoice(null);
           return;
+        }
+        if (!window.localStorage.getItem(VOICE_KEY)) {
+          try {
+            window.localStorage.setItem(VOICE_KEY, raw);
+            window.localStorage.removeItem(LEGACY_VOICE_KEY);
+          } catch {
+            // Ignore migration errors; the legacy value still works.
+          }
         }
         const parsed = JSON.parse(raw) as { name?: unknown; lang?: unknown } | null;
         if (!parsed || typeof parsed.name !== "string" || typeof parsed.lang !== "string") return;
@@ -804,8 +814,10 @@ export function useSpeechSynthesis() {
           VOICE_KEY,
           JSON.stringify({ name: voice.name, lang: voice.lang }),
         );
+        window.localStorage.removeItem(LEGACY_VOICE_KEY);
       } else {
         window.localStorage.removeItem(VOICE_KEY);
+        window.localStorage.removeItem(LEGACY_VOICE_KEY);
       }
     } catch {
       // Ignore storage errors.

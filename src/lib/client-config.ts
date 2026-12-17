@@ -3,7 +3,22 @@
 import type { AiConfig, ProviderId } from "@/lib/types";
 import { providerPresets } from "@/lib/ai/presets";
 
-const CONFIG_KEY = "maatalu.aiConfig.v1";
+const CONFIG_KEY = "jingo.aiConfig.v1";
+const LEGACY_CONFIG_KEY = "maatalu.aiConfig.v1";
+
+function readStoredConfig(): string | null {
+  const current = window.localStorage.getItem(CONFIG_KEY);
+  if (current) return current;
+  const legacy = window.localStorage.getItem(LEGACY_CONFIG_KEY);
+  if (!legacy) return null;
+  try {
+    window.localStorage.setItem(CONFIG_KEY, legacy);
+    window.localStorage.removeItem(LEGACY_CONFIG_KEY);
+  } catch {
+    // Keep using the legacy value even if it cannot be migrated.
+  }
+  return legacy;
+}
 
 const validProviders = new Set<ProviderId>([
   "openai",
@@ -27,7 +42,7 @@ export function normalizeConfig(config: AiConfig): AiConfig {
 export function loadAiConfig(): AiConfig | null {
   if (typeof window === "undefined") return null;
   try {
-    const raw = window.localStorage.getItem(CONFIG_KEY);
+    const raw = readStoredConfig();
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<AiConfig>;
     if (!parsed.provider || !validProviders.has(parsed.provider as ProviderId)) return null;
@@ -46,6 +61,7 @@ export function saveAiConfig(config: AiConfig): boolean {
   if (typeof window === "undefined") return false;
   try {
     window.localStorage.setItem(CONFIG_KEY, JSON.stringify(normalizeConfig(config)));
+    window.localStorage.removeItem(LEGACY_CONFIG_KEY);
     return true;
   } catch {
     return false;
@@ -56,6 +72,7 @@ export function clearAiConfig(): boolean {
   if (typeof window === "undefined") return false;
   try {
     window.localStorage.removeItem(CONFIG_KEY);
+    window.localStorage.removeItem(LEGACY_CONFIG_KEY);
     return true;
   } catch {
     return false;

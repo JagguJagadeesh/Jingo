@@ -105,7 +105,7 @@ export function ProgressScreen() {
       const blob = await response.blob();
       const disposition = response.headers.get("Content-Disposition") ?? "";
       const match = disposition.match(/filename="([^"]+)"/i);
-      const filename = match?.[1] ?? `maatalu-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      const filename = match?.[1] ?? `jingo-backup-${new Date().toISOString().slice(0, 10)}.json`;
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
       anchor.href = url;
@@ -434,7 +434,6 @@ export function ProgressScreen() {
                             </span>
                             {error.latest.corrected}
                           </p>
-                          <p className="telugu mt-1.5 text-[13px] text-ink-300">{error.latest.explanationTelugu}</p>
                         </div>
                       ) : null}
                     </div>
@@ -448,7 +447,7 @@ export function ProgressScreen() {
 
               {data.vocabulary.length === 0 ? (
                 <p className="mt-4 text-[13px] leading-relaxed text-ink-400">
-                  New words and phrases from your conversations will be saved here with their Telugu meaning.
+                  New words and phrases from your conversations will be saved here with example sentences.
                 </p>
               ) : (
                 <div className="scroll-slim mt-4 max-h-[420px] divide-y divide-arc-400/10 overflow-y-auto pr-2">
@@ -462,7 +461,6 @@ export function ProgressScreen() {
                           </span>
                         ) : null}
                       </div>
-                      <p className="telugu mt-0.5 text-[13px] text-ink-300">{word.meaningTelugu}</p>
                       {word.example ? (
                         <p className="mt-1 text-xs leading-relaxed text-ink-400">{word.example}</p>
                       ) : null}

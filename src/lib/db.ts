@@ -16,11 +16,30 @@ import type {
   VocabularyItem,
 } from "@/lib/types";
 
-const DB_PATH = process.env.MAATALU_DB_PATH || path.join(process.cwd(), "data", "maatalu.db");
+const DB_PATH = process.env.JINGO_DB_PATH || process.env.MAATALU_DB_PATH || path.join(process.cwd(), "data", "jingo.db");
+const LEGACY_DEFAULT_DB_PATH = path.join(process.cwd(), "data", "maatalu.db");
+const DEFAULT_DB_PATH = path.join(process.cwd(), "data", "jingo.db");
 
-type DbGlobal = typeof globalThis & { __maataluDb?: DatabaseSync };
+type DbGlobal = typeof globalThis & { __jingoDb?: DatabaseSync };
+
+function migrateLegacyDatabase(): void {
+  if (process.env.JINGO_DB_PATH || process.env.MAATALU_DB_PATH) return;
+  if (DB_PATH !== DEFAULT_DB_PATH) return;
+  if (fs.existsSync(DEFAULT_DB_PATH) || !fs.existsSync(LEGACY_DEFAULT_DB_PATH)) return;
+  fs.mkdirSync(path.dirname(DEFAULT_DB_PATH), { recursive: true });
+  for (const suffix of ["", "-wal", "-shm"]) {
+    const legacy = `${LEGACY_DEFAULT_DB_PATH}${suffix}`;
+    if (!fs.existsSync(legacy)) continue;
+    try {
+      fs.renameSync(legacy, `${DEFAULT_DB_PATH}${suffix}`);
+    } catch {
+      // Leave the legacy file in place if it cannot be moved.
+    }
+  }
+}
 
 function openDatabase(): DatabaseSync {
+  migrateLegacyDatabase();
   fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
   const database = new DatabaseSync(DB_PATH);
   database.exec("PRAGMA journal_mode = WAL;");
@@ -69,8 +88,8 @@ function openDatabase(): DatabaseSync {
   return database;
 }
 
-const db: DatabaseSync = (globalThis as DbGlobal).__maataluDb ?? openDatabase();
-(globalThis as DbGlobal).__maataluDb = db;
+const db: DatabaseSync = (globalThis as DbGlobal).__jingoDb ?? openDatabase();
+(globalThis as DbGlobal).__jingoDb = db;
 
 function parseJson<T>(value: string | null): T | null {
   if (!value) return null;

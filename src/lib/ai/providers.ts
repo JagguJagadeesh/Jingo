@@ -151,7 +151,7 @@ async function callOpenAiCompatible(
   if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
   if (config.provider === "openrouter") {
     headers["HTTP-Referer"] = "http://localhost:3000";
-    headers["X-Title"] = "Maatalu";
+    headers["X-Title"] = "Jingo";
   }
 
   const response = await fetch(`${baseUrl}/chat/completions`, {

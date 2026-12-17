@@ -24,15 +24,15 @@ Scripts (from `package.json`): `dev` (`next dev`), `build` (`next build`), `star
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `MAATALU_DB_PATH` | `data/maatalu.db` (relative to `process.cwd()`) | SQLite database file. Parent directories are created automatically. |
+| `JINGO_DB_PATH` | `data/jingo.db` (relative to `process.cwd()`) | SQLite database file. Parent directories are created automatically. `MAATALU_DB_PATH` is still accepted as a legacy fallback. |
 
-AI settings are **not** environment variables — they live in the browser's `localStorage` (`maatalu.aiConfig.v1`) and are configured through the Settings screen. The server never reads AI keys from env or files.
+AI settings are **not** environment variables — they live in the browser's `localStorage` (`jingo.aiConfig.v1`) and are configured through the Settings screen. The server never reads AI keys from env or files.
 
 ## Local data and resetting
 
 - DB files live in `data/` and are gitignored (`data/*.db`, `data/*.db-*`). WAL mode creates `-shm` and `-wal` sidecars; they are ignored too.
-- To reset all data: stop any running server, then delete `data/maatalu.db`, `data/maatalu.db-shm`, `data/maatalu.db-wal` (PowerShell: `Remove-Item .\data\maatalu.db* -Force`). The schema is created on next DB access.
-- To clear only the browser AI settings, remove `maatalu.aiConfig.v1` from `localStorage` (or use "Remove saved settings" in Settings).
+- To reset all data: stop any running server, then delete `data/jingo.db`, `data/jingo.db-shm`, `data/jingo.db-wal` (PowerShell: `Remove-Item .\data\jingo.db* -Force`). The schema is created on next DB access.
+- To clear only the browser AI settings, remove `jingo.aiConfig.v1` from `localStorage` (or use "Remove saved settings" in Settings).
 - The database stores everything user-created; never commit it.
 
 ## Testing without a real API key (mock provider)
@@ -53,7 +53,7 @@ function replyFor(system, user) {
     return { ok: true, message: "Mock connection OK." };
   }
   if (system.includes("Give one short, encouraging hint")) {
-    return { hintTelugu: "సూచన: మీరు రోజూ ఏం చేస్తారో చెప్పడానికి ప్రయత్నించండి." };
+    return { hintTelugu: "Hint: try saying one thing you usually do in the morning." };
   }
   if (system.includes("evaluating a short English conversation")) {
     return {
@@ -66,7 +66,7 @@ function replyFor(system, user) {
         fluency: 4,
         task: 4,
         estimatedLevel: "A2",
-        comment: "బాగా ప్రయత్నించారు! Past tense మరియు articles మీద ఇంకా సాధన చేయండి.",
+        comment: "Good effort! Keep practising past tense and articles.",
       },
     };
   }
@@ -82,7 +82,7 @@ function replyFor(system, user) {
     correction: {
       original: "I go to office yesterday",
       corrected: "I went to the office yesterday",
-      explanationTelugu: "గతం గురించి చెప్పేటప్పుడు 'went' వాడండి మరియు 'the office' అని చెప్పండి.",
+      explanationTelugu: "Use 'went' for the past and say 'the office'.",
       category: "tense",
     },
     hintTelugu: null,
@@ -138,7 +138,7 @@ Or set localStorage directly in the browser console and reload:
 
 ```js
 localStorage.setItem(
-  "maatalu.aiConfig.v1",
+  "jingo.aiConfig.v1",
   JSON.stringify({ provider: "custom", model: "mock-model", apiKey: "", baseUrl: "http://127.0.0.1:4010/v1" }),
 );
 ```
@@ -148,10 +148,10 @@ localStorage.setItem(
 Run the app (`pnpm dev` or `pnpm build && pnpm start`) with the mock server running, then verify:
 
 1. **Settings** — Test connection shows success; Save shows the saved note; reviewing that the key field persists only in `localStorage`, and "Remove saved settings" clears it.
-2. **Talk setup** — Mode cards switch topics; level control works; Start talking opens chat. With no saved/usable config, the warning callout and disabled/blocked start are shown.
-3. **Talk chat** — Send "I go to office yesterday": optimistic bubble appears, then coach reply with correction callout (struck original, corrected, Telugu), new word callout, and suggestion buttons. Console has no errors. Page does not scroll at ~626px window height; messages scroll inside the card.
-4. **Hint** — Standalone hint callout appears from `/api/chat/hint`; dismiss works; it clears after the next turn.
-5. **End & review** — Confirm, summary shows fallback/AI review, stats (time, turns, corrections), skill bars, Telugu comment, actions; "Read transcript" opens `/sessions/[id]`.
+2. **Talk setup** — Mode cards switch topics/notes (Free talk, Roleplay with scenario select, Guided topic with topic select, Smart practice); switching modes preserves each mode's choice; level control works; Start talking opens chat. With no saved/usable config, the warning callout and blocked start are shown. In the Network panel or mock logs, check the opening request carries the right mode prompt for each of the four modes (adaptive includes learner history when available).
+3. **Talk chat** — Send "I go to office yesterday": optimistic bubble appears, then coach reply with correction callout (struck original, corrected, English explanation), new-word callout (word + Telugu meaning), and suggestion buttons. Console has no errors. Page does not scroll at ~626px window height; messages scroll inside the card. Repeat a turn for roleplay/guided/adaptive to confirm replies stay in character / on topic / reuse focus words; hints and UI copy are English.
+4. **Hint** — Standalone English hint callout appears from `/api/chat/hint`; dismiss works; it clears after the next turn.
+5. **End & review** — Confirm, summary shows fallback/AI review, stats (time, turns, corrections), skill bars, English coach comment, actions; "Read transcript" opens `/sessions/[id]`.
 6. **Progress** — Stat strip, level estimate, accuracy, 14-day chart, mistakes, word bank, recent conversations all render from real data; Export backup downloads JSON with no `apiKey`/`aiConfig`; no console errors.
 7. **Session detail** — Review and transcript render with the shared review components; deleting removes the session and returns to Progress while vocabulary remains.
 8. **Empty state** — With a fresh DB, Progress shows the "start with one conversation" card and export is disabled.
@@ -161,9 +161,9 @@ Run the app (`pnpm dev` or `pnpm build && pnpm start`) with the mock server runn
 ### 4. Cleanup
 
 - Stop the dev/prod server and mock server. On Windows, find listeners on ports 3000/4010 with `Get-NetTCPConnection -LocalPort 3000,4010 -State Listen` and stop them (`taskkill /PID <pid> /T /F`).
-- Delete test data: `Remove-Item .\data\maatalu.db* -Force` (keep the empty `data/` directory or let the app recreate it).
+- Delete test data: `Remove-Item .\data\jingo.db* -Force` (keep the empty `data/` directory or let the app recreate it).
 - Remove the mock script from your temp directory.
-- In the browser tab you used, clear `maatalu.aiConfig.v1` from `localStorage`.
+- In the browser tab you used, clear `jingo.aiConfig.v1` from `localStorage`.
 - If you built for testing, remember `.next/` is ignored; no need to delete it, but rebuild after changes.
 
 ## Browser and speech notes
@@ -172,7 +172,7 @@ Run the app (`pnpm dev` or `pnpm build && pnpm start`) with the mock server runn
 - On non-iOS browsers `useSpeechRecognition` requests `getUserMedia({ audio: true })` before starting recognition, so blocked permission, missing/busy microphones and insecure origins produce specific messages (site-settings steps, no device, busy, use localhost/HTTPS). iOS Safari skips the preflight because it needs the tap gesture to go straight to `recognition.start()`. Problems with mic access show a "Try mic again" action, and "Type instead" focuses the composer.
 - Speech recognition may need network access in Chrome/Edge. Transient `network` errors are retried twice with short backoff (350 ms, 900 ms). If a session ends on its own while the user is still listening, it restarts with a guard against tight loops.
 - Where the browser supports on-device recognition (`SpeechRecognition.available`/`install`), a network error offers "Use offline voice", which installs the `en-IN` language pack and runs recognition with `processLocally = true`. When the offline pack is available, recognition prefers it. mic input appends the final transcript to the draft without auto-sending. Tapping the mic button to stop lets the browser finish the current phrase and delivers any final result; sending, ending, starting a new session, or unmounting cancels recognition cleanly. Final chunks are accumulated (not overwritten) and flushed on stop/end.
-- `useSpeechSynthesis` stores the chosen voice in `localStorage["maatalu.voice.v1"]` (non-sensitive; the AI key remains only under `maatalu.aiConfig.v1`). "Auto (system)" clears that preference and uses the browser's `en-IN` voice. Speaking again cancels the previous utterance and waits briefly before queuing the new one. The Listen button on each coach message reflects the active utterance and can stop it (auto-speak is independent).
+- `useSpeechSynthesis` stores the chosen voice in `localStorage["jingo.voice.v1"]` (non-sensitive; the AI key remains only under `jingo.aiConfig.v1`). "Auto (system)" clears that preference and uses the browser's `en-IN` voice. Speaking again cancels the previous utterance and waits briefly before queuing the new one. The Listen button on each coach message reflects the active utterance and can stop it (auto-speak is independent).
 - `apiFetch()` aborts requests after 90s (the server's provider timeout is 60s) and maps timeout/network failures to friendly `ApiError` messages.
 - There is no streaming; AI responses arrive in a single response. Typical test runs use short mock responses.
 

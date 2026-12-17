@@ -237,9 +237,14 @@ export function getFocusContext(): string | undefined {
   if (progress.errors.length > 0) {
     const top = progress.errors
       .slice(0, 3)
-      .map((error) => `${categoryLabels[error.category]} (${error.count})`)
-      .join(", ");
-    parts.push(`Recent correction categories: ${top}.`);
+      .map((error) => {
+        const example = error.latest
+          ? ` — e.g. "${error.latest.original}" -> "${error.latest.corrected}"`
+          : "";
+        return `${categoryLabels[error.category]} (${error.count})${example}`;
+      })
+      .join("; ");
+    parts.push(`Recent correction categories to revisit: ${top}.`);
   }
   if (progress.vocabulary.length > 0) {
     const words = progress.vocabulary

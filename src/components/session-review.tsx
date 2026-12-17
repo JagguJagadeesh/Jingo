@@ -2,7 +2,7 @@ import { CircleCheck, Target } from "lucide-react";
 
 import { RadialGauge } from "@/components/hud";
 import { SkillBar } from "@/components/skill-bar";
-import { overallRating } from "@/lib/format";
+import { containsTelugu, overallRating } from "@/lib/format";
 import type { SessionRating, SessionSummary } from "@/lib/types";
 
 export function SessionSummaryBlock({ summary }: { summary: SessionSummary }) {
@@ -97,12 +97,12 @@ export function SessionRatingBlock({ rating }: { rating: SessionRating }) {
         <SkillBar label="Task completion" value={rating.task} />
       </div>
 
-      <div className="mt-5 rounded-md border border-arc-400/15 border-l-2 border-l-gold-400/70 bg-gold-400/[0.05] px-3.5 py-3">
-        <p className="hud-label mb-1.5 text-[9px] text-gold-300/80">
-          Coach note // <span className="telugu text-[11px] normal-case tracking-normal">తెలుగు</span>
-        </p>
-        <p className="telugu text-sm text-gold-100">{rating.comment}</p>
-      </div>
+      {!containsTelugu(rating.comment) ? (
+        <div className="mt-5 rounded-md border border-arc-400/15 border-l-2 border-l-gold-400/70 bg-gold-400/[0.05] px-3.5 py-3">
+          <p className="hud-label mb-1.5 text-[9px] text-gold-300/80">Coach note</p>
+          <p className="text-sm leading-relaxed text-gold-100">{rating.comment}</p>
+        </div>
+      ) : null}
     </div>
   );
 }

@@ -419,7 +419,7 @@ export function SettingsScreen() {
           </li>
           <li className="flex items-start gap-2.5">
             <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-arc-400 shadow-[0_0_6px_#2ed7ff]" />
-            It is sent with each AI request to the local Maatalu server, which forwards it to your provider and does
+            It is sent with each AI request to the local Jingo server, which forwards it to your provider and does
             not save or log it.
           </li>
           <li className="flex items-start gap-2.5">
@@ -427,7 +427,7 @@ export function SettingsScreen() {
             <span>
               Your conversations, corrections and progress are saved in the local{" "}
               <code className="rounded border border-arc-400/15 bg-abyss/70 px-1.5 py-0.5 font-mono text-[11px] text-arc-200">
-                data/maatalu.db
+                data/jingo.db
               </code>{" "}
               file on this computer.
             </span>

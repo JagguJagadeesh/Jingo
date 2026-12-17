@@ -76,3 +76,7 @@ export function wordsIn(text: string): number {
 export function overallRating(rating: { grammar: number; vocabulary: number; fluency: number; task: number }): number {
   return Math.round(((rating.grammar + rating.vocabulary + rating.fluency + rating.task) / 4) * 10) / 10;
 }
+
+export function containsTelugu(text: string): boolean {
+  return /[\u0C00-\u0C7F]/.test(text);
+}

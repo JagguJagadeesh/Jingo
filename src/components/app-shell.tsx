@@ -38,10 +38,10 @@ export function AppShell({ children }: { children: ReactNode }) {
             </span>
             <span className="flex flex-col leading-none">
               <span className="font-display text-[17px] font-bold tracking-[0.24em] text-ink-50 text-glow-arc">
-                MAATALU
+                JINGO
               </span>
               <span className="hud-label mt-1.5 text-[8px] tracking-[0.24em] text-arc-300/70">
-                Telugu // English Core
+                English // Practice Core
               </span>
             </span>
           </Link>
@@ -93,7 +93,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <footer className="hidden border-t border-arc-400/10 sm:block">
         <div className="mx-auto flex w-full max-w-5xl items-center justify-between px-8 py-4">
-          <span className="hud-label text-[9px] text-ink-500">Maatalu // Personal English Protocol</span>
+          <span className="hud-label text-[9px] text-ink-500">Jingo // Personal English Protocol</span>
           <span className="hud-label text-[9px] text-ink-500">Data stays on this machine</span>
         </div>
       </footer>
