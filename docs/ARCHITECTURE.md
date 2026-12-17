@@ -50,7 +50,7 @@ Maatalu is a local-first, single-user Next.js 16 App Router app. The browser own
 - `CONFIG_KEY = "maatalu.aiConfig.v1"` in `localStorage`.
 - `loadAiConfig()`, `saveAiConfig()`, `clearAiConfig()`, `normalizeConfig()`, `configIsUsable()`.
 - `configIsUsable` requires a model, a base URL (explicit or preset default), and a key only when the preset has `requiresKey: true` (OpenAI, Anthropic, Gemini, OpenRouter). Custom and Ollama may have an empty key.
-- `server-config.ts` repeats trimming/base-URL defaulting on the server (`normalizeAiConfig`).
+- `server-config.ts` repeats trimming/base-URL defaulting on the server (`normalizeAiConfig`). `providers.ts` rejects missing, malformed, or non-http(s) base URLs with a `400` `AiError` before any fetch.
 
 ### AI layer (`src/lib/ai/`)
 
@@ -74,7 +74,7 @@ Maatalu is a local-first, single-user Next.js 16 App Router app. The browser own
 
 ### Database (`src/lib/db.ts`)
 
-`DatabaseSync` from `node:sqlite`, opened once per process (cached on `globalThis.__maataluDb` because Next dev reloads modules), WAL mode, foreign keys ON.
+`DatabaseSync` from `node:sqlite`, opened once per process (cached on `globalThis.__maataluDb` because Next dev reloads modules), WAL mode, `synchronous = NORMAL`, `busy_timeout = 5000`, foreign keys ON.
 
 Path: `process.env.MAATALU_DB_PATH || path.join(process.cwd(), "data", "maatalu.db")`. `data/` is created if missing.
 
@@ -103,6 +103,7 @@ messages (
   created_at TEXT NOT NULL
 )
 -- index: (session_id, created_at)
+-- index: sessions(started_at)
 
 vocabulary (
   id TEXT PRIMARY KEY,
@@ -116,9 +117,9 @@ vocabulary (
 )
 ```
 
-Queries: `createSession`, `getSession`, `getMessages` (ordered `created_at, rowid`), `addMessage` (also upserts new words), `endSession`, `deleteSession`, `getAllSessions`, `getAllMessages`, `getAllVocabulary` (ordered `last_seen_at DESC`).
+Queries: `createSession`, `getSession`, `getMessages` (ordered `created_at, rowid`), `addMessage` (also upserts new words), `addTurnMessages` (transactional: re-checks the session is still open, then inserts the user + assistant messages together; returns `null` if the session ended/disappeared while the AI call was in flight), `endSession` (updates only when `ended_at IS NULL`, so the first review wins), `deleteSession`, `getAllSessions`, `getAllMessages`, `getAllVocabulary` (ordered `last_seen_at DESC`).
 
-Vocabulary upsert on `term` conflict: updates `meaning_telugu`, replaces `example` only when the new one is non-empty, updates `last_seen_at`, increments `times_seen`. Deleting a session removes its messages (cascade) but **not** vocabulary (no FK on `source_session_id`).
+Vocabulary upsert on `term` conflict: updates `meaning_telugu`, replaces `example` only when the new one is non-empty, updates `last_seen_at`, increments `times_seen`. Duplicate terms inside one turn are deduplicated before upserting so `times_seen` increments once per turn. Deleting a session removes its messages (cascade) but **not** vocabulary (no FK on `source_session_id`).
 
 JSON parse failures on stored blobs degrade to `null`/`[]` rather than throwing.
 
@@ -159,7 +160,7 @@ JSON parse failures on stored blobs degrade to `null`/`[]` rather than throwing.
 1. Validate `sessionId`, `content` (1–2000 chars), `aiConfig` (required).
 2. Reject missing/ended sessions.
 3. Load the last 20 messages, call `generateTurn` with history (coach trims to last 18) and learner text.
-4. Only **after** the AI succeeds, store the user message and then the assistant message (reply + correction + hintTelugu + newWords + suggestedReplies). New words update the vocabulary table.
+4. Only **after** the AI succeeds, store the user message and then the assistant message in one transaction (`addTurnMessages`), re-checking that the session has not ended meanwhile. New words update the vocabulary table. If the session ended during the AI call, nothing is stored and the route returns 400.
 5. Return `{ userMessage, assistantMessage }`. On failure nothing is stored; the client removes its optimistic bubble and puts the text back in the input.
 
 ### Hint (`POST /api/chat/hint`)
@@ -187,10 +188,11 @@ Requires an existing, unfinished session with at least one assistant message. Ca
 | Failure | Behaviour |
 | --- | --- |
 | Invalid request body | 400 `{ error }` with the first Zod message. |
-| Missing/invalid key or model | 400 from `generateJson` or provider mapping (e.g. "The AI provider rejected the API key…"). |
-| Provider 401/403, 404, 429, 5xx | Mapped friendly message, status 502 (429 kept as 429). |
+| Missing model, required key, or malformed base URL | 400 from `generateJson` (e.g. "Add your OpenAI API key in Settings."). |
+| Provider 401/403, 404, 429, 5xx | Friendly mapped message, status 502 (429 kept as 429). |
 | Timeout / unreachable / unknown | 504 "timed out" or 502 "Could not reach the AI provider…" / redacted detail. |
 | Invalid JSON or schema after 2 attempts | 502 "The AI returned an unexpected response shape. Please try again." |
+| Missing/invalid base URL | 400 with a base-URL validation message (checked before any provider fetch). |
 | Opening generation fails | Session still created with canned opening + `warning`. |
 | Turn generation fails | 4xx/5xx; no DB writes; UI restores the draft and shows the error. |
 | Hint fails | Error shown; conversation unaffected. |

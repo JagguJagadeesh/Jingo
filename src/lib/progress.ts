@@ -13,6 +13,13 @@ import type {
   SessionRating,
 } from "@/lib/types";
 
+const weekdayFormatter = new Intl.DateTimeFormat("en-IN", { weekday: "short" });
+
+interface DayBucket {
+  seconds: number;
+  sessions: number;
+}
+
 function localDateKey(date: Date): string {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -73,13 +80,20 @@ export function getProgressData(): ProgressData {
   let totalSeconds = 0;
 
   const days = new Set<string>();
+  const dayBuckets = new Map<string, DayBucket>();
   const categoryCounts = new Map<ErrorCategory, number>();
   const latestByCategory = new Map<ErrorCategory, Correction>();
 
   for (const session of practiceSessions) {
     const sessionMessages = messagesBySession.get(session.id) ?? [];
-    totalSeconds += sessionSeconds(session, now);
-    days.add(localDateKey(new Date(session.startedAt)));
+    const seconds = sessionSeconds(session, now);
+    totalSeconds += seconds;
+    const dayKey = localDateKey(new Date(session.startedAt));
+    days.add(dayKey);
+    const bucket = dayBuckets.get(dayKey) ?? { seconds: 0, sessions: 0 };
+    bucket.seconds += seconds;
+    bucket.sessions += 1;
+    dayBuckets.set(dayKey, bucket);
 
     for (const message of sessionMessages) {
       if (message.role === "user") {
@@ -98,16 +112,14 @@ export function getProgressData(): ProgressData {
   for (let offset = 13; offset >= 0; offset -= 1) {
     const day = addDays(new Date(now), -offset);
     const key = localDateKey(day);
-    const daySessions = practiceSessions.filter(
-      (session) => localDateKey(new Date(session.startedAt)) === key,
-    );
-    const daySeconds = daySessions.reduce((sum, session) => sum + sessionSeconds(session, now), 0);
+    const bucket = dayBuckets.get(key);
+    const daySeconds = bucket?.seconds ?? 0;
     const minutes = daySeconds > 0 ? Math.ceil(daySeconds / 60) : 0;
     activity.push({
       date: key,
-      label: new Intl.DateTimeFormat("en-IN", { weekday: "short" }).format(day),
+      label: weekdayFormatter.format(day),
       minutes,
-      sessions: daySessions.length,
+      sessions: bucket?.sessions ?? 0,
     });
   }
 

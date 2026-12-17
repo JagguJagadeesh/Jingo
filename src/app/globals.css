@@ -282,6 +282,11 @@
     -webkit-tap-highlight-color: transparent;
   }
 
+  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-arc-400);
+    outline-offset: 2px;
+  }
+
   button {
     cursor: pointer;
   }
@@ -670,6 +675,12 @@ select.hud-input option {
   background: rgba(46, 215, 255, 0.28);
 }
 
+@media (max-width: 640px) {
+  body {
+    background-attachment: scroll;
+  }
+}
+
 /* Keep the scanline animation but hide it in reduced motion */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -680,11 +691,16 @@ select.hud-input option {
   *::before,
   *::after {
     animation-duration: 0.001ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
   }
 
   .scanline {
     display: none;
+  }
+
+  body::after {
+    background: radial-gradient(ellipse at center, transparent 58%, rgba(0, 0, 0, 0.4) 100%);
   }
 }

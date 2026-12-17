@@ -23,6 +23,12 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="relative flex min-h-dvh flex-col">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded focus:border focus:border-arc-300 focus:bg-void focus:px-4 focus:py-2 focus:font-display focus:text-xs focus:uppercase focus:tracking-[0.14em] focus:text-arc-100"
+      >
+        Skip to content
+      </a>
       <header className="sticky top-0 z-40 border-b border-arc-400/15 bg-void/80 backdrop-blur-xl">
         <div className="h-px bg-gradient-to-r from-transparent via-arc-400/70 to-transparent" />
         <div className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between px-5 sm:px-8">
@@ -77,7 +83,11 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main className="relative mx-auto w-full max-w-5xl flex-1 px-5 pb-28 pt-8 sm:px-8 sm:pb-16 sm:pt-10">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="relative mx-auto w-full max-w-5xl flex-1 px-5 pb-28 pt-8 outline-none sm:px-8 sm:pb-16 sm:pt-10"
+      >
         {children}
       </main>
 

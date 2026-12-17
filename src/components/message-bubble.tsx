@@ -6,11 +6,18 @@ import type { Message } from "@/lib/types";
 interface MessageBubbleProps {
   message: Message;
   onSpeak?: (text: string) => void;
+  isSpeaking?: boolean;
   onSuggest?: (text: string) => void;
   suggestionsDisabled?: boolean;
 }
 
-export function MessageBubble({ message, onSpeak, onSuggest, suggestionsDisabled }: MessageBubbleProps) {
+export function MessageBubble({
+  message,
+  onSpeak,
+  isSpeaking = false,
+  onSuggest,
+  suggestionsDisabled,
+}: MessageBubbleProps) {
   if (message.role === "user") {
     return (
       <div className="animate-fade-up flex flex-col items-end gap-1.5">
@@ -37,11 +44,16 @@ export function MessageBubble({ message, onSpeak, onSuggest, suggestionsDisabled
             <button
               type="button"
               onClick={() => onSpeak(message.content)}
-              className="inline-flex items-center gap-1.5 rounded border border-transparent px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.16em] text-ink-400 transition-all hover:border-arc-400/30 hover:bg-arc-400/10 hover:text-arc-200"
-              title="Read this aloud"
+              aria-pressed={isSpeaking}
+              className={`inline-flex items-center gap-1.5 rounded border px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.16em] transition-all ${
+                isSpeaking
+                  ? "border-arc-400/45 bg-arc-400/10 text-arc-200"
+                  : "border-transparent text-ink-400 hover:border-arc-400/30 hover:bg-arc-400/10 hover:text-arc-200"
+              }`}
+              title={isSpeaking ? "Stop reading aloud" : "Read this aloud"}
             >
-              <Volume2 className="h-3.5 w-3.5" />
-              Listen
+              <Volume2 className={`h-3.5 w-3.5 ${isSpeaking ? "animate-pulse-dot" : ""}`} />
+              {isSpeaking ? "Speaking" : "Listen"}
             </button>
           ) : null}
         </div>
@@ -54,7 +66,9 @@ export function MessageBubble({ message, onSpeak, onSuggest, suggestionsDisabled
         <div className="animate-fade-up mt-2.5 rounded-md border border-gold-400/30 bg-gold-400/[0.07] px-3.5 py-2.5">
           <p className="flex items-center gap-1.5 font-display text-[10px] font-semibold uppercase tracking-[0.18em] text-gold-300">
             <Lightbulb className="h-3.5 w-3.5 drop-shadow-[0_0_6px_rgba(255,181,58,0.7)]" />
-            Hint // సూచన
+            Hint
+            <span className="text-gold-300/50">//</span>
+            <span className="telugu text-[12px] normal-case tracking-normal">సూచన</span>
           </p>
           <p className="telugu mt-1 text-sm text-gold-100">{message.hintTelugu}</p>
         </div>
@@ -109,9 +123,9 @@ export function MessageBubble({ message, onSpeak, onSuggest, suggestionsDisabled
 
       {onSuggest && message.suggestedReplies.length > 0 ? (
         <div className="mt-3 flex flex-wrap gap-1.5">
-          {message.suggestedReplies.map((reply) => (
+          {message.suggestedReplies.map((reply, index) => (
             <button
-              key={reply}
+              key={`${reply}-${index}`}
               type="button"
               disabled={suggestionsDisabled}
               onClick={() => onSuggest(reply)}

@@ -169,7 +169,9 @@ Run the app (`pnpm dev` or `pnpm build && pnpm start`) with the mock server runn
 ## Browser and speech notes
 
 - Voice input uses `SpeechRecognition`/`webkitSpeechRecognition`; synthesis uses `speechSynthesis`. Chrome and Edge have the best support. `use-speech.ts` guards feature detection and returns friendly errors for denied permission and unsupported browsers.
-- Speech recognition may require network access in some browsers; mic input appends the final transcript to the draft without auto-sending.
+- Speech recognition may require network access in some browsers; mic input appends the final transcript to the draft without auto-sending. Tapping the mic button to stop lets the browser finish the current phrase and delivers any final result; sending, ending, starting a new session, or unmounting cancels recognition cleanly. Final chunks are accumulated (not overwritten) and flushed on stop/end.
+- `useSpeechSynthesis` stores the chosen voice in `localStorage["maatalu.voice.v1"]` (non-sensitive; the AI key remains only under `maatalu.aiConfig.v1`). "Auto (system)" clears that preference and uses the browser's `en-IN` voice. Speaking again cancels the previous utterance and waits briefly before queuing the new one. The Listen button on each coach message reflects the active utterance and can stop it (auto-speak is independent).
+- `apiFetch()` aborts requests after 90s (the server's provider timeout is 60s) and maps timeout/network failures to friendly `ApiError` messages.
 - There is no streaming; AI responses arrive in a single response. Typical test runs use short mock responses.
 
 ## Common recipes

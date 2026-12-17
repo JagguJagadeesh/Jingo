@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AlertCircle, ArrowLeft, ArrowRight, Info, Loader2, MessageSquareText, RefreshCw, Trash2 } from "lucide-react";
 
 import { ArcReactor } from "@/components/hud";
@@ -11,7 +11,7 @@ import { SessionRatingBlock, SessionSummaryBlock } from "@/components/session-re
 import { apiFetch } from "@/lib/api-client";
 import { loadAiConfig } from "@/lib/client-config";
 import { levelLabels, modeLabels } from "@/lib/ai/presets";
-import { formatDateTime, formatDuration } from "@/lib/format";
+import { formatCompactDuration, formatDateTime, formatDuration } from "@/lib/format";
 import type { Session, SessionDetail } from "@/lib/types";
 
 function errorText(error: unknown): string {
@@ -30,39 +30,52 @@ export function SessionDetailScreen() {
   const [deleting, setDeleting] = useState(false);
   const [warning, setWarning] = useState<string | null>(null);
 
-  async function loadDetail() {
-    if (!id) return;
+  const requestRef = useRef(0);
+
+  const loadDetail = useCallback(async () => {
+    const requestId = requestRef.current + 1;
+    requestRef.current = requestId;
+    if (!id) {
+      setDetail(null);
+      setError("This conversation could not be found.");
+      setLoading(false);
+      return;
+    }
+    setDetail(null);
     setLoading(true);
     setError(null);
+    setWarning(null);
     try {
       const result = await apiFetch<SessionDetail>(`/api/sessions/${id}`);
-      setDetail(result);
+      if (requestRef.current === requestId) setDetail(result);
     } catch (caught) {
-      setError(errorText(caught));
+      if (requestRef.current === requestId) setError(errorText(caught));
     } finally {
-      setLoading(false);
+      if (requestRef.current === requestId) setLoading(false);
     }
-  }
+  }, [id]);
 
   useEffect(() => {
     void loadDetail();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id]);
+  }, [loadDetail]);
 
   async function finishSession() {
-    if (!detail || ending) return;
+    if (!detail || ending || deleting) return;
+    const sessionId = detail.session.id;
     setEnding(true);
     setError(null);
     try {
       const config = loadAiConfig();
       const result = await apiFetch<{ session: Session; warning?: string }>(
-        `/api/sessions/${detail.session.id}/end`,
+        `/api/sessions/${sessionId}/end`,
         {
           method: "POST",
           body: JSON.stringify({ aiConfig: config ?? undefined }),
         },
       );
-      setDetail((current) => (current ? { ...current, session: result.session } : current));
+      setDetail((current) =>
+        current && current.session.id === sessionId ? { ...current, session: result.session } : current,
+      );
       setWarning(result.warning ?? null);
     } catch (caught) {
       setError(errorText(caught));
@@ -72,12 +85,13 @@ export function SessionDetailScreen() {
   }
 
   async function removeSession() {
-    if (!detail || deleting) return;
+    if (!detail || deleting || ending) return;
     if (!window.confirm("Delete this conversation and its transcript? Your word bank will stay.")) return;
+    const sessionId = detail.session.id;
     setDeleting(true);
     setError(null);
     try {
-      await apiFetch<{ ok: boolean }>(`/api/sessions/${detail.session.id}`, { method: "DELETE" });
+      await apiFetch<{ ok: boolean }>(`/api/sessions/${sessionId}`, { method: "DELETE" });
       router.push("/progress");
       router.refresh();
     } catch (caught) {
@@ -98,7 +112,7 @@ export function SessionDetailScreen() {
 
   if (error && !detail) {
     return (
-      <section className="hud-panel mx-auto max-w-md p-8 text-center">
+      <section className="hud-panel mx-auto max-w-md p-8 text-center" role="alert">
         <div className="mx-auto flex justify-center opacity-80">
           <ArcReactor size={72} />
         </div>
@@ -139,7 +153,7 @@ export function SessionDetailScreen() {
         <button
           type="button"
           onClick={() => void removeSession()}
-          disabled={deleting}
+          disabled={deleting || ending}
           className="inline-flex items-center gap-1.5 rounded border border-transparent px-2 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-400 transition-all hover:border-ember-400/35 hover:bg-ember-400/[0.07] hover:text-ember-300 disabled:opacity-50"
         >
           {deleting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
@@ -185,20 +199,20 @@ export function SessionDetailScreen() {
             </div>
             <div className="rounded border border-arc-400/14 bg-arc-400/[0.04] px-3 py-3">
               <p className="font-display text-2xl font-bold leading-none text-arc-200 text-glow-arc">
-                {formatDuration(session.durationSeconds).replace(" min", "m").replace(" sec", "s")}
+                {formatCompactDuration(session.durationSeconds)}
               </p>
               <p className="hud-label mt-2 text-[8px] tracking-[0.16em] text-ink-400">Practice time</p>
             </div>
           </div>
 
           {error ? (
-            <div className="hud-callout hud-callout-ember mt-5">
+            <div className="hud-callout hud-callout-ember mt-5" role="alert">
               <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               <p>{error}</p>
             </div>
           ) : null}
           {warning ? (
-            <div className="hud-callout hud-callout-gold mt-5">
+            <div className="hud-callout hud-callout-gold mt-5" role="status">
               <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               <p>{warning}</p>
             </div>
@@ -213,7 +227,7 @@ export function SessionDetailScreen() {
               <button
                 type="button"
                 onClick={() => void finishSession()}
-                disabled={ending}
+                disabled={ending || deleting}
                 className="hud-btn-gold shrink-0 px-4 py-2.5"
               >
                 {ending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}

@@ -16,7 +16,7 @@ All routes are local Next.js App Router handlers under `src/app/api/`. There is 
 ```
 
 - `apiKey` may be `""` for `custom` and `ollama`; required for the other providers.
-- `baseUrl` may be omitted or empty to use the provider preset default. Trailing slashes are stripped server-side. For `custom`, it must be set and must point to the prefix before `/chat/completions`.
+- `baseUrl` may be omitted or empty to use the provider preset default. Trailing slashes are stripped server-side. It must be an `http://` or `https://` URL; malformed URLs return `400`. For `custom`, it must be set and must point to the prefix before `/chat/completions`.
 
 ### Errors
 
@@ -26,10 +26,10 @@ Non-2xx responses have the body:
 { "error": "Human-readable message." }
 ```
 
-- `400` — invalid body / missing settings / provider rejected request because of configuration.
-- `404` — session not found (or model/endpoint not found, mapped to `502` with a clear message).
+- `400` — invalid body / missing model or key / invalid base URL / session already ended.
+- `404` — session not found. Provider model/endpoint errors are mapped to `502` with a clear message.
 - `429` — provider rate limit/quota (forwarded from provider).
-- `502` — provider error, network failure, empty/invalid response, or review failure.
+- `502` — provider error (including rejected API key or model/endpoint not found), network failure, empty/invalid response, or review failure.
 - `504` — provider request timed out (60s).
 - `500` — unexpected server error; message is always generic (`Something went wrong on the local server. Please try again.`).
 
@@ -237,7 +237,7 @@ Sends one learner message and gets the coach's structured reply. Both messages a
 Errors:
 
 - `404` "This session no longer exists."
-- `400` "This session has already ended. Start a new conversation to keep practising."
+- `400` "This session has already ended. Start a new conversation to keep practising." (also returned if the session was ended while the AI call was in flight; in that case nothing is stored)
 - `400` validation message (empty / too long content, bad config).
 - AI failures → `400/429/502/504` as above; **no DB writes occur**.
 
@@ -372,7 +372,7 @@ The AI configuration and API key are never part of the database or the export.
 | --- | --- | --- |
 | `POST /api/ai/test` | `src/app/api/ai/test/route.ts` | Calls `testAiConnection`. |
 | `POST /api/sessions` | `src/app/api/sessions/route.ts` | Canned opening fallback per mode; `warning` on AI failure. |
-| `GET`/`DELETE /api/sessions/[id]` | `src/app/api/sessions/[id]/route.ts` | Next 16 `params` is a Promise. |
+| `GET`/`DELETE /api/sessions/[id]` | `src/app/api/sessions/[id]/route.ts` | Next 16 `params` is a Promise; `force-dynamic`. |
 | `POST /api/sessions/[id]/end` | `src/app/api/sessions/[id]/end/route.ts` | Idempotent; fallback summary. |
 | `POST /api/chat/turn` | `src/app/api/chat/turn/route.ts` | Stores both messages only after AI success. |
 | `POST /api/chat/hint` | `src/app/api/chat/hint/route.ts` | Requires at least one assistant message. |

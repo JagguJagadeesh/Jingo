@@ -3,6 +3,8 @@ import { NextResponse } from "next/server";
 import { deleteSession, getMessages, getSession } from "@/lib/db";
 import { errorResponse, handleRouteError } from "@/lib/http";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(
   _request: Request,
   context: { params: Promise<{ id: string }> },

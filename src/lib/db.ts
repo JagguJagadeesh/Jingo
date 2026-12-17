@@ -24,6 +24,8 @@ function openDatabase(): DatabaseSync {
   fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
   const database = new DatabaseSync(DB_PATH);
   database.exec("PRAGMA journal_mode = WAL;");
+  database.exec("PRAGMA synchronous = NORMAL;");
+  database.exec("PRAGMA busy_timeout = 5000;");
   database.exec("PRAGMA foreign_keys = ON;");
   database.exec(`
     CREATE TABLE IF NOT EXISTS sessions (
@@ -51,6 +53,7 @@ function openDatabase(): DatabaseSync {
     );
 
     CREATE INDEX IF NOT EXISTS idx_messages_session ON messages(session_id, created_at);
+    CREATE INDEX IF NOT EXISTS idx_sessions_started ON sessions(started_at);
 
     CREATE TABLE IF NOT EXISTS vocabulary (
       id TEXT PRIMARY KEY,
@@ -234,19 +237,82 @@ function saveNewWords(sessionId: string, words: NewWord[], now: string): void {
        times_seen = vocabulary.times_seen + 1`,
   );
 
+  const unique = new Map<string, NewWord>();
   for (const word of words) {
     const term = word.term.trim();
     const meaningTelugu = word.meaningTelugu.trim();
     if (!term || !meaningTelugu) continue;
-    statement.run(
-      randomUUID(),
+    unique.set(term.toLowerCase(), {
       term,
       meaningTelugu,
-      word.example.trim(),
+      example: word.example.trim(),
+    });
+  }
+
+  for (const word of unique.values()) {
+    statement.run(
+      randomUUID(),
+      word.term,
+      word.meaningTelugu,
+      word.example,
       sessionId,
       now,
       now,
     );
+  }
+}
+
+export interface TurnMessageInput {
+  content: string;
+  correction: Correction | null;
+  newWords: NewWord[];
+  hintTelugu: string | null;
+  suggestedReplies: string[];
+}
+
+/**
+ * Stores the learner message and the coach reply atomically, but only if the
+ * session is still open. Returns null when the session disappeared or ended
+ * while the AI call was in flight.
+ */
+export function addTurnMessages(
+  sessionId: string,
+  userContent: string,
+  assistant: TurnMessageInput,
+): { userMessage: Message; assistantMessage: Message } | null {
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    const row = db
+      .prepare("SELECT ended_at FROM sessions WHERE id = ?")
+      .get(sessionId) as { ended_at: string | null } | undefined;
+    if (!row || row.ended_at) {
+      db.exec("ROLLBACK");
+      return null;
+    }
+
+    const userMessage = addMessage({
+      sessionId,
+      role: "user",
+      content: userContent,
+    });
+    const assistantMessage = addMessage({
+      sessionId,
+      role: "assistant",
+      content: assistant.content,
+      correction: assistant.correction,
+      newWords: assistant.newWords,
+      hintTelugu: assistant.hintTelugu,
+      suggestedReplies: assistant.suggestedReplies,
+    });
+    db.exec("COMMIT");
+    return { userMessage, assistantMessage };
+  } catch (error) {
+    try {
+      db.exec("ROLLBACK");
+    } catch {
+      // Ignore rollback errors; the original failure is more useful.
+    }
+    throw error;
   }
 }
 
@@ -262,7 +328,7 @@ export function endSession(
   db.prepare(
     `UPDATE sessions
      SET ended_at = ?, duration_seconds = ?, summary_json = ?, rating_json = ?
-     WHERE id = ?`,
+     WHERE id = ? AND ended_at IS NULL`,
   ).run(
     endedAt,
     input.durationSeconds,

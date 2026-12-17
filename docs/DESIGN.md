@@ -89,7 +89,8 @@ Defined in `globals.css` and exposed as Tailwind `animate-*` utilities where use
 - `dot-bounce` (`.typing-dot`) — three cyan bouncing typing dots.
 - `gauge-fill` (`.gauge-arc` + `.gauge-arc-glow`) — radial gauge stroke animates to `--dash-to` via `stroke-dashoffset`.
 - `flicker` — available token, use sparingly.
-- `prefers-reduced-motion: reduce` collapses all animation/transition durations to 0.001ms, forces one iteration, hides `.scanline` and sets `scroll-behavior: auto`. Keep these rules if you add motion.
+- `prefers-reduced-motion: reduce` collapses all animation/transition durations to 0.001ms, removes animation delays, forces one iteration, hides `.scanline` and the static body scanline overlay (vignette stays), and sets `scroll-behavior: auto`. Keep these rules if you add motion.
+- Keyboard focus uses a global `:focus-visible` arc-cyan outline; `.hud-input` keeps its custom focus border/glow instead.
 
 ## Layout and navigation (`app-shell.tsx`)
 

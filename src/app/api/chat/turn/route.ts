@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
-import { addMessage, getMessages, getSession } from "@/lib/db";
+import { addTurnMessages, getMessages, getSession } from "@/lib/db";
 import { getFocusContext } from "@/lib/progress";
 import { AiConfigSchema } from "@/lib/ai/schemas";
 import { generateTurn } from "@/lib/ai/coach";
@@ -32,22 +32,20 @@ export async function POST(request: Request) {
 
     const turn = await generateTurn(config, session, history, content, focusContext);
 
-    const userMessage = addMessage({
-      sessionId,
-      role: "user",
-      content,
-    });
-    const assistantMessage = addMessage({
-      sessionId,
-      role: "assistant",
+    const saved = addTurnMessages(sessionId, content, {
       content: turn.reply,
       correction: turn.correction,
       newWords: turn.newWords,
       hintTelugu: turn.hintTelugu,
       suggestedReplies: turn.suggestedReplies,
     });
+    if (!saved) {
+      return getSession(sessionId)
+        ? errorResponse("This session has already ended. Start a new conversation to keep practising.", 400)
+        : errorResponse("This session no longer exists.", 404);
+    }
 
-    return NextResponse.json({ userMessage, assistantMessage });
+    return NextResponse.json(saved);
   } catch (error) {
     return handleRouteError(error);
   }
