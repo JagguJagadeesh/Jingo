@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Activity,
   AlertCircle,
@@ -75,17 +75,20 @@ export function ProgressScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
+  const requestRef = useRef(0);
 
   async function loadProgress() {
+    const requestId = requestRef.current + 1;
+    requestRef.current = requestId;
     setLoading(true);
     setError(null);
     try {
       const result = await apiFetch<ProgressData>("/api/progress");
-      setData(result);
+      if (requestRef.current === requestId) setData(result);
     } catch (caught) {
-      setError(errorText(caught));
+      if (requestRef.current === requestId) setError(errorText(caught));
     } finally {
-      setLoading(false);
+      if (requestRef.current === requestId) setLoading(false);
     }
   }
 
@@ -102,7 +105,7 @@ export function ProgressScreen() {
       const blob = await response.blob();
       const disposition = response.headers.get("Content-Disposition") ?? "";
       const match = disposition.match(/filename="([^"]+)"/i);
-      const filename = match?.[1] ?? `maatalu-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      const filename = match?.[1] ?? `jingo-backup-${new Date().toISOString().slice(0, 10)}.json`;
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
       anchor.href = url;
@@ -110,9 +113,13 @@ export function ProgressScreen() {
       document.body.appendChild(anchor);
       anchor.click();
       anchor.remove();
-      URL.revokeObjectURL(url);
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (caught) {
-      setError(errorText(caught));
+      setError(
+        caught instanceof Error && caught.message
+          ? caught.message
+          : "Could not create your backup file. Please try again.",
+      );
     } finally {
       setExporting(false);
     }
@@ -152,6 +159,7 @@ export function ProgressScreen() {
   if (!data) return null;
 
   const hasSessions = data.totals.sessions > 0;
+  const canExport = hasSessions || data.totals.vocabulary > 0;
   const maxMinutes = Math.max(1, ...data.activity.map((day) => day.minutes));
 
   return (
@@ -172,7 +180,7 @@ export function ProgressScreen() {
         <button
           type="button"
           onClick={() => void exportData()}
-          disabled={exporting || !hasSessions}
+          disabled={exporting || !canExport}
           className="hud-btn-ghost px-4 py-2.5"
         >
           {exporting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
@@ -181,7 +189,7 @@ export function ProgressScreen() {
       </header>
 
       {error ? (
-        <div className="hud-callout hud-callout-ember animate-fade-in">
+        <div className="hud-callout hud-callout-ember animate-fade-in" role="alert">
           <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           <p>{error}</p>
         </div>
@@ -350,17 +358,24 @@ export function ProgressScreen() {
               </span>
             </div>
 
-            <div className="hud-grid-bg mt-6 flex h-44 items-end gap-1.5 rounded border border-arc-400/10 px-2 pb-2 pt-3 sm:gap-2 sm:px-3">
+            <div
+              className="hud-grid-bg mt-6 flex h-44 items-end gap-1.5 rounded border border-arc-400/10 px-2 pb-2 pt-3 sm:gap-2 sm:px-3"
+              role="group"
+              aria-label="Daily practice minutes over the last 14 days"
+            >
               {data.activity.map((day, index) => {
                 const heightPercent =
                   day.minutes > 0 ? Math.max(8, Math.round((day.minutes / maxMinutes) * 100)) : 0;
+                const daySummary = `${day.label}: ${day.minutes} min · ${day.sessions} ${
+                  day.sessions === 1 ? "session" : "sessions"
+                }`;
                 return (
                   <div key={day.date} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1.5">
                     <div
                       className="flex w-full max-w-8 flex-1 items-end"
-                      title={`${day.label}: ${day.minutes} min · ${day.sessions} ${
-                        day.sessions === 1 ? "session" : "sessions"
-                      }`}
+                      title={daySummary}
+                      role="img"
+                      aria-label={daySummary}
                     >
                       {day.minutes > 0 ? (
                         <div
@@ -419,7 +434,6 @@ export function ProgressScreen() {
                             </span>
                             {error.latest.corrected}
                           </p>
-                          <p className="telugu mt-1.5 text-[13px] text-ink-300">{error.latest.explanationTelugu}</p>
                         </div>
                       ) : null}
                     </div>
@@ -433,7 +447,7 @@ export function ProgressScreen() {
 
               {data.vocabulary.length === 0 ? (
                 <p className="mt-4 text-[13px] leading-relaxed text-ink-400">
-                  New words and phrases from your conversations will be saved here with their Telugu meaning.
+                  New words and phrases from your conversations will be saved here with example sentences.
                 </p>
               ) : (
                 <div className="scroll-slim mt-4 max-h-[420px] divide-y divide-arc-400/10 overflow-y-auto pr-2">
@@ -447,7 +461,6 @@ export function ProgressScreen() {
                           </span>
                         ) : null}
                       </div>
-                      <p className="telugu mt-0.5 text-[13px] text-ink-300">{word.meaningTelugu}</p>
                       {word.example ? (
                         <p className="mt-1 text-xs leading-relaxed text-ink-400">{word.example}</p>
                       ) : null}

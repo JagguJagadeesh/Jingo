@@ -8,6 +8,7 @@ import { generateOpening } from "@/lib/ai/coach";
 import { AiError } from "@/lib/ai/providers";
 import { errorResponse, handleRouteError, readJson } from "@/lib/http";
 import { normalizeAiConfig } from "@/lib/server-config";
+import type { Mode } from "@/lib/types";
 
 const CreateSessionSchema = z.object({
   mode: z.enum(["free", "roleplay", "guided", "adaptive"]),
@@ -16,15 +17,37 @@ const CreateSessionSchema = z.object({
   aiConfig: AiConfigSchema.optional(),
 });
 
-function defaultOpening(mode: string, topic: string): string {
+const roleplayOpenings: Record<string, string> = {
+  "Job interview": "Good morning, thanks for coming in. To start, could you tell me a little about yourself?",
+  "Phone call": "Hello, this is the front desk. How can I help you today?",
+  "At a shop": "Hi there! Welcome in. Are you looking for anything in particular today?",
+  "Doctor's visit": "Hello, please have a seat. What brings you in today?",
+  "Travel & directions": "You look a little lost. Where are you trying to go?",
+  "Workplace small talk": "Morning! How was your weekend?",
+  "At a restaurant": "Good evening, welcome! Can I start you off with something to drink?",
+};
+
+const guidedOpenings: Record<string, string> = {
+  "Introduce yourself": "Let's start easy: could you introduce yourself and tell me a little about what you do?",
+  "Your daily routine": "What does a typical morning look like for you?",
+  "Your work": "What do you do at work, and which part do you enjoy most?",
+  "Weekend plans": "What are you planning to do this weekend?",
+  "Food & family": "What is a favourite meal you enjoy with your family?",
+  "Asking for help": "Imagine you need help finding something nearby. What would you say to someone?",
+};
+
+function defaultOpening(mode: Mode, topic: string): string {
   if (mode === "roleplay") {
-    return `Let's start the roleplay: ${topic}. I'll play the other person, and you can begin whenever you're ready.`;
+    return (
+      roleplayOpenings[topic] ??
+      `Hello! I'm here for the "${topic}" situation. What would you like to do first?`
+    );
   }
   if (mode === "guided") {
-    return `Let's talk about ${topic}. What would you like to say first?`;
+    return guidedOpenings[topic] ?? `Let's talk about ${topic}. What is the first thing that comes to mind?`;
   }
   if (mode === "adaptive") {
-    return "Let's have a conversation shaped around what you have been practising. Tell me a little about your day.";
+    return "Let's have a relaxed conversation. How has your day been so far?";
   }
   return "Hi! I'm ready for our conversation. What would you like to talk about today?";
 }

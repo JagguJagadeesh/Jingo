@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   AlertCircle,
   Check,
@@ -23,6 +23,15 @@ function errorText(error: unknown): string {
   return error instanceof Error && error.message ? error.message : "Something went wrong.";
 }
 
+function isValidHttpUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 export function SettingsScreen() {
   const [config, setConfig] = useState<AiConfig>(defaultAiConfig);
   const [loaded, setLoaded] = useState(false);
@@ -32,6 +41,7 @@ export function SettingsScreen() {
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
+  const testRequestRef = useRef(0);
 
   useEffect(() => {
     const stored = loadAiConfig();
@@ -41,9 +51,15 @@ export function SettingsScreen() {
 
   const preset = providerPresets[config.provider];
 
+  function clearTestResult() {
+    testRequestRef.current += 1;
+    setTesting(false);
+    setTestResult(null);
+  }
+
   function updateConfig(patch: Partial<AiConfig>) {
     setConfig((current) => ({ ...current, ...patch }));
-    setTestResult(null);
+    clearTestResult();
     setSaved(false);
     setError(null);
     setInfo(null);
@@ -59,7 +75,7 @@ export function SettingsScreen() {
       baseUrl: nextPreset.baseUrl,
     });
     setShowKey(false);
-    setTestResult(null);
+    clearTestResult();
     setSaved(false);
     setError(null);
     setInfo(null);
@@ -75,6 +91,10 @@ export function SettingsScreen() {
       setError("Enter the base URL for this provider.");
       return null;
     }
+    if (!isValidHttpUrl(normalized.baseUrl)) {
+      setError("Enter a valid base URL starting with http:// or https://.");
+      return null;
+    }
     if (preset.requiresKey && !normalized.apiKey) {
       setError(`Enter your ${preset.label} API key.`);
       return null;
@@ -85,6 +105,8 @@ export function SettingsScreen() {
   async function testConnection() {
     const normalized = validate();
     if (!normalized) return;
+    const requestId = testRequestRef.current + 1;
+    testRequestRef.current = requestId;
     setTesting(true);
     setError(null);
     setInfo(null);
@@ -94,30 +116,43 @@ export function SettingsScreen() {
         method: "POST",
         body: JSON.stringify({ aiConfig: normalized }),
       });
-      setTestResult({ ok: Boolean(data.ok), message: data.message || "Connected successfully." });
+      if (testRequestRef.current === requestId) {
+        setTestResult({ ok: Boolean(data.ok), message: data.message || "Connected successfully." });
+      }
     } catch (caught) {
-      setTestResult({ ok: false, message: errorText(caught) });
+      if (testRequestRef.current === requestId) {
+        setTestResult({ ok: false, message: errorText(caught) });
+      }
     } finally {
-      setTesting(false);
+      if (testRequestRef.current === requestId) {
+        setTesting(false);
+      }
     }
   }
 
   function handleSave() {
     const normalized = validate();
     if (!normalized) return;
-    saveAiConfig(normalized);
+    if (!saveAiConfig(normalized)) {
+      setError("Could not save settings in this browser. Check that local storage is available.");
+      return;
+    }
+    clearTestResult();
     setConfig(normalized);
     setSaved(true);
-    setTestResult(null);
     setError(null);
     setInfo("Saved in this browser. You can start a conversation now.");
   }
 
   function forgetSettings() {
-    clearAiConfig();
+    if (!window.confirm("Remove the saved AI settings from this browser?")) return;
+    if (!clearAiConfig()) {
+      setError("Could not remove saved settings from this browser.");
+      return;
+    }
+    clearTestResult();
     setConfig(defaultAiConfig);
     setShowKey(false);
-    setTestResult(null);
     setSaved(false);
     setError(null);
     setInfo("Saved settings were removed from this browser.");
@@ -315,21 +350,24 @@ export function SettingsScreen() {
         </div>
 
         {error ? (
-          <div className="hud-callout hud-callout-ember mt-5">
+          <div className="hud-callout hud-callout-ember mt-5" role="alert">
             <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
             <p>{error}</p>
           </div>
         ) : null}
 
         {info ? (
-          <div className="hud-callout hud-callout-arc mt-5">
+          <div className="hud-callout hud-callout-arc mt-5" role="status">
             <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
             <p>{info}</p>
           </div>
         ) : null}
 
         {testResult ? (
-          <div className={`hud-callout mt-5 ${testResult.ok ? "hud-callout-signal" : "hud-callout-ember"}`}>
+          <div
+            className={`hud-callout mt-5 ${testResult.ok ? "hud-callout-signal" : "hud-callout-ember"}`}
+            role={testResult.ok ? "status" : "alert"}
+          >
             {testResult.ok ? (
               <Check className="mt-0.5 h-3.5 w-3.5 shrink-0" />
             ) : (
@@ -381,7 +419,7 @@ export function SettingsScreen() {
           </li>
           <li className="flex items-start gap-2.5">
             <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-arc-400 shadow-[0_0_6px_#2ed7ff]" />
-            It is sent with each AI request to the local Maatalu server, which forwards it to your provider and does
+            It is sent with each AI request to the local Jingo server, which forwards it to your provider and does
             not save or log it.
           </li>
           <li className="flex items-start gap-2.5">
@@ -389,7 +427,7 @@ export function SettingsScreen() {
             <span>
               Your conversations, corrections and progress are saved in the local{" "}
               <code className="rounded border border-arc-400/15 bg-abyss/70 px-1.5 py-0.5 font-mono text-[11px] text-arc-200">
-                data/maatalu.db
+                data/jingo.db
               </code>{" "}
               file on this computer.
             </span>

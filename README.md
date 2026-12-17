@@ -1,11 +1,11 @@
-# Maatalu — personal English speaking coach
+# Jingo — personal English speaking coach
 
 A private, single-user web app for a Telugu speaker learning English. It focuses on two things:
 
-1. **One-on-one conversation practice with an AI coach** — talk by text or voice, get gentle corrections explained in Telugu, and finish each conversation with a short review.
+1. **One-on-one conversation practice with an AI coach** — talk by text or voice, get gentle corrections in English with Telugu meanings for new words inside the chat, and finish each conversation with a short review.
 2. **My Progress** — practice minutes, streaks, level estimate, recurring mistakes, a word bank, and every past conversation.
 
-There are no accounts, no cloud sync, and no other users. Everything is stored locally.
+There are no accounts, no cloud sync, and no other users. Everything is stored locally. The app interface is English; Telugu appears only in chat for understanding new words.
 
 ## Quick start
 
@@ -30,19 +30,19 @@ After you finish a conversation with **End & review**, your stats appear on **Pr
 
 ### Talk
 
-- **Free talk** — an open everyday conversation.
-- **Roleplay** — job interview, phone call, shop, doctor, travel, workplace small talk, restaurant.
-- **Guided topic** — introduce yourself, daily routine, work, weekend plans, food and family, asking for help.
-- **Smart practice** — the coach naturally recycles your recent mistakes and saved words.
+- **Free talk** — an open everyday conversation led by you.
+- **Roleplay** — job interview, phone call, shop, doctor, travel, workplace small talk, restaurant. The coach stays in character for the whole scenario.
+- **Guided topic** — introduce yourself, daily routine, work, weekend plans, food and family, asking for help. The coach keeps the conversation on your chosen topic.
+- **Smart practice** — the coach adapts to your recent mistakes, target words and estimated level; new users get a balanced conversation.
 - **Levels** — Beginner (A1–A2), Intermediate (B1), Advanced (B2+).
 
 During a conversation:
 
 - Type, or tap the mic to speak in English (browser speech recognition; Chrome and Edge work best).
 - Replies can be read aloud using your browser's speech synthesis.
-- Each learner message can receive a correction card: what you said, a better version, a short Telugu explanation, and an error category.
-- Useful words are saved to your word bank automatically.
-- **Hint in Telugu** asks the coach for a nudge without giving away the full answer.
+- Each learner message can receive a correction card: what you said, a better version, a short English explanation, and an error category.
+- Useful words are saved to your word bank automatically, with a Telugu meaning shown inside the chat.
+- **Get hint** asks the coach for a short English nudge without giving away the full answer.
 - Suggested replies appear under the latest coach message for extra support.
 - **End & review** creates a summary, strengths, focus areas, skill scores and an estimated CEFR range. If the AI review fails, a simple recap is saved instead and no fake scores are invented.
 
@@ -53,8 +53,8 @@ During a conversation:
 - Level estimate and skill bars (grammar, vocabulary, fluency, task completion) based on up to the last 10 rated conversations.
 - Corrections per 100 English words spoken.
 - 14-day practice chart.
-- Recurring mistake categories with your latest example and Telugu explanation.
-- Word bank with Telugu meanings and examples.
+- Recurring mistake categories with your latest example and correction.
+- Word bank with terms, examples and how often you have seen them.
 - Recent conversations and full transcripts.
 - **Export backup** downloads all sessions, messages and vocabulary as JSON. API keys are never included.
 
@@ -62,10 +62,10 @@ You can reopen any conversation from Progress. If a conversation was left unfini
 
 ## How the AI key is handled
 
-- The API key is stored **only in your browser's `localStorage`** under `maatalu.aiConfig.v1`.
+- The API key is stored **only in your browser's `localStorage`** under `jingo.aiConfig.v1` (an earlier `maatalu.aiConfig.v1` value is migrated automatically on first load).
 - Each AI request sends the key to the local Next.js server, which forwards it to the provider and **does not save or log it**.
 - Provider error messages are redacted before being shown to you.
-- Conversations and progress live in `data/maatalu.db` (SQLite) on this computer. The database never stores the key.
+- Conversations and progress live in `data/jingo.db` (SQLite) on this computer. An existing `data/maatalu.db` is moved to the new name automatically on first start. The database never stores the key.
 - Use **Remove saved settings** in Settings before leaving a shared computer.
 
 This design is for a personal app on your own machine. Do not expose this server to the public internet without adding authentication and proper secret storage first.
@@ -74,7 +74,7 @@ This design is for a personal app on your own machine. Do not expose this server
 
 | Setting | Default | Notes |
 | --- | --- | --- |
-| Database path | `data/maatalu.db` | Override with the `MAATALU_DB_PATH` environment variable. |
+| Database path | `data/jingo.db` | Override with the `JINGO_DB_PATH` environment variable. |
 | Dev server port | `3000` | `pnpm dev -- -p 3001` to change. |
 
 Model lists in Settings are examples only. Model names change often — type the exact model name from your provider's dashboard if it is not listed.
@@ -134,7 +134,7 @@ src/
     api/
       sessions/              Create, read, delete, end sessions
       chat/turn/             One conversation turn + correction
-      chat/hint/             Telugu hint
+      chat/hint/             English hint
       progress/              Aggregated progress data
       export/                JSON backup
       ai/test/               Provider connection test
@@ -164,7 +164,7 @@ src/
 - Voice recognition and speech synthesis depend on the browser and operating system. Typing always works.
 - The app is single-user and has no login. Keep it on localhost or a trusted private network.
 - Model names and provider free tiers/quotas can change; check your provider dashboard if a call fails.
-- Conversation quality and corrections depend on the model you choose. Larger models generally give better Telugu explanations and more reliable JSON.
+- Conversation quality and corrections depend on the model you choose. Larger models generally give better explanations and more reliable JSON.
 
 ## Troubleshooting
 

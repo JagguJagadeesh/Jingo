@@ -16,7 +16,23 @@ const REQUEST_TIMEOUT_MS = 60_000;
 
 function resolveBaseUrl(config: AiConfig): string {
   const preset = providerPresets[config.provider];
-  return (config.baseUrl?.trim() || preset.baseUrl).trim().replace(/\/+$/, "");
+  const baseUrl = (config.baseUrl?.trim() || preset.baseUrl).trim().replace(/\/+$/, "");
+  if (!baseUrl) {
+    throw new AiError("Add the provider's base URL in Settings.", 400);
+  }
+  let parsed: URL;
+  try {
+    parsed = new URL(baseUrl);
+  } catch {
+    throw new AiError(
+      "Enter a valid base URL in Settings (for example https://api.openai.com/v1).",
+      400,
+    );
+  }
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+    throw new AiError("The base URL must start with http:// or https://.", 400);
+  }
+  return baseUrl;
 }
 
 function redact(text: string, apiKey: string): string {
@@ -135,7 +151,7 @@ async function callOpenAiCompatible(
   if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
   if (config.provider === "openrouter") {
     headers["HTTP-Referer"] = "http://localhost:3000";
-    headers["X-Title"] = "Maatalu";
+    headers["X-Title"] = "Jingo";
   }
 
   const response = await fetch(`${baseUrl}/chat/completions`, {
@@ -244,12 +260,12 @@ export async function generateJson(
 ): Promise<string> {
   const preset = providerPresets[config.provider];
   const apiKey = config.apiKey.trim();
-  const baseUrl = resolveBaseUrl(config);
 
   if (!config.model.trim()) throw new AiError("Choose or enter a model name in Settings.", 400);
   if (preset.requiresKey && !apiKey) {
     throw new AiError(`Add your ${preset.label} API key in Settings.`, 400);
   }
+  const baseUrl = resolveBaseUrl(config);
 
   try {
     if (config.provider === "anthropic") {

@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import {
   AlertCircle,
   ArrowRight,
   Briefcase,
   Clock,
   Compass,
+  Download,
   Info,
   Lightbulb,
   Loader2,
@@ -20,12 +21,15 @@ import {
   Volume2,
   VolumeX,
   X,
+  ChevronDown,
+  ChevronUp,
   type LucideIcon,
 } from "lucide-react";
 
 import { ArcReactor } from "@/components/hud";
 import { MessageBubble } from "@/components/message-bubble";
 import { SessionRatingBlock, SessionSummaryBlock } from "@/components/session-review";
+import { VoiceSelector } from "@/components/voice-selector";
 import { useSpeechRecognition, useSpeechSynthesis } from "@/hooks/use-speech";
 import { apiFetch } from "@/lib/api-client";
 import { configIsUsable, loadAiConfig } from "@/lib/client-config";
@@ -37,7 +41,7 @@ import {
   roleplayTopics,
   topicForMode,
 } from "@/lib/ai/presets";
-import { formatClock, formatDateTime, formatDuration } from "@/lib/format";
+import { formatClock, formatCompactDuration, formatDateTime, formatDuration } from "@/lib/format";
 import type { AiConfig, Level, Message, Mode, Session } from "@/lib/types";
 
 type Stage = "setup" | "chat" | "summary";
@@ -91,7 +95,13 @@ export function TalkScreen() {
   const [stage, setStage] = useState<Stage>("setup");
   const [mode, setMode] = useState<Mode>("free");
   const [level, setLevel] = useState<Level>("beginner");
-  const [topic, setTopic] = useState<string>("Everyday conversation");
+  const [topics, setTopics] = useState<Record<Mode, string>>(() => ({
+    free: topicForMode("free", ""),
+    roleplay: topicForMode("roleplay", ""),
+    guided: topicForMode("guided", ""),
+    adaptive: topicForMode("adaptive", ""),
+  }));
+  const topic = topics[mode];
 
   const [session, setSession] = useState<Session | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -106,13 +116,42 @@ export function TalkScreen() {
   const [hint, setHint] = useState<string | null>(null);
   const [hintLoading, setHintLoading] = useState(false);
   const [autoSpeak, setAutoSpeak] = useState(true);
+  const [voiceSelectorOpen, setVoiceSelectorOpen] = useState(false);
   const [elapsed, setElapsed] = useState(0);
 
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const chatScrollRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const startingRef = useRef(false);
+  const sendingRef = useRef(false);
+  const endingRef = useRef(false);
+  const hintLoadingRef = useRef(false);
+  const hintRequestRef = useRef(0);
 
-  const speech = useSpeechSynthesis();
-  const recognition = useSpeechRecognition((text) => {
+  const {
+    supported: speechSupported,
+    speaking,
+    speakingText,
+    speak,
+    stop: stopSpeaking,
+    voices,
+    selectedVoice,
+    setVoice,
+  } = useSpeechSynthesis();
+  const {
+    supported: recognitionSupported,
+    listening,
+    requesting: requestingMic,
+    interim,
+    error: recognitionError,
+    errorKind: recognitionErrorKind,
+    clearError: clearRecognitionError,
+    cancel: cancelRecognition,
+    toggle: toggleRecognition,
+    isMobileSafari,
+    offlineVoice,
+    installingOfflineVoice,
+    installOfflineVoice,
+  } = useSpeechRecognition((text) => {
     setInput((previous) => {
       const existing = previous.trim();
       if (!existing) return text;
@@ -122,12 +161,41 @@ export function TalkScreen() {
     window.setTimeout(() => textareaRef.current?.focus(), 0);
   });
 
+  const cleanupVoice = useCallback(() => {
+    cancelRecognition();
+    stopSpeaking();
+  }, [cancelRecognition, stopSpeaking]);
+
+  function invalidateHint() {
+    hintRequestRef.current += 1;
+    hintLoadingRef.current = false;
+    setHintLoading(false);
+  }
+
+  function handleSpeak(text: string) {
+    if (speaking && speakingText === text) {
+      stopSpeaking();
+    } else {
+      speak(text);
+    }
+  }
+
   const configured = configIsUsable(config);
 
   useEffect(() => {
-    setConfig(loadAiConfig());
+    const syncConfig = () => setConfig(loadAiConfig());
+    syncConfig();
     setConfigLoaded(true);
+    window.addEventListener("storage", syncConfig);
+    return () => window.removeEventListener("storage", syncConfig);
   }, []);
+
+  useEffect(() => {
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+    textarea.style.height = "auto";
+    textarea.style.height = `${Math.min(textarea.scrollHeight, 112)}px`;
+  }, [input]);
 
   useEffect(() => {
     if (stage !== "chat" || !session) return;
@@ -145,13 +213,23 @@ export function TalkScreen() {
 
   useEffect(() => {
     if (stage !== "chat") return;
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    const container = chatScrollRef.current;
+    if (!container) return;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    container.scrollTo({ top: container.scrollHeight, behavior: reduceMotion ? "auto" : "smooth" });
   }, [messages, sending, stage, hint]);
 
   function chooseMode(nextMode: Mode) {
     setMode(nextMode);
-    setTopic((current) => topicForMode(nextMode, current));
+    setTopics((current) => ({
+      ...current,
+      [nextMode]: current[nextMode] || topicForMode(nextMode, current[nextMode] ?? ""),
+    }));
     setError(null);
+  }
+
+  function chooseTopic(nextTopic: string) {
+    setTopics((current) => ({ ...current, [mode]: nextTopic }));
   }
 
   async function startSession() {
@@ -159,14 +237,15 @@ export function TalkScreen() {
       setError("Add your AI provider, model and API key in Settings first.");
       return;
     }
-    if (starting) return;
+    if (starting || startingRef.current) return;
 
+    startingRef.current = true;
     setStarting(true);
     setError(null);
     setNotice(null);
     setHint(null);
     setSummaryWarning(null);
-    speech.stop();
+    cleanupVoice();
 
     try {
       const data = await apiFetch<{ session: Session; messages: Message[]; warning?: string }>(
@@ -189,28 +268,40 @@ export function TalkScreen() {
       setNotice(data.warning ?? null);
 
       const opening = data.messages[data.messages.length - 1];
-      if (autoSpeak && speech.supported && opening?.role === "assistant") {
-        speech.speak(opening.content);
+      if (autoSpeak && speechSupported && opening?.role === "assistant") {
+        speak(opening.content);
       }
     } catch (caught) {
       setError(errorText(caught));
     } finally {
+      startingRef.current = false;
       setStarting(false);
     }
   }
 
   async function sendMessage(rawText?: string) {
     const text = (rawText ?? input).trim();
-    if (!text || sending || !session || !config) return;
+    if (
+      !text ||
+      sending ||
+      sendingRef.current ||
+      ending ||
+      endingRef.current ||
+      !session ||
+      !config
+    ) {
+      return;
+    }
     if (!configIsUsable(config)) {
       setError("Your AI settings are incomplete. Update them in Settings.");
       return;
     }
 
-    recognition.stop();
-    speech.stop();
+    cleanupVoice();
+    invalidateHint();
     setError(null);
     setHint(null);
+    sendingRef.current = true;
     setSending(true);
 
     const tempId = `temp-${Date.now()}`;
@@ -247,48 +338,72 @@ export function TalkScreen() {
         data.assistantMessage,
       ]);
       setNotice(null);
-      if (autoSpeak && speech.supported) {
-        speech.speak(data.assistantMessage.content);
+      if (autoSpeak && speechSupported) {
+        speak(data.assistantMessage.content);
       }
     } catch (caught) {
       setMessages((previous) => previous.filter((message) => message.id !== tempId));
       setInput(text);
       setError(errorText(caught));
     } finally {
+      sendingRef.current = false;
       setSending(false);
     }
   }
 
   async function requestHint() {
-    if (!session || !config || hintLoading || sending) return;
+    if (
+      !session ||
+      !config ||
+      hintLoading ||
+      hintLoadingRef.current ||
+      sending ||
+      sendingRef.current ||
+      ending ||
+      endingRef.current
+    ) {
+      return;
+    }
     if (!configIsUsable(config)) {
       setError("Your AI settings are incomplete. Update them in Settings.");
       return;
     }
+    hintLoadingRef.current = true;
     setHintLoading(true);
     setError(null);
+    const requestId = hintRequestRef.current + 1;
+    hintRequestRef.current = requestId;
     try {
       const data = await apiFetch<{ hintTelugu: string }>("/api/chat/hint", {
         method: "POST",
         body: JSON.stringify({ sessionId: session.id, aiConfig: config }),
       });
-      setHint(data.hintTelugu);
+      if (hintRequestRef.current === requestId) {
+        setHint(data.hintTelugu);
+      }
     } catch (caught) {
-      setError(errorText(caught));
+      if (hintRequestRef.current === requestId) {
+        setError(errorText(caught));
+      }
     } finally {
-      setHintLoading(false);
+      if (hintRequestRef.current === requestId) {
+        hintLoadingRef.current = false;
+        setHintLoading(false);
+      }
     }
   }
 
   async function finishSession() {
-    if (!session || ending) return;
+    if (!session || ending || endingRef.current || sending || sendingRef.current) return;
     const hasUserTurns = messages.some((message) => message.role === "user");
     if (hasUserTurns && !window.confirm("End this conversation and get your feedback?")) return;
 
+    endingRef.current = true;
     setEnding(true);
     setError(null);
-    recognition.stop();
-    speech.stop();
+    invalidateHint();
+    setHint(null);
+    cleanupVoice();
 
     try {
       const data = await apiFetch<{ session: Session; warning?: string }>(
@@ -307,13 +422,14 @@ export function TalkScreen() {
     } catch (caught) {
       setError(errorText(caught));
     } finally {
+      endingRef.current = false;
       setEnding(false);
     }
   }
 
   function resetToSetup() {
-    recognition.stop();
-    speech.stop();
+    cleanupVoice();
+    invalidateHint();
     setStage("setup");
     setSession(null);
     setMessages([]);
@@ -323,15 +439,16 @@ export function TalkScreen() {
     setNotice(null);
     setSummaryWarning(null);
     setElapsed(0);
+    setVoiceSelectorOpen(false);
   }
 
   function toggleAutoSpeak() {
-    if (autoSpeak) speech.stop();
+    if (autoSpeak) stopSpeaking();
     setAutoSpeak((value) => !value);
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
-    if (event.key === "Enter" && !event.shiftKey) {
+    if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
       event.preventDefault();
       void sendMessage();
     }
@@ -346,9 +463,15 @@ export function TalkScreen() {
     );
   }
 
-  const lastAssistantId = [...messages].reverse().find((message) => message.role === "assistant")?.id;
+  const lastAssistantId = messages.findLast((message) => message.role === "assistant")?.id;
   const providerLabel = config ? providerPresets[config.provider].label : "";
   const topicOptions = mode === "roleplay" ? roleplayTopics : mode === "guided" ? guidedTopics : [];
+  const canRetryVoice =
+    recognitionSupported &&
+    recognitionErrorKind !== "insecure" &&
+    recognitionErrorKind !== "language";
+  const canUseOfflineVoice =
+    offlineVoice === "downloadable" || offlineVoice === "downloading";
 
   if (stage === "chat" && session) {
     return (
@@ -375,7 +498,8 @@ export function TalkScreen() {
             <button
               type="button"
               onClick={finishSession}
-              disabled={ending}
+              disabled={ending || sending}
+              title={sending ? "Wait for the coach's reply before ending" : undefined}
               className="hud-btn-gold px-3.5 py-2"
             >
               {ending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Square className="h-3 w-3 fill-current" />}
@@ -393,37 +517,58 @@ export function TalkScreen() {
                 AI Coach // Online
               </p>
             </div>
-            <button
-              type="button"
-              onClick={toggleAutoSpeak}
-              title={autoSpeak ? "Stop reading replies aloud" : "Read replies aloud"}
-              aria-pressed={autoSpeak}
-              className={`inline-flex items-center gap-1.5 rounded border px-2 py-1 font-mono text-[10px] uppercase tracking-[0.14em] transition-all ${
-                autoSpeak
-                  ? "border-arc-400/45 bg-arc-400/10 text-arc-200 shadow-[0_0_14px_-6px_rgba(46,215,255,0.7)]"
-                  : "border-arc-400/15 text-ink-400 hover:border-arc-400/35 hover:text-arc-200"
-              }`}
-            >
-              {autoSpeak ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
-              {autoSpeak ? "Voice on" : "Voice off"}
-            </button>
+            <div className="flex items-center gap-2">
+              <VoiceSelector
+                voice={selectedVoice}
+                voices={voices}
+                onChange={setVoice}
+                supported={speechSupported}
+                open={voiceSelectorOpen}
+                onOpenChange={setVoiceSelectorOpen}
+              />
+              {speechSupported ? (
+                <button
+                  type="button"
+                  onClick={toggleAutoSpeak}
+                  title={autoSpeak ? "Stop reading replies aloud" : "Read replies aloud"}
+                  aria-pressed={autoSpeak}
+                  className={`inline-flex items-center gap-1.5 rounded border px-2 py-1 font-mono text-[10px] uppercase tracking-[0.14em] transition-all ${
+                    autoSpeak
+                      ? "border-arc-400/45 bg-arc-400/10 text-arc-200 shadow-[0_0_14px_-6px_rgba(46,215,255,0.7)]"
+                      : "border-arc-400/15 text-ink-400 hover:border-arc-400/35 hover:text-arc-200"
+                  }`}
+                >
+                  {autoSpeak ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
+                  {autoSpeak ? "Voice on" : "Voice off"}
+                </button>
+              ) : null}
+            </div>
           </div>
 
-          <div className="scroll-slim flex-1 space-y-5 overflow-y-auto px-4 py-5 sm:px-6" aria-live="polite">
+          <div
+            ref={chatScrollRef}
+            className="scroll-slim flex-1 space-y-5 overflow-y-auto px-4 py-5 sm:px-6"
+            role="log"
+            aria-live="polite"
+            aria-relevant="additions text"
+            aria-busy={sending}
+            aria-label="Conversation"
+          >
             {messages.map((message) => (
               <MessageBubble
                 key={message.id}
                 message={message}
-                onSpeak={speech.supported ? speech.speak : undefined}
+                onSpeak={speechSupported ? handleSpeak : undefined}
+                isSpeaking={speaking && speakingText === message.content}
                 onSuggest={
-                  message.role === "assistant" && message.id === lastAssistantId && !sending
+                  message.role === "assistant" && message.id === lastAssistantId && !sending && !ending
                     ? (reply) => void sendMessage(reply)
                     : undefined
                 }
+                suggestionsDisabled={sending || ending}
               />
             ))}
             {sending ? <TypingBubble /> : null}
-            <div ref={messagesEndRef} />
           </div>
 
           <div className="border-t border-arc-400/12 bg-abyss/45 px-4 py-3 sm:px-5 sm:py-4">
@@ -434,19 +579,60 @@ export function TalkScreen() {
               </div>
             ) : null}
             {error ? (
-              <div className="hud-callout hud-callout-ember mb-3">
+              <div className="hud-callout hud-callout-ember mb-3" role="alert">
                 <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                 <p>{error}</p>
               </div>
             ) : null}
-            {recognition.error ? (
-              <div className="hud-callout hud-callout-gold mb-3">
+            {recognitionError ? (
+              <div className="hud-callout hud-callout-gold mb-3" role="status">
                 <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                <p>{recognition.error}</p>
+                <div className="min-w-0 flex-1">
+                  <p>{recognitionError}</p>
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    {canRetryVoice ? (
+                      <button
+                        type="button"
+                        onClick={toggleRecognition}
+                        disabled={requestingMic || sending || ending}
+                        className="inline-flex items-center gap-1 rounded border border-gold-400/30 bg-gold-400/[0.08] px-2 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-gold-100 transition-colors hover:border-gold-300/60 hover:bg-gold-400/15 disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        {requestingMic ? (
+                          <Loader2 className="h-3 w-3 animate-spin" />
+                        ) : (
+                          <RefreshCw className="h-3 w-3" />
+                        )}
+                        {requestingMic ? "Checking mic…" : "Try mic again"}
+                      </button>
+                    ) : null}
+                    {recognitionErrorKind === "network" && canUseOfflineVoice ? (
+                      <button
+                        type="button"
+                        onClick={() => void installOfflineVoice()}
+                        disabled={installingOfflineVoice || requestingMic || sending || ending}
+                        className="inline-flex items-center gap-1 rounded border border-gold-400/30 bg-gold-400/[0.08] px-2 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-gold-100 transition-colors hover:border-gold-300/60 hover:bg-gold-400/15 disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        {installingOfflineVoice ? (
+                          <Loader2 className="h-3 w-3 animate-spin" />
+                        ) : (
+                          <Download className="h-3 w-3" />
+                        )}
+                        {installingOfflineVoice ? "Preparing offline voice…" : "Use offline voice"}
+                      </button>
+                    ) : null}
+                    <button
+                      type="button"
+                      onClick={() => textareaRef.current?.focus()}
+                      className="inline-flex items-center rounded border border-arc-400/25 px-2 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-arc-200 transition-colors hover:border-arc-400/60 hover:bg-arc-400/10"
+                    >
+                      Type instead
+                    </button>
+                  </div>
+                </div>
                 <button
                   type="button"
-                  onClick={() => recognition.setError(null)}
-                  className="ml-auto shrink-0 text-gold-300 hover:text-gold-100"
+                  onClick={clearRecognitionError}
+                  className="ml-auto shrink-0 self-start text-gold-300 hover:text-gold-100"
                   aria-label="Dismiss voice message"
                 >
                   <X className="h-3.5 w-3.5" />
@@ -457,10 +643,13 @@ export function TalkScreen() {
               <div className="mb-3 flex items-start gap-2.5 rounded-md border border-gold-400/30 bg-gold-400/[0.07] px-3 py-2.5">
                 <Lightbulb className="mt-1 h-3.5 w-3.5 shrink-0 text-gold-300 drop-shadow-[0_0_6px_rgba(255,181,58,0.7)]" />
                 <div className="min-w-0 flex-1">
-                  <p className="font-display text-[10px] font-semibold uppercase tracking-[0.18em] text-gold-300">
-                    Hint // సూచన
+                  <p className="flex items-center gap-1.5 font-display text-[10px] font-semibold uppercase tracking-[0.18em] text-gold-300">
+                    <Lightbulb className="h-3.5 w-3.5 text-gold-300 drop-shadow-[0_0_6px_rgba(255,181,58,0.7)]" />
+                    Hint
+                    <span className="text-gold-300/50">//</span>
+                    <span className="text-[11px] tracking-[0.12em] text-gold-300/80">Reply helper</span>
                   </p>
-                  <p className="telugu mt-1 text-sm text-gold-100">{hint}</p>
+                  <p className="mt-1 text-sm text-gold-100">{hint}</p>
                 </div>
                 <button
                   type="button"
@@ -473,30 +662,47 @@ export function TalkScreen() {
               </div>
             ) : null}
 
-            {recognition.listening && recognition.interim ? (
-              <p className="mb-2 px-1 font-mono text-[11px] italic text-arc-200/80">“{recognition.interim}”</p>
+            {listening && interim ? (
+              <p className="mb-2 px-1 font-mono text-[11px] italic text-arc-200/80">“{interim}”</p>
             ) : null}
 
             <div className="flex items-end gap-2">
               <button
                 type="button"
-                onClick={recognition.toggle}
-                disabled={sending || !recognition.supported}
+                onClick={toggleRecognition}
+                disabled={sending || ending || !recognitionSupported || requestingMic}
                 title={
-                  recognition.supported
-                    ? recognition.listening
-                      ? "Stop listening"
-                      : "Speak your reply"
-                    : "Voice input works best in Chrome or Edge"
+                  requestingMic
+                    ? "Waiting for microphone permission…"
+                    : isMobileSafari
+                      ? "Tap to start listening, then speak immediately"
+                      : recognitionSupported
+                        ? listening
+                          ? "Stop listening"
+                          : "Speak your reply"
+                        : "Voice input works best in Chrome or Edge"
                 }
-                aria-label={recognition.listening ? "Stop voice input" : "Start voice input"}
+                aria-label={
+                  requestingMic
+                    ? "Waiting for microphone permission"
+                    : listening
+                      ? "Stop voice input"
+                      : "Start voice input"
+                }
+                aria-busy={requestingMic}
                 className={`flex h-10 w-10 shrink-0 items-center justify-center rounded border transition-all disabled:opacity-30 ${
-                  recognition.listening
+                  listening
                     ? "listening-ring border-ember-400 bg-ember-500/90 text-white"
                     : "border-arc-400/25 bg-abyss/60 text-arc-200 hover:border-arc-400/70 hover:bg-arc-400/10 hover:shadow-[0_0_18px_-6px_rgba(46,215,255,0.6)]"
                 }`}
               >
-                {recognition.listening ? <Square className="h-3.5 w-3.5 fill-current" /> : <Mic className="h-4 w-4" />}
+                {requestingMic ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : listening ? (
+                  <Square className="h-3.5 w-3.5 fill-current" />
+                ) : (
+                  <Mic className="h-4 w-4" />
+                )}
               </button>
 
               <textarea
@@ -506,19 +712,21 @@ export function TalkScreen() {
                 onKeyDown={handleKeyDown}
                 rows={1}
                 maxLength={2000}
-                disabled={sending}
+                disabled={sending || ending}
                 placeholder={
-                  recognition.listening
-                    ? "Listening… speak in English"
-                    : "Type your reply, or tap the mic to speak…"
+                  requestingMic
+                    ? "Waiting for microphone permission…"
+                    : listening
+                      ? "Listening… speak in English"
+                      : "Type your reply, or tap the mic to speak…"
                 }
-                className="hud-input max-h-32 min-h-10 flex-1 resize-none py-2 leading-relaxed"
+                className="hud-input max-h-28 min-h-10 flex-1 resize-none overflow-y-auto py-2 leading-relaxed"
               />
 
               <button
                 type="button"
                 onClick={() => void sendMessage()}
-                disabled={sending || !input.trim()}
+                disabled={sending || ending || !input.trim()}
                 aria-label="Send message"
                 className="flex h-10 w-10 shrink-0 items-center justify-center rounded border border-arc-300/60 bg-gradient-to-b from-arc-300 to-arc-500 text-[#02131b] shadow-[0_0_20px_-6px_rgba(46,215,255,0.8)] transition-all hover:shadow-[0_0_28px_-4px_rgba(46,215,255,0.95)] disabled:border-arc-400/15 disabled:bg-abyss disabled:bg-none disabled:text-ink-600 disabled:shadow-none"
               >
@@ -531,7 +739,7 @@ export function TalkScreen() {
                 <button
                   type="button"
                   onClick={requestHint}
-                  disabled={hintLoading || sending}
+                  disabled={hintLoading || sending || ending}
                   className="inline-flex items-center gap-1.5 rounded border border-gold-400/25 bg-gold-400/[0.06] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-gold-200 transition-all hover:border-gold-400/60 hover:bg-gold-400/10 hover:shadow-[0_0_16px_-6px_rgba(255,181,58,0.6)] disabled:opacity-40"
                 >
                   {hintLoading ? (
@@ -539,9 +747,9 @@ export function TalkScreen() {
                   ) : (
                     <Lightbulb className="h-3.5 w-3.5" />
                   )}
-                  {hintLoading ? "Thinking…" : "Hint in Telugu"}
+                  {hintLoading ? "Thinking…" : "Get hint"}
                 </button>
-                {!recognition.supported ? (
+                {!recognitionSupported ? (
                   <span className="text-[11px] text-ink-400">Voice works best in Chrome or Edge — typing always works.</span>
                 ) : null}
               </div>
@@ -601,7 +809,7 @@ export function TalkScreen() {
             </div>
             <div className="rounded-md border border-arc-400/14 bg-arc-400/[0.04] px-3 py-3.5">
               <p className="font-display text-2xl font-bold leading-none text-arc-200 text-glow-arc sm:text-3xl">
-                {formatDuration(session.durationSeconds ?? elapsed).replace(" min", "m").replace(" sec", "s")}
+                {formatCompactDuration(session.durationSeconds ?? elapsed)}
               </p>
               <p className="hud-label mt-2 text-[8px] tracking-[0.18em] text-ink-400">Practice time</p>
             </div>
@@ -653,13 +861,13 @@ export function TalkScreen() {
         </div>
         <p className="hud-label relative flex items-center gap-2">
           <span className="h-1.5 w-1.5 rounded-full bg-signal-400 shadow-[0_0_8px_#3cf5aa] animate-pulse-dot" />
-          Maatalu Core // Standby
+          Jingo Core // Standby
         </p>
         <h1 className="relative mt-3 max-w-md font-display text-2xl font-bold leading-tight tracking-wide text-ink-50 sm:text-[2rem]">
           Start a <span className="text-arc-300 text-glow-arc">conversation</span>
         </h1>
-        <p className="telugu relative mt-3 max-w-sm text-[15px] text-ink-200">
-          తెలుగు నుంచి ఇంగ్లీష్ — రోజూ మాట్లాడి, తప్పులు సవరించుకుంటూ నేర్చుకోండి.
+        <p className="relative mt-3 max-w-md text-[15px] leading-relaxed text-ink-200">
+          Speak English every day, get gentle corrections, and build confidence one conversation at a time.
         </p>
       </header>
 
@@ -754,7 +962,7 @@ export function TalkScreen() {
             <select
               id="scenario"
               value={topic}
-              onChange={(event) => setTopic(event.target.value)}
+              onChange={(event) => chooseTopic(event.target.value)}
               className="hud-input mt-2.5 sm:max-w-sm"
             >
               {topicOptions.map((option) => (
@@ -767,7 +975,7 @@ export function TalkScreen() {
         ) : (
           <p className="mt-6 rounded-md border border-arc-400/12 bg-arc-400/[0.035] px-3.5 py-2.5 text-[13px] leading-relaxed text-ink-300">
             {mode === "adaptive"
-              ? "The coach will shape the conversation around your recent corrections and new words."
+              ? "The coach reuses your recent corrections and saved words naturally. New here? It starts with a balanced conversation."
               : "The coach will follow your lead — talk about work, family, travel, food, anything you like."}
           </p>
         )}
@@ -800,9 +1008,15 @@ export function TalkScreen() {
         </div>
 
         {error ? (
-          <div className="hud-callout hud-callout-ember mt-5">
+          <div className="hud-callout hud-callout-ember mt-5" role="alert">
             <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
             <p>{error}</p>
+          </div>
+        ) : null}
+        {isMobileSafari ? (
+          <div className="hud-callout hud-callout-gold mt-5">
+            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+            <p>On iOS: tap the mic button, then speak immediately. iOS requires a user gesture per session.</p>
           </div>
         ) : null}
 

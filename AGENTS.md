@@ -1,6 +1,6 @@
-# Maatalu — Project Guide for Agents
+# Jingo — Project Guide for Agents
 
-Maatalu is a personal, single-user, local-first web app that helps a Telugu native speaker practise English through one-on-one AI conversation (text and browser voice) and track progress. The user brings their own AI provider key (BYOK). There are no accounts, no cloud sync, no social features, and no gamification beyond streaks and progress stats.
+Jingo is a personal, single-user, local-first web app that helps a Telugu native speaker practise English through one-on-one AI conversation (text and browser voice) and track progress. The user brings their own AI provider key (BYOK). There are no accounts, no cloud sync, no social features, and no gamification beyond streaks and progress stats.
 
 **Read these before making non-trivial changes:**
 
@@ -25,10 +25,11 @@ Requires **Node.js 24+** (the app uses built-in `node:sqlite`) and **pnpm** (`pa
 ## Non-negotiable constraints
 
 - **Personal and local.** Keep it single-user with no login, signup, cloud sync, telemetry, social features, or leaderboards. Streaks and stats are fine; XP, levels-as-game, badges, and paths are not wanted.
-- **BYOK and key safety.** The AI config (provider, model, API key, base URL) lives only in browser `localStorage` under `maatalu.aiConfig.v1`. It is sent per request to local API routes, used to call the provider, and never written to SQLite, files, or logs. Provider errors are redacted (`redact()` in `src/lib/ai/providers.ts`). Never weaken this. Never log request bodies.
+- **BYOK and key safety.** The AI config (provider, model, API key, base URL) lives only in browser `localStorage` under `jingo.aiConfig.v1`. It is sent per request to local API routes, used to call the provider, and never written to SQLite, files, or logs. Provider errors are redacted (`redact()` in `src/lib/ai/providers.ts`). Never weaken this. Never log request bodies.
 - **Progress numbers are deterministic.** Totals, words, streaks, correction rates, activity and recurring mistakes are computed in `src/lib/progress.ts` from stored messages/session metadata — never ask the AI to compute them. The AI only labels corrections and optionally rates a finished session.
 - **No fake scores.** If the AI review fails, `fallbackSummary()` saves a plain recap with `rating: null` and the UI says no rating was saved. Do not invent ratings.
 - **Preserve API contracts.** Existing request/response shapes are documented in `docs/API.md`; UI work must not break them.
+- **Language policy.** Keep the whole interface and coaching copy in English. Telugu script is allowed only inside chat for understanding new words (`newWords[].meaningTelugu`, shown in `MessageBubble`). The legacy field names `explanationTelugu` and `hintTelugu` stay for API/DB compatibility but hold English text; old stored Telugu values in those fields and coach comments are hidden by `containsTelugu()`. Never add Telugu UI labels or setup copy.
 - **Zero-key providers must keep working.** Ollama and custom endpoints with an empty key are valid (`requiresKey: false` in `presets.ts`).
 - **No new dependencies** unless clearly needed. The app deliberately uses `fetch` adapters and `node:sqlite` instead of SDKs/ORMs.
 
@@ -80,7 +81,7 @@ src/
 1. **Settings** loads/saves `AiConfig` to `localStorage` and calls `POST /api/ai/test`.
 2. **Talk setup** calls `POST /api/sessions` with `mode`, `level`, `topic`, `aiConfig`. The server creates the session row, asks the AI for an opening line (falls back to a canned opening with `warning` on failure), stores the assistant message, and returns `{ session, messages, warning? }`.
 3. **Chat turn** posts to `/api/chat/turn`: server loads the last 20 messages, calls the AI for structured JSON (reply, optional correction, hint, ≤3 new words, ≤3 suggested replies), then stores user + assistant messages. New words upsert into `vocabulary` (case-insensitive unique term, increments `times_seen`). If the AI call fails, **no message is stored** and the client restores the draft.
-4. **Hint** posts to `/api/chat/hint` and returns a Telugu nudge shown separately from messages.
+4. **Hint** posts to `/api/chat/hint` and returns a short English nudge (response field `hintTelugu` for compatibility) shown separately from messages.
 5. **End & review** posts to `/api/sessions/[id]/end`; server computes duration, generates summary + optional rating (or fallback), stores them and marks `endedAt`. Idempotent: ending an already-ended session returns it unchanged.
 6. **Progress** is computed on demand by `GET /api/progress`; **export** returns a JSON backup without the AI key.
 7. Unfinished sessions can be finished from the session detail page. Deleting a session cascades its messages but leaves the word bank.
@@ -92,13 +93,13 @@ Full details, including prompts, retries, and every calculation, are in [`docs/A
 The UI is a dark, premium **JARVIS / Iron Man–inspired HUD**: deep navy-black surfaces, an arc-reactor cyan primary accent, Iron Man gold for energy/level/primary CTAs, ember coral for corrections/errors, signal green for success, glassy HUD panels with corner brackets, scanlines, thin grids, orbit rings and gauges. Keep it cohesive and legible — premium, not cluttered marketing fluff.
 
 - Palette tokens live in `@theme` in `globals.css`: `void`/`abyss`/`panel`/`panel-2`/`line` surfaces; `arc-*` cyan (primary); `gold-*` (energy, level, main CTA); `ember-*` (corrections/errors); `signal-*` (success); `ink-50…800` text on dark. Avoid raw hex outside `globals.css` and a few gradient stop classes.
-- Fonts: `font-display` = Orbitron (page titles, headings, buttons, big numbers, HUD labels); `font-sans` = Rajdhani (body/UI); `font-mono` = JetBrains Mono (metrics, model names, URLs, micro-labels); `.telugu` = Noto Sans Telugu for every Telugu string. Never uppercase or letter-space Telugu text.
+- Fonts: `font-display` = Orbitron (page titles, headings, buttons, big numbers, HUD labels); `font-sans` = Rajdhani (body/UI); `font-mono` = JetBrains Mono (metrics, model names, URLs, micro-labels); `.telugu` = Noto Sans Telugu only for chat new-word meanings. Never uppercase or letter-space Telugu text.
 - Panels use `.hud-panel` (glass gradient, 1px cyan-tinted border, radius 6px, corner brackets via `::before/::after`; `.hud-panel-quiet` tones brackets down). Buttons: `.hud-btn-primary` (cyan), `.hud-btn-gold`, `.hud-btn-ghost`. Inputs/selects/textareas: `.hud-input`. Callouts: `.hud-callout` + `-arc/-gold/-ember/-signal`. Micro-label: `.hud-label`.
 - Use the shared HUD primitives in `components/hud.tsx` (`ArcReactor`, `RadialGauge`) and `globals.css` (`scanline`, `hud-grid-bg`, `hud-skeleton`, `text-glow-arc`, `text-glow-gold`, `animate-bar-rise`, `animate-bar-grow`, `animate-fade-up`) rather than one-off bespoke SVG/CSS.
 - Keep the Talk chat card fitting the viewport: `h-[calc(100dvh-17rem)] min-h-[340px] sm:h-[calc(100dvh-15rem)]`. Verify at a short (~626px) window height.
 - Shared review UI lives in `session-review.tsx` and is reused verbatim by the summary stage and session detail.
 - All motion must stay behind the `prefers-reduced-motion` rules in `globals.css` (scanlines hidden, animations/transitions collapsed). Keep body scanlines subtle.
-- Premium effects must never break readability or overlap controls: body text is `ink-100`/`ink-50`, secondary `ink-300`, meta `ink-400`; Telugu stays ≥13–15px with `.telugu`; scanlines are `pointer-events-none`.
+- Premium effects must never break readability or overlap controls: body text is `ink-100`/`ink-50`, secondary `ink-300`, meta `ink-400`; new-word Telugu meanings stay ≥13–15px with `.telugu`; scanlines are `pointer-events-none`.
 
 More in [`docs/DESIGN.md`](docs/DESIGN.md).
 
@@ -108,7 +109,7 @@ More in [`docs/DESIGN.md`](docs/DESIGN.md).
 - All API validation uses Zod `safeParse`; return `errorResponse(issue, 400)`. Wrap handlers in `try/catch` with `handleRouteError(error)` so `AiError`/`ZodError` messages survive and everything else is sanitised to a generic 500.
 - Use `apiFetch<T>()` on the client (adds JSON header, `cache: "no-store"`, extracts `{ error }` messages).
 - Routes that read SQLite export `dynamic = "force-dynamic"`.
-- `src/lib/db.ts` opens `data/maatalu.db` (or `MAATALU_DB_PATH`) once per process via a `globalThis` singleton in WAL mode. Editing the schema in `openDatabase()` must stay backward-compatible (`CREATE TABLE IF NOT EXISTS`).
+- `src/lib/db.ts` opens `data/jingo.db` (or `JINGO_DB_PATH`, with legacy `MAATALU_DB_PATH` fallback and one-time migration from `data/maatalu.db`) once per process via a `globalThis` singleton in WAL mode. `localStorage` config/voice keys also migrate from `maatalu.*` to `jingo.*`. Editing the schema in `openDatabase()` must stay backward-compatible (`CREATE TABLE IF NOT EXISTS`).
 - Talk messages are never streamed; one request returns the full assistant message.
 - `TalkScreen` shows the hint from `/api/chat/hint` separately from stored `message.hintTelugu` callouts. `notice` is cleared after a successful turn.
 - Speech: recognition appends final transcripts to the draft; synthesis has an Auto-speak toggle. Browsers without the Web Speech API simply disable voice.
@@ -119,16 +120,16 @@ More in [`docs/DESIGN.md`](docs/DESIGN.md).
 ## Verification before committing
 
 1. `pnpm typecheck` and `pnpm build` both pass.
-2. For UI or flow changes, run the mock-provider end-to-end check from [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) (test connection → start → turn with correction/word → hint → end/review → progress → detail → export) and check the browser console is clean.
+2. For UI or flow changes, run the mock-provider end-to-end check from [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) (test connection → start each mode → turn with correction/word → hint → end/review → progress → detail → export) and check the browser console is clean.
 3. For visual changes, inspect Talk setup/chat/summary, Settings, Progress, and session detail at desktop and narrow widths; keep test data out of the repo.
-4. Clean up: stop dev/prod and mock servers, delete `data/maatalu.db*` test data and remove any test AI config from `localStorage`.
+4. Clean up: stop dev/prod and mock servers, delete `data/jingo.db*` test data and remove any test AI config from `localStorage`.
 
 ## Where to change what
 
 | Task | Files |
 | --- | --- |
 | Add/change a provider or model preset | `src/lib/ai/presets.ts`, maybe `providers.ts` if the wire format differs |
-| Change coach behaviour / Telugu explanations | `src/lib/ai/prompts.ts` (and schemas if output shape changes) |
+| Change coach behaviour / mode prompts / explanations | `src/lib/ai/prompts.ts` (and schemas if output shape changes) |
 | Change structured output or validation | `src/lib/ai/schemas.ts`, `src/lib/ai/coach.ts` |
 | Fix provider error handling / redaction | `src/lib/ai/providers.ts` |
 | Add a DB query or table | `src/lib/db.ts` (+ types in `src/lib/types.ts`) |

@@ -1,7 +1,7 @@
 import { ProgressScreen } from "@/components/progress-screen";
 
 export const metadata = {
-  title: "My progress — Maatalu",
+  title: "My progress — Jingo",
 };
 
 export default function ProgressPage() {

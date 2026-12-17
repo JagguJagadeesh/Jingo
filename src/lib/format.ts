@@ -1,34 +1,51 @@
+function durationParts(totalSeconds: number): { hours: number; minutes: number; seconds: number } {
+  const safe = Math.max(0, Math.round(totalSeconds));
+  const hours = Math.floor(safe / 3600);
+  const minutes = Math.floor((safe % 3600) / 60);
+  const seconds = safe % 60;
+  return { hours, minutes, seconds };
+}
+
 export function formatDuration(totalSeconds: number | null | undefined): string {
   if (!totalSeconds || totalSeconds < 1) return "Under 1 min";
-  const minutes = Math.floor(totalSeconds / 60);
-  const seconds = Math.round(totalSeconds % 60);
-  if (minutes === 0) return `${seconds} sec`;
-  if (minutes < 60) return `${minutes} min`;
-  const hours = Math.floor(minutes / 60);
-  const rest = minutes % 60;
-  return rest ? `${hours} hr ${rest} min` : `${hours} hr`;
+  const { hours, minutes, seconds } = durationParts(totalSeconds);
+  if (hours > 0) return minutes ? `${hours} hr ${minutes} min` : `${hours} hr`;
+  if (minutes > 0) return `${minutes} min`;
+  return `${seconds} sec`;
 }
+
+export function formatCompactDuration(totalSeconds: number | null | undefined): string {
+  if (!totalSeconds || totalSeconds < 1) return "<1m";
+  const { hours, minutes, seconds } = durationParts(totalSeconds);
+  if (hours > 0) return minutes ? `${hours}h ${minutes}m` : `${hours}h`;
+  if (minutes > 0) return `${minutes}m`;
+  return `${seconds}s`;
+}
+
+const dateTimeFormatter = new Intl.DateTimeFormat("en-IN", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
+});
+
+const dayFormatter = new Intl.DateTimeFormat("en-IN", {
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+});
 
 export function formatDateTime(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "";
-  return new Intl.DateTimeFormat("en-IN", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  }).format(date);
+  return dateTimeFormatter.format(date);
 }
 
 export function formatDay(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "";
-  return new Intl.DateTimeFormat("en-IN", {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-  }).format(date);
+  return dayFormatter.format(date);
 }
 
 export function relativeTime(iso: string): string {
@@ -58,4 +75,8 @@ export function wordsIn(text: string): number {
 
 export function overallRating(rating: { grammar: number; vocabulary: number; fluency: number; task: number }): number {
   return Math.round(((rating.grammar + rating.vocabulary + rating.fluency + rating.task) / 4) * 10) / 10;
+}
+
+export function containsTelugu(text: string): boolean {
+  return /[\u0C00-\u0C7F]/.test(text);
 }

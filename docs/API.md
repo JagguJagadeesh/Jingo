@@ -16,7 +16,7 @@ All routes are local Next.js App Router handlers under `src/app/api/`. There is 
 ```
 
 - `apiKey` may be `""` for `custom` and `ollama`; required for the other providers.
-- `baseUrl` may be omitted or empty to use the provider preset default. Trailing slashes are stripped server-side. For `custom`, it must be set and must point to the prefix before `/chat/completions`.
+- `baseUrl` may be omitted or empty to use the provider preset default. Trailing slashes are stripped server-side. It must be an `http://` or `https://` URL; malformed URLs return `400`. For `custom`, it must be set and must point to the prefix before `/chat/completions`.
 
 ### Errors
 
@@ -26,10 +26,10 @@ Non-2xx responses have the body:
 { "error": "Human-readable message." }
 ```
 
-- `400` — invalid body / missing settings / provider rejected request because of configuration.
-- `404` — session not found (or model/endpoint not found, mapped to `502` with a clear message).
+- `400` — invalid body / missing model or key / invalid base URL / session already ended.
+- `404` — session not found. Provider model/endpoint errors are mapped to `502` with a clear message.
 - `429` — provider rate limit/quota (forwarded from provider).
-- `502` — provider error, network failure, empty/invalid response, or review failure.
+- `502` — provider error (including rejected API key or model/endpoint not found), network failure, empty/invalid response, or review failure.
 - `504` — provider request timed out (60s).
 - `500` — unexpected server error; message is always generic (`Something went wrong on the local server. Please try again.`).
 
@@ -46,7 +46,7 @@ Non-2xx responses have the body:
   "correction": {
     "original": "I go to office yesterday",
     "corrected": "I went to the office yesterday",
-    "explanationTelugu": "గతం గురించి మాట్లాడుతున్నప్పుడు past tense వాడండి.",
+    "explanationTelugu": "Use the past tense for yesterday's events and say 'the office'.",
     "category": "tense"
   },
   "newWords": [{ "term": "commute", "meaningTelugu": "ప్రయాణం చేయడం", "example": "I commute by bus." }],
@@ -57,6 +57,8 @@ Non-2xx responses have the body:
 ```
 
 `correction` is `null` for user messages and for correct assistant turns. `newWords` is `[]` when none. Error categories: `grammar`, `vocabulary`, `word_order`, `articles`, `prepositions`, `tense`, `spelling`, `politeness`, `other`.
+
+**Field-name compatibility:** `explanationTelugu`, `hintTelugu` and `meaningTelugu` keep their original names so the API, DB columns and older clients stay compatible. Current prompts put **English** in `explanationTelugu` and `hintTelugu`; only `newWords[].meaningTelugu` contains Telugu script. The UI renders Telugu only for new-word meanings inside chat/transcript; legacy Telugu values in hints, explanations or coach comments are hidden.
 
 ### Session
 
@@ -135,7 +137,7 @@ Creates a session and stores the coach's opening message.
 }
 ```
 
-The session and its opening message are persisted even when `warning` is present. For `adaptive` mode, recent mistakes/words/level are passed to the opening prompt.
+The session and its opening message are persisted even when `warning` is present. Prompts are mode-specific: Free talk is learner-led, Roleplay stays in character, Guided topic stays on the chosen topic, and Adaptive/Smart practice receives recent mistakes, words and estimated level. Without `aiConfig` (or if the opening call fails), a canned opening line is used; roleplay fallbacks are written in character for the built-in scenarios.
 
 ---
 
@@ -228,7 +230,7 @@ Sends one learner message and gets the coach's structured reply. Both messages a
     "content": "That sounds like a busy day! …",
     "correction": { "…": "Correction or null" },
     "newWords": [{ "…": "up to 3 NewWord" }],
-    "hintTelugu": "null or string",
+    "hintTelugu": "null or short English hint (legacy field name)",
     "suggestedReplies": ["up to 3 strings"]
   }
 }
@@ -237,7 +239,7 @@ Sends one learner message and gets the coach's structured reply. Both messages a
 Errors:
 
 - `404` "This session no longer exists."
-- `400` "This session has already ended. Start a new conversation to keep practising."
+- `400` "This session has already ended. Start a new conversation to keep practising." (also returned if the session was ended while the AI call was in flight; in that case nothing is stored)
 - `400` validation message (empty / too long content, bad config).
 - AI failures → `400/429/502/504` as above; **no DB writes occur**.
 
@@ -247,7 +249,7 @@ Side effect: `newWords` are upserted into `vocabulary` (case-insensitive `term`;
 
 ## `POST /api/chat/hint`
 
-Asks for a short Telugu nudge based on the recent conversation. Not persisted.
+Asks for a short English nudge based on the recent conversation and mode/scenario. Not persisted.
 
 **Request**
 
@@ -258,8 +260,10 @@ Asks for a short Telugu nudge based on the recent conversation. Not persisted.
 **Response `200`**
 
 ```json
-{ "hintTelugu": "సూచన…" }
+{ "hintTelugu": "Try mentioning one thing you did this morning." }
 ```
+
+The response field keeps its legacy name `hintTelugu`, but its value is English.
 
 Errors: `404` missing session; `400` ended session or no assistant message yet ("Start the conversation first, then ask for a hint."); AI failures as above.
 
@@ -337,7 +341,7 @@ Computes the dashboard payload from SQLite (`dynamic = "force-dynamic"`).
 
 - `activity` always has 14 entries (oldest → newest, ending today).
 - `skills` is `null` when no practice session has a rating.
-- `vocabulary` is capped at 100 items; `recentSessions` at 10 (newest first).
+- `vocabulary` is capped at 100 items; `recentSessions` at 10 (newest first). `meaningTelugu` stores the raw word meaning; the Progress UI shows terms and examples only, so Telugu stays limited to chat/transcript new-word cards.
 - Only sessions with at least one user message count toward stats. See `docs/ARCHITECTURE.md` for exact formulas.
 
 ---
@@ -348,12 +352,12 @@ Downloads a JSON backup (`dynamic = "force-dynamic"`).
 
 **Response `200`**
 
-- Headers: `Content-Type: application/json; charset=utf-8`, `Content-Disposition: attachment; filename="maatalu-backup-YYYY-MM-DD.json"`, `Cache-Control: no-store`.
+- Headers: `Content-Type: application/json; charset=utf-8`, `Content-Disposition: attachment; filename="jingo-backup-YYYY-MM-DD.json"`, `Cache-Control: no-store`.
 - Body:
 
 ```json
 {
-  "app": "Maatalu",
+  "app": "Jingo",
   "version": 1,
   "exportedAt": "2026-01-01T10:00:00.000Z",
   "sessions": ["Session"],
@@ -372,7 +376,7 @@ The AI configuration and API key are never part of the database or the export.
 | --- | --- | --- |
 | `POST /api/ai/test` | `src/app/api/ai/test/route.ts` | Calls `testAiConnection`. |
 | `POST /api/sessions` | `src/app/api/sessions/route.ts` | Canned opening fallback per mode; `warning` on AI failure. |
-| `GET`/`DELETE /api/sessions/[id]` | `src/app/api/sessions/[id]/route.ts` | Next 16 `params` is a Promise. |
+| `GET`/`DELETE /api/sessions/[id]` | `src/app/api/sessions/[id]/route.ts` | Next 16 `params` is a Promise; `force-dynamic`. |
 | `POST /api/sessions/[id]/end` | `src/app/api/sessions/[id]/end/route.ts` | Idempotent; fallback summary. |
 | `POST /api/chat/turn` | `src/app/api/chat/turn/route.ts` | Stores both messages only after AI success. |
 | `POST /api/chat/hint` | `src/app/api/chat/hint/route.ts` | Requires at least one assistant message. |

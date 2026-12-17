@@ -2,7 +2,7 @@ import { CircleCheck, Target } from "lucide-react";
 
 import { RadialGauge } from "@/components/hud";
 import { SkillBar } from "@/components/skill-bar";
-import { overallRating } from "@/lib/format";
+import { containsTelugu, overallRating } from "@/lib/format";
 import type { SessionRating, SessionSummary } from "@/lib/types";
 
 export function SessionSummaryBlock({ summary }: { summary: SessionSummary }) {
@@ -21,8 +21,8 @@ export function SessionSummaryBlock({ summary }: { summary: SessionSummary }) {
           </h3>
           {summary.strengths.length > 0 ? (
             <ul className="mt-3 space-y-2">
-              {summary.strengths.map((item) => (
-                <li key={item} className="flex items-start gap-2.5 text-sm leading-relaxed text-ink-100">
+              {summary.strengths.map((item, index) => (
+                <li key={`${item}-${index}`} className="flex items-start gap-2.5 text-sm leading-relaxed text-ink-100">
                   <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-signal-400 shadow-[0_0_8px_#3cf5aa]" />
                   {item}
                 </li>
@@ -40,8 +40,8 @@ export function SessionSummaryBlock({ summary }: { summary: SessionSummary }) {
           </h3>
           {summary.focusAreas.length > 0 ? (
             <ul className="mt-3 space-y-2">
-              {summary.focusAreas.map((item) => (
-                <li key={item} className="flex items-start gap-2.5 text-sm leading-relaxed text-ink-100">
+              {summary.focusAreas.map((item, index) => (
+                <li key={`${item}-${index}`} className="flex items-start gap-2.5 text-sm leading-relaxed text-ink-100">
                   <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-gold-400 shadow-[0_0_8px_#ffb53a]" />
                   {item}
                 </li>
@@ -97,10 +97,12 @@ export function SessionRatingBlock({ rating }: { rating: SessionRating }) {
         <SkillBar label="Task completion" value={rating.task} />
       </div>
 
-      <div className="mt-5 rounded-md border border-arc-400/15 border-l-2 border-l-gold-400/70 bg-gold-400/[0.05] px-3.5 py-3">
-        <p className="hud-label mb-1.5 text-[9px] text-gold-300/80">Coach note // తెలుగు</p>
-        <p className="telugu text-sm text-gold-100">{rating.comment}</p>
-      </div>
+      {!containsTelugu(rating.comment) ? (
+        <div className="mt-5 rounded-md border border-arc-400/15 border-l-2 border-l-gold-400/70 bg-gold-400/[0.05] px-3.5 py-3">
+          <p className="hud-label mb-1.5 text-[9px] text-gold-300/80">Coach note</p>
+          <p className="text-sm leading-relaxed text-gold-100">{rating.comment}</p>
+        </div>
+      ) : null}
     </div>
   );
 }

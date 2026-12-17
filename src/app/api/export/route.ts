@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   try {
     const payload = {
-      app: "Maatalu",
+      app: "Jingo",
       version: 1,
       exportedAt: new Date().toISOString(),
       sessions: getAllSessions(),
@@ -20,7 +20,7 @@ export async function GET() {
       status: 200,
       headers: {
         "Content-Type": "application/json; charset=utf-8",
-        "Content-Disposition": `attachment; filename="maatalu-backup-${date}.json"`,
+        "Content-Disposition": `attachment; filename="jingo-backup-${date}.json"`,
         "Cache-Control": "no-store",
       },
     });

@@ -1,7 +1,7 @@
 import { SettingsScreen } from "@/components/settings-screen";
 
 export const metadata = {
-  title: "AI settings — Maatalu",
+  title: "AI settings — Jingo",
 };
 
 export default function SettingsPage() {
