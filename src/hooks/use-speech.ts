@@ -33,7 +33,10 @@ type SpeechWindow = Window & {
   webkitSpeechRecognition?: RecognitionConstructor;
 };
 
-function speechErrorMessage(code?: string): string {
+function speechErrorMessage(code?: string, isMobileSafari = false): string {
+  if (isMobileSafari && (code === "not-allowed" || code === "service-not-allowed")) {
+    return "iOS requires a tap to start. Tap the mic button, then speak immediately.";
+  }
   switch (code) {
     case "not-allowed":
     case "service-not-allowed":
@@ -51,23 +54,44 @@ function speechErrorMessage(code?: string): string {
   }
 }
 
+function detectMobileSafari(): boolean {
+  if (typeof window === "undefined") return false;
+  const ua = navigator.userAgent;
+  // Check for iOS Safari (not Chrome on iOS which uses WebKit)
+  return /iPad|iPhone|iPod/.test(ua) && !("MSStream" in window);
+}
+
 export function useSpeechRecognition(onFinal: (text: string) => void) {
   const [supported, setSupported] = useState(false);
   const [listening, setListening] = useState(false);
   const [interim, setInterim] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [isMobileSafari] = useState(() => detectMobileSafari());
+
   const recognitionRef = useRef<RecognitionLike | null>(null);
   const listeningRef = useRef(false);
+  const mountedRef = useRef(true);
   const onFinalRef = useRef(onFinal);
+  const debounceTimerRef = useRef<number | null>(null);
+
+  const MAX_INTERIM_LENGTH = 500;
+  const DEBOUNCE_MS = 150;
 
   useEffect(() => {
     onFinalRef.current = onFinal;
   }, [onFinal]);
 
   useEffect(() => {
+    mountedRef.current = true;
     const speechWindow = window as SpeechWindow;
-    setSupported(Boolean(speechWindow.SpeechRecognition || speechWindow.webkitSpeechRecognition));
+    const hasSupport = Boolean(speechWindow.SpeechRecognition || speechWindow.webkitSpeechRecognition);
+    setSupported(hasSupport);
     return () => {
+      mountedRef.current = false;
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+        debounceTimerRef.current = null;
+      }
       recognitionRef.current?.abort();
       recognitionRef.current = null;
     };
@@ -77,6 +101,10 @@ export function useSpeechRecognition(onFinal: (text: string) => void) {
     listeningRef.current = false;
     setListening(false);
     setInterim("");
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current);
+      debounceTimerRef.current = null;
+    }
     const recognition = recognitionRef.current;
     recognitionRef.current = null;
     if (recognition) {
@@ -99,6 +127,9 @@ export function useSpeechRecognition(onFinal: (text: string) => void) {
       return;
     }
 
+    // Clean up any existing recognition first
+    stop();
+
     setError(null);
     const recognition = new Constructor();
     recognition.lang = "en-IN";
@@ -106,70 +137,132 @@ export function useSpeechRecognition(onFinal: (text: string) => void) {
     recognition.interimResults = true;
 
     recognition.onresult = (event) => {
+      if (!mountedRef.current) return;
+
       let finalText = "";
       let interimText = "";
       for (let index = event.resultIndex; index < event.results.length; index += 1) {
         const result = event.results[index];
         const text = result[0]?.transcript ?? "";
-        if (result.isFinal) finalText += text;
-        else interimText += text;
+        if (result.isFinal) {
+          finalText += text;
+        } else {
+          interimText += text;
+        }
+      }
+
+      // Truncate interim text at MAX_INTERIM_LENGTH
+      if (interimText.length > MAX_INTERIM_LENGTH) {
+        interimText = interimText.slice(0, MAX_INTERIM_LENGTH) + "…";
       }
       setInterim(interimText);
+
       if (finalText.trim()) {
-        onFinalRef.current(finalText.trim());
-        setInterim("");
+        // Debounce the final callback
+        if (debounceTimerRef.current) {
+          clearTimeout(debounceTimerRef.current);
+        }
+        debounceTimerRef.current = window.setTimeout(() => {
+          if (mountedRef.current) {
+            onFinalRef.current(finalText.trim());
+            setInterim("");
+          }
+          debounceTimerRef.current = null;
+        }, DEBOUNCE_MS);
       }
     };
 
     recognition.onerror = (event) => {
+      if (!mountedRef.current) return;
       if (event.error === "aborted") return;
-      setError(speechErrorMessage(event.error));
+      setError(speechErrorMessage(event.error, isMobileSafari));
       listeningRef.current = false;
       setListening(false);
       setInterim("");
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+        debounceTimerRef.current = null;
+      }
     };
 
     recognition.onend = () => {
+      if (!mountedRef.current) return;
+      // Never auto-restart; user must explicitly call start()
       listeningRef.current = false;
       setListening(false);
       setInterim("");
-      if (recognitionRef.current === recognition) recognitionRef.current = null;
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+        debounceTimerRef.current = null;
+      }
+      if (recognitionRef.current === recognition) {
+        recognitionRef.current = null;
+      }
     };
 
     try {
-      recognition.start();
-      recognitionRef.current = recognition;
       listeningRef.current = true;
       setListening(true);
+      recognition.start();
+      recognitionRef.current = recognition;
     } catch {
+      listeningRef.current = false;
+      setListening(false);
       setError("Voice input could not start. Please try again or type instead.");
     }
-  }, []);
+  }, [isMobileSafari, stop]);
 
   const toggle = useCallback(() => {
-    if (listeningRef.current) stop();
-    else start();
+    if (listeningRef.current) {
+      stop();
+    } else {
+      start();
+    }
   }, [start, stop]);
 
-  return { supported, listening, interim, error, setError, start, stop, toggle };
+  return { supported, listening, interim, error, setError, start, stop, toggle, isMobileSafari };
 }
 
 export function useSpeechSynthesis() {
   const [supported, setSupported] = useState(false);
   const [speaking, setSpeaking] = useState(false);
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const [selectedVoice, setSelectedVoice] = useState<SpeechSynthesisVoice | null>(null);
   const voiceRef = useRef<SpeechSynthesisVoice | null>(null);
+
+  const VOICE_KEY = "maatalu.voice.v1";
 
   useEffect(() => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
 
     setSupported(true);
+
     const loadVoices = () => {
-      const voices = window.speechSynthesis.getVoices();
-      voiceRef.current =
-        voices.find((voice) => /^en-IN/i.test(voice.lang)) ||
-        voices.find((voice) => /^en[-_]/i.test(voice.lang)) ||
-        null;
+      const allVoices = window.speechSynthesis.getVoices();
+      const englishVoices = allVoices.filter((voice) => /^en[-_]/i.test(voice.lang));
+      setVoices(englishVoices);
+
+      // Try to restore saved voice preference
+      try {
+        const saved = window.localStorage.getItem(VOICE_KEY);
+        if (saved) {
+          const { name, lang } = JSON.parse(saved);
+          const matched = englishVoices.find((v) => v.name === name && v.lang === lang);
+          if (matched) {
+            setSelectedVoice(matched);
+            voiceRef.current = matched;
+          }
+        }
+      } catch {
+        // Ignore parse errors
+      }
+
+      // Fallback: auto-select first English voice
+      if (!voiceRef.current && englishVoices.length > 0) {
+        voiceRef.current = englishVoices.find((voice) => /^en-IN/i.test(voice.lang)) || englishVoices[0];
+      }
     };
+
     loadVoices();
     window.speechSynthesis.addEventListener("voiceschanged", loadVoices);
 
@@ -179,9 +272,23 @@ export function useSpeechSynthesis() {
     };
   }, []);
 
+  const setVoice = useCallback((voice: SpeechSynthesisVoice) => {
+    setSelectedVoice(voice);
+    voiceRef.current = voice;
+    try {
+      window.localStorage.setItem(VOICE_KEY, JSON.stringify({ name: voice.name, lang: voice.lang }));
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
   const stop = useCallback(() => {
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
       window.speechSynthesis.cancel();
+      // Double-cancel to handle browser bug where queue isn't fully cleared
+      window.setTimeout(() => {
+        window.speechSynthesis.cancel();
+      }, 50);
     }
     setSpeaking(false);
   }, []);
@@ -190,16 +297,25 @@ export function useSpeechSynthesis() {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
     const trimmed = text.trim();
     if (!trimmed) return;
+
+    // Clear any pending speech first
     window.speechSynthesis.cancel();
+
     const utterance = new SpeechSynthesisUtterance(trimmed);
-    if (voiceRef.current) utterance.voice = voiceRef.current;
-    utterance.lang = voiceRef.current?.lang ?? "en-IN";
+    if (voiceRef.current) {
+      utterance.voice = voiceRef.current;
+      utterance.lang = voiceRef.current.lang;
+    } else {
+      utterance.lang = "en-IN";
+    }
     utterance.rate = 0.92;
+
     utterance.onstart = () => setSpeaking(true);
     utterance.onend = () => setSpeaking(false);
     utterance.onerror = () => setSpeaking(false);
+
     window.speechSynthesis.speak(utterance);
   }, []);
 
-  return { supported, speaking, speak, stop };
+  return { supported, speaking, speak, stop, voices, selectedVoice, setVoice };
 }
