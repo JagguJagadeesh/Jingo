@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { getFocusContext } from "@/features/progress/lib/progress";
 import { generateOpening } from "@/shared/lib/ai/coach";
 import { AiError } from "@/shared/lib/ai/providers";
 import { AiConfigSchema } from "@/shared/lib/ai/schemas";
 import { addMessage, createSession, getMessages, getSession } from "@/shared/lib/db";
 import { errorResponse, handleRouteError, readJson } from "@/shared/lib/http";
-import { getFocusContext } from "@/features/progress/lib/progress";
 import { normalizeAiConfig } from "@/shared/lib/server-config";
 import type { Mode } from "@/shared/lib/types";
 

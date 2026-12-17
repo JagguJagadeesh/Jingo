@@ -1,5 +1,3 @@
-import type { CSSProperties } from "react";
-
 interface ArcReactorProps {
   size?: number;
   className?: string;

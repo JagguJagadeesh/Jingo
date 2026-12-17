@@ -13,13 +13,12 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-
-import { ArcReactor, RadialGauge } from "@/shared/ui";
 import { SkillBar } from "@/features/progress/components/skill-bar";
 import { categoryLabels, levelLabels, modeLabels } from "@/shared/lib/ai/presets";
 import { apiFetch } from "@/shared/lib/api-client";
 import { formatDuration, overallRating, relativeTime } from "@/shared/lib/format";
 import type { ProgressData } from "@/shared/lib/types";
+import { ArcReactor, RadialGauge } from "@/shared/ui";
 
 function errorText(error: unknown): string {
   return error instanceof Error && error.message ? error.message : "Could not load your progress.";

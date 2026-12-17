@@ -13,18 +13,17 @@ import {
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-
-import { ArcReactor } from "@/shared/ui";
-import { MessageBubble } from "@/features/talk/components/message-bubble";
 import {
   SessionRatingBlock,
   SessionSummaryBlock,
 } from "@/features/sessions/components/session-review";
+import { MessageBubble } from "@/features/talk/components/message-bubble";
 import { levelLabels, modeLabels } from "@/shared/lib/ai/presets";
 import { apiFetch } from "@/shared/lib/api-client";
 import { loadAiConfig } from "@/shared/lib/client-config";
 import { formatCompactDuration, formatDateTime, formatDuration } from "@/shared/lib/format";
 import type { Session, SessionDetail } from "@/shared/lib/types";
+import { ArcReactor } from "@/shared/ui";
 
 function errorText(error: unknown): string {
   return error instanceof Error && error.message ? error.message : "Something went wrong.";

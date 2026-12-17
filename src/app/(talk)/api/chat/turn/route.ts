@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { getFocusContext } from "@/features/progress/lib/progress";
 import { generateTurn } from "@/shared/lib/ai/coach";
 import { AiConfigSchema } from "@/shared/lib/ai/schemas";
 import { addTurnMessages, getMessages, getSession } from "@/shared/lib/db";
 import { errorResponse, handleRouteError, readJson } from "@/shared/lib/http";
-import { getFocusContext } from "@/features/progress/lib/progress";
 import { normalizeAiConfig } from "@/shared/lib/server-config";
 
 const TurnRequestSchema = z.object({

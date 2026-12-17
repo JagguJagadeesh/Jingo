@@ -23,13 +23,11 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { type KeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
-
-import { ArcReactor } from "@/shared/ui";
-import { MessageBubble } from "@/features/talk/components/message-bubble";
 import {
   SessionRatingBlock,
   SessionSummaryBlock,
 } from "@/features/sessions/components/session-review";
+import { MessageBubble } from "@/features/talk/components/message-bubble";
 import { VoiceSelector } from "@/features/talk/components/voice-selector";
 import { useSpeechRecognition, useSpeechSynthesis } from "@/features/talk/hooks/use-speech";
 import {
@@ -49,6 +47,7 @@ import {
   formatDuration,
 } from "@/shared/lib/format";
 import type { AiConfig, Level, Message, Mode, Session } from "@/shared/lib/types";
+import { ArcReactor } from "@/shared/ui";
 
 type Stage = "setup" | "chat" | "summary";
 

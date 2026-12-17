@@ -15,10 +15,9 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
-
-import { ArcReactor, RadialGauge } from "@/shared/ui";
 import { CopyButton } from "@/features/docs/components/mdx-copy-button";
 import { SkillBar } from "@/features/progress/components/skill-bar";
+import { ArcReactor, RadialGauge } from "@/shared/ui";
 
 function extractText(node: React.ReactNode): string {
   if (typeof node === "string" || typeof node === "number") return String(node);
