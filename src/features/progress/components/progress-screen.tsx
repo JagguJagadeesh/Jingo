@@ -14,8 +14,8 @@ import {
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { ArcReactor, RadialGauge } from "@/components/hud";
-import { SkillBar } from "@/components/skill-bar";
+import { ArcReactor, RadialGauge } from "@/shared/ui";
+import { SkillBar } from "@/features/progress/components/skill-bar";
 import { categoryLabels, levelLabels, modeLabels } from "@/shared/lib/ai/presets";
 import { apiFetch } from "@/shared/lib/api-client";
 import { formatDuration, overallRating, relativeTime } from "@/shared/lib/format";
@@ -563,3 +563,4 @@ export function ProgressScreen() {
     </div>
   );
 }
+

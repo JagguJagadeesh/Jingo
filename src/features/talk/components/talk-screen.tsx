@@ -24,11 +24,11 @@ import {
 import Link from "next/link";
 import { type KeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
 
-import { ArcReactor } from "@/components/hud";
-import { MessageBubble } from "@/components/message-bubble";
-import { SessionRatingBlock, SessionSummaryBlock } from "@/components/session-review";
-import { VoiceSelector } from "@/components/voice-selector";
-import { useSpeechRecognition, useSpeechSynthesis } from "@/hooks/use-speech";
+import { ArcReactor } from "@/shared/ui";
+import { MessageBubble } from "@/features/talk/components/message-bubble";
+import { SessionRatingBlock, SessionSummaryBlock } from "@/features/sessions/components/session-review";
+import { VoiceSelector } from "@/features/talk/components/voice-selector";
+import { useSpeechRecognition, useSpeechSynthesis } from "@/features/talk/hooks/use-speech";
 import {
   guidedTopics,
   levelLabels,
@@ -1099,3 +1099,4 @@ export function TalkScreen() {
     </div>
   );
 }
+

@@ -1,4 +1,4 @@
-import { categoryLabels } from "@/shared/lib/ai/presets";
+﻿import { categoryLabels } from "@/shared/lib/ai/presets";
 import { getAllMessages, getAllSessions, getAllVocabulary } from "@/shared/lib/db";
 import { wordsIn } from "@/shared/lib/format";
 import type {

@@ -14,9 +14,9 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { ArcReactor } from "@/components/hud";
-import { MessageBubble } from "@/components/message-bubble";
-import { SessionRatingBlock, SessionSummaryBlock } from "@/components/session-review";
+import { ArcReactor } from "@/shared/ui";
+import { MessageBubble } from "@/features/talk/components/message-bubble";
+import { SessionRatingBlock, SessionSummaryBlock } from "@/features/sessions/components/session-review";
 import { levelLabels, modeLabels } from "@/shared/lib/ai/presets";
 import { apiFetch } from "@/shared/lib/api-client";
 import { loadAiConfig } from "@/shared/lib/client-config";
@@ -316,3 +316,4 @@ export function SessionDetailScreen() {
     </div>
   );
 }
+

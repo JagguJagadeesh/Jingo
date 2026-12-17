@@ -1,4 +1,5 @@
-// Placeholder - will be replaced in Task 6
+import { SessionDetailScreen } from "@/features/sessions/components/session-detail-screen";
+
 export default function SessionDetailPage() {
-  return <div>Session detail page placeholder</div>;
+  return <SessionDetailScreen />;
 }

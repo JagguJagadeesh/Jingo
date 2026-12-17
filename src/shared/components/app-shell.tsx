@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
-import { ArcReactor } from "@/components/hud";
+import { ArcReactor } from "@/shared/ui";
 
 const navItems = [
   { href: "/", label: "Talk", code: "01", icon: MessageCircle },
@@ -142,3 +142,4 @@ export function AppShell({ children }: { children: ReactNode }) {
     </div>
   );
 }
+

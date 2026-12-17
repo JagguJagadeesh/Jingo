@@ -1,4 +1,5 @@
-// Placeholder - will be replaced in Task 5
+import { ProgressScreen } from "@/features/progress/components/progress-screen";
+
 export default function ProgressPage() {
-  return <div>Progress page placeholder</div>;
+  return <ProgressScreen />;
 }

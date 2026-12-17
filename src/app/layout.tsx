@@ -3,7 +3,7 @@ import { JetBrains_Mono, Noto_Sans_Telugu, Orbitron, Rajdhani } from "next/font/
 import type { ReactNode } from "react";
 
 import "./globals.css";
-import { AppShell } from "@/components/app-shell";
+import { AppShell } from "@/shared/components/app-shell";
 
 const orbitron = Orbitron({
   subsets: ["latin"],

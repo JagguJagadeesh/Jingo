@@ -3,8 +3,8 @@ import { join } from "node:path";
 import { compileMDX } from "next-mdx-remote/rsc";
 import rehypePrettyCode from "rehype-pretty-code";
 
-import { mdxComponents } from "@/components/mdx-components";
-import { docPages } from "@/shared/lib/docs";
+import { mdxComponents } from "@/features/docs/components/mdx-components";
+import { docPages } from "@/features/docs/lib/doc-types";
 
 export async function getDocContent(slug: string) {
   const page = docPages.find((candidate) => candidate.slug === slug);
@@ -34,3 +34,4 @@ export async function getDocContent(slug: string) {
 
   return { content, frontmatter };
 }
+

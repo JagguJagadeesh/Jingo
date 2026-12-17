@@ -1,7 +1,7 @@
 import { CircleCheck, Target } from "lucide-react";
 
-import { RadialGauge } from "@/components/hud";
-import { SkillBar } from "@/components/skill-bar";
+import { RadialGauge } from "@/shared/ui";
+import { SkillBar } from "@/features/progress/components/skill-bar";
 import { containsTelugu, overallRating } from "@/shared/lib/format";
 import type { SessionRating, SessionSummary } from "@/shared/lib/types";
 
@@ -116,3 +116,4 @@ export function SessionRatingBlock({ rating }: { rating: SessionRating }) {
     </div>
   );
 }
+

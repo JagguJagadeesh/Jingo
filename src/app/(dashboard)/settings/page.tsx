@@ -1,4 +1,5 @@
-// Placeholder - will be replaced in Task 7
+import { SettingsScreen } from "@/features/settings/components/settings-screen";
+
 export default function SettingsPage() {
-  return <div>Settings page placeholder</div>;
+  return <SettingsScreen />;
 }
