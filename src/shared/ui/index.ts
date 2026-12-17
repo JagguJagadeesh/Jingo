@@ -1,5 +1,5 @@
 // Barrel export for shared UI primitives
-// Components will be moved here in Task 3
-export { } from "./arc-reactor";
-export { } from "./radial-gauge";
+export { ArcReactor } from "./arc-reactor";
+export { RadialGauge } from "./radial-gauge";
+// Re-export hud as default if needed
 export { } from "./hud";

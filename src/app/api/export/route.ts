@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
-import { getAllMessages, getAllSessions, getAllVocabulary } from "@/lib/db";
-import { handleRouteError } from "@/lib/http";
+import { getAllMessages, getAllSessions, getAllVocabulary } from "@/shared/lib/db";
+import { handleRouteError } from "@/shared/lib/http";
 
 export const dynamic = "force-dynamic";
 

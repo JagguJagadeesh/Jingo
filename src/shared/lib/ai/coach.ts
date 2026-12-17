@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import { categoryLabels } from "@/lib/ai/presets";
+import { categoryLabels } from "@/shared/lib/ai/presets";
 import {
   buildHintPrompt,
   buildHintSystem,
@@ -9,9 +9,9 @@ import {
   buildSummarySystem,
   buildTurnPrompt,
   buildTurnSystem,
-} from "@/lib/ai/prompts";
-import { AiError, generateJson, parseJsonObject } from "@/lib/ai/providers";
-import { HintSchema, OpeningSchema, SummarySchema, TurnSchema } from "@/lib/ai/schemas";
+} from "@/shared/lib/ai/prompts";
+import { AiError, generateJson, parseJsonObject } from "@/shared/lib/ai/providers";
+import { HintSchema, OpeningSchema, SummarySchema, TurnSchema } from "@/shared/lib/ai/schemas";
 import type {
   AiConfig,
   Correction,
@@ -21,7 +21,7 @@ import type {
   Session,
   SessionRating,
   SessionSummary,
-} from "@/lib/types";
+} from "@/shared/lib/types";
 
 export interface OpeningResult {
   reply: string;

@@ -17,8 +17,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 
-import { ArcReactor } from "@/components/hud";
-import { type DocPage, docPages, getDocPagesBySection } from "@/lib/doc-types";
+import { ArcReactor } from "@/shared/ui";
+import { type DocPage, docPages, getDocPagesBySection } from "@/features/docs/lib/doc-types";
 
 interface DocsLayoutProps {
   children: React.ReactNode;

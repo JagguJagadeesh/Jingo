@@ -17,11 +17,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ArcReactor } from "@/components/hud";
 import { MessageBubble } from "@/components/message-bubble";
 import { SessionRatingBlock, SessionSummaryBlock } from "@/components/session-review";
-import { levelLabels, modeLabels } from "@/lib/ai/presets";
-import { apiFetch } from "@/lib/api-client";
-import { loadAiConfig } from "@/lib/client-config";
-import { formatCompactDuration, formatDateTime, formatDuration } from "@/lib/format";
-import type { Session, SessionDetail } from "@/lib/types";
+import { levelLabels, modeLabels } from "@/shared/lib/ai/presets";
+import { apiFetch } from "@/shared/lib/api-client";
+import { loadAiConfig } from "@/shared/lib/client-config";
+import { formatCompactDuration, formatDateTime, formatDuration } from "@/shared/lib/format";
+import type { Session, SessionDetail } from "@/shared/lib/types";
 
 function errorText(error: unknown): string {
   return error instanceof Error && error.message ? error.message : "Something went wrong.";

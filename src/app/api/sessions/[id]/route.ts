@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
-import { deleteSession, getMessages, getSession } from "@/lib/db";
-import { errorResponse, handleRouteError } from "@/lib/http";
+import { deleteSession, getMessages, getSession } from "@/shared/lib/db";
+import { errorResponse, handleRouteError } from "@/shared/lib/http";
 
 export const dynamic = "force-dynamic";
 

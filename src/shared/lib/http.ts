@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
 
-import { AiError } from "@/lib/ai/providers";
+import { AiError } from "@/shared/lib/ai/providers";
 
 export function errorResponse(message: string, status = 400) {
   return NextResponse.json({ error: message }, { status });

@@ -2,8 +2,8 @@ import { CircleCheck, Target } from "lucide-react";
 
 import { RadialGauge } from "@/components/hud";
 import { SkillBar } from "@/components/skill-bar";
-import { containsTelugu, overallRating } from "@/lib/format";
-import type { SessionRating, SessionSummary } from "@/lib/types";
+import { containsTelugu, overallRating } from "@/shared/lib/format";
+import type { SessionRating, SessionSummary } from "@/shared/lib/types";
 
 export function SessionSummaryBlock({ summary }: { summary: SessionSummary }) {
   return (

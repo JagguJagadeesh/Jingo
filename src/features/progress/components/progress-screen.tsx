@@ -16,10 +16,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { ArcReactor, RadialGauge } from "@/components/hud";
 import { SkillBar } from "@/components/skill-bar";
-import { categoryLabels, levelLabels, modeLabels } from "@/lib/ai/presets";
-import { apiFetch } from "@/lib/api-client";
-import { formatDuration, overallRating, relativeTime } from "@/lib/format";
-import type { ProgressData } from "@/lib/types";
+import { categoryLabels, levelLabels, modeLabels } from "@/shared/lib/ai/presets";
+import { apiFetch } from "@/shared/lib/api-client";
+import { formatDuration, overallRating, relativeTime } from "@/shared/lib/format";
+import type { ProgressData } from "@/shared/lib/types";
 
 function errorText(error: unknown): string {
   return error instanceof Error && error.message ? error.message : "Could not load your progress.";

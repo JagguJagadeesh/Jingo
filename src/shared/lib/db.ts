@@ -14,7 +14,7 @@ import type {
   SessionRating,
   SessionSummary,
   VocabularyItem,
-} from "@/lib/types";
+} from "@/shared/lib/types";
 
 const DB_PATH =
   process.env.JINGO_DB_PATH ||

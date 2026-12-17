@@ -1,4 +1,4 @@
-import type { AiConfig, ErrorCategory, Level, Mode, ProviderId } from "@/lib/types";
+import type { AiConfig, ErrorCategory, Level, Mode, ProviderId } from "@/shared/lib/types";
 
 export interface ProviderPreset {
   id: ProviderId;

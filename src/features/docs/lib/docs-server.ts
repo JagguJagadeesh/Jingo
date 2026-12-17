@@ -4,7 +4,7 @@ import { compileMDX } from "next-mdx-remote/rsc";
 import rehypePrettyCode from "rehype-pretty-code";
 
 import { mdxComponents } from "@/components/mdx-components";
-import { docPages } from "@/lib/docs";
+import { docPages } from "@/shared/lib/docs";
 
 export async function getDocContent(slug: string) {
   const page = docPages.find((candidate) => candidate.slug === slug);

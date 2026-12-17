@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { handleRouteError } from "@/lib/http";
-import { getProgressData } from "@/lib/progress";
+import { handleRouteError } from "@/shared/lib/http";
+import { getProgressData } from "@/features/progress/lib/progress";
 
 export const dynamic = "force-dynamic";
 

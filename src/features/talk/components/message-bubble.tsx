@@ -1,8 +1,8 @@
 import { BookOpen, CornerDownRight, Lightbulb, TriangleAlert, Volume2 } from "lucide-react";
 
-import { categoryLabels } from "@/lib/ai/presets";
-import { containsTelugu } from "@/lib/format";
-import type { Message } from "@/lib/types";
+import { categoryLabels } from "@/shared/lib/ai/presets";
+import { containsTelugu } from "@/shared/lib/format";
+import type { Message } from "@/shared/lib/types";
 
 interface MessageBubbleProps {
   message: Message;

@@ -13,10 +13,10 @@ import {
   Trash2,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { defaultAiConfig, providerOrder, providerPresets } from "@/lib/ai/presets";
-import { apiFetch } from "@/lib/api-client";
-import { clearAiConfig, loadAiConfig, normalizeConfig, saveAiConfig } from "@/lib/client-config";
-import type { AiConfig, ProviderId } from "@/lib/types";
+import { defaultAiConfig, providerOrder, providerPresets } from "@/shared/lib/ai/presets";
+import { apiFetch } from "@/shared/lib/api-client";
+import { clearAiConfig, loadAiConfig, normalizeConfig, saveAiConfig } from "@/shared/lib/client-config";
+import type { AiConfig, ProviderId } from "@/shared/lib/types";
 
 function errorText(error: unknown): string {
   return error instanceof Error && error.message ? error.message : "Something went wrong.";

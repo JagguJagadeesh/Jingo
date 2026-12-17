@@ -1,5 +1,5 @@
 // biome-ignore lint/correctness/noUnusedImports: types used in function signatures below
-import type { Level, Message, Mode, Session } from "@/lib/types";
+import type { Level, Message, Mode, Session } from "@/shared/lib/types";
 
 const levelGuidance: Record<Level, string> = {
   beginner:

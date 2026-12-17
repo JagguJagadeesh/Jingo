@@ -1,7 +1,7 @@
-import { providerPresets } from "@/lib/ai/presets";
-import { buildTestPrompt, buildTestSystem } from "@/lib/ai/prompts";
-import { TestSchema } from "@/lib/ai/schemas";
-import type { AiConfig } from "@/lib/types";
+import { providerPresets } from "@/shared/lib/ai/presets";
+import { buildTestPrompt, buildTestSystem } from "@/shared/lib/ai/prompts";
+import { TestSchema } from "@/shared/lib/ai/schemas";
+import type { AiConfig } from "@/shared/lib/types";
 
 export class AiError extends Error {
   status: number;

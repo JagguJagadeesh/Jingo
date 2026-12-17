@@ -1,6 +1,6 @@
-import { categoryLabels } from "@/lib/ai/presets";
-import { getAllMessages, getAllSessions, getAllVocabulary } from "@/lib/db";
-import { wordsIn } from "@/lib/format";
+import { categoryLabels } from "@/shared/lib/ai/presets";
+import { getAllMessages, getAllSessions, getAllVocabulary } from "@/shared/lib/db";
+import { wordsIn } from "@/shared/lib/format";
 import type {
   ActivityDay,
   Correction,
@@ -11,7 +11,7 @@ import type {
   Session,
   SessionListItem,
   SessionRating,
-} from "@/lib/types";
+} from "@/shared/lib/types";
 
 const weekdayFormatter = new Intl.DateTimeFormat("en-IN", { weekday: "short" });
 

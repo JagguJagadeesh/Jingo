@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { DocsLayout } from "@/components/docs-layout";
-import { docPages, getDocPage } from "@/lib/docs";
-import { getDocContent } from "@/lib/docs-server";
+import { DocsLayout } from "@/features/docs/components/docs-layout";
+import { docPages, getDocPage } from "@/features/docs/lib/docs";
+import { getDocContent } from "@/features/docs/lib/docs-server";
 
 interface Props {
   params: Promise<{ slug: string[] }>;

@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { generateOpening } from "@/lib/ai/coach";
-import { AiError } from "@/lib/ai/providers";
-import { AiConfigSchema } from "@/lib/ai/schemas";
-import { addMessage, createSession, getMessages, getSession } from "@/lib/db";
-import { errorResponse, handleRouteError, readJson } from "@/lib/http";
-import { getFocusContext } from "@/lib/progress";
-import { normalizeAiConfig } from "@/lib/server-config";
-import type { Mode } from "@/lib/types";
+import { generateOpening } from "@/shared/lib/ai/coach";
+import { AiError } from "@/shared/lib/ai/providers";
+import { AiConfigSchema } from "@/shared/lib/ai/schemas";
+import { addMessage, createSession, getMessages, getSession } from "@/shared/lib/db";
+import { errorResponse, handleRouteError, readJson } from "@/shared/lib/http";
+import { getFocusContext } from "@/features/progress/lib/progress";
+import { normalizeAiConfig } from "@/shared/lib/server-config";
+import type { Mode } from "@/shared/lib/types";
 
 const CreateSessionSchema = z.object({
   mode: z.enum(["free", "roleplay", "guided", "adaptive"]),

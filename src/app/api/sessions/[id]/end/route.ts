@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { fallbackSummary, generateSummary } from "@/lib/ai/coach";
-import { AiError } from "@/lib/ai/providers";
-import { AiConfigSchema } from "@/lib/ai/schemas";
-import { endSession, getMessages, getSession } from "@/lib/db";
-import { errorResponse, handleRouteError, readJson } from "@/lib/http";
-import { normalizeAiConfig } from "@/lib/server-config";
+import { fallbackSummary, generateSummary } from "@/shared/lib/ai/coach";
+import { AiError } from "@/shared/lib/ai/providers";
+import { AiConfigSchema } from "@/shared/lib/ai/schemas";
+import { endSession, getMessages, getSession } from "@/shared/lib/db";
+import { errorResponse, handleRouteError, readJson } from "@/shared/lib/http";
+import { normalizeAiConfig } from "@/shared/lib/server-config";
 
 const EndRequestSchema = z.object({
   aiConfig: AiConfigSchema.optional(),

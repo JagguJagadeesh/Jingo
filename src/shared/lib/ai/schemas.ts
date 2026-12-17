@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import type { ErrorCategory, EstimatedLevel } from "@/lib/types";
+import type { ErrorCategory, EstimatedLevel } from "@/shared/lib/types";
 
 export const providerIds = [
   "openai",
