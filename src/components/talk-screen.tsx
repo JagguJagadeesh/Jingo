@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import {
   AlertCircle,
   ArrowRight,
@@ -20,12 +20,15 @@ import {
   Volume2,
   VolumeX,
   X,
+  ChevronDown,
+  ChevronUp,
   type LucideIcon,
 } from "lucide-react";
 
 import { ArcReactor } from "@/components/hud";
 import { MessageBubble } from "@/components/message-bubble";
 import { SessionRatingBlock, SessionSummaryBlock } from "@/components/session-review";
+import { VoiceSelector } from "@/components/voice-selector";
 import { useSpeechRecognition, useSpeechSynthesis } from "@/hooks/use-speech";
 import { apiFetch } from "@/lib/api-client";
 import { configIsUsable, loadAiConfig } from "@/lib/client-config";
@@ -106,6 +109,7 @@ export function TalkScreen() {
   const [hint, setHint] = useState<string | null>(null);
   const [hintLoading, setHintLoading] = useState(false);
   const [autoSpeak, setAutoSpeak] = useState(true);
+  const [voiceSelectorOpen, setVoiceSelectorOpen] = useState(false);
   const [elapsed, setElapsed] = useState(0);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -166,7 +170,7 @@ export function TalkScreen() {
     setNotice(null);
     setHint(null);
     setSummaryWarning(null);
-    speech.stop();
+    cleanupVoice();
 
     try {
       const data = await apiFetch<{ session: Session; messages: Message[]; warning?: string }>(
@@ -207,8 +211,7 @@ export function TalkScreen() {
       return;
     }
 
-    recognition.stop();
-    speech.stop();
+    cleanupVoice();
     setError(null);
     setHint(null);
     setSending(true);
@@ -287,8 +290,7 @@ export function TalkScreen() {
 
     setEnding(true);
     setError(null);
-    recognition.stop();
-    speech.stop();
+    cleanupVoice();
 
     try {
       const data = await apiFetch<{ session: Session; warning?: string }>(
@@ -312,8 +314,7 @@ export function TalkScreen() {
   }
 
   function resetToSetup() {
-    recognition.stop();
-    speech.stop();
+    cleanupVoice();
     setStage("setup");
     setSession(null);
     setMessages([]);
@@ -324,6 +325,11 @@ export function TalkScreen() {
     setSummaryWarning(null);
     setElapsed(0);
   }
+
+  const cleanupVoice = useCallback(() => {
+    recognition.stop();
+    speech.stop();
+  }, [recognition, speech]);
 
   function toggleAutoSpeak() {
     if (autoSpeak) speech.stop();
@@ -393,20 +399,30 @@ export function TalkScreen() {
                 AI Coach // Online
               </p>
             </div>
-            <button
-              type="button"
-              onClick={toggleAutoSpeak}
-              title={autoSpeak ? "Stop reading replies aloud" : "Read replies aloud"}
-              aria-pressed={autoSpeak}
-              className={`inline-flex items-center gap-1.5 rounded border px-2 py-1 font-mono text-[10px] uppercase tracking-[0.14em] transition-all ${
-                autoSpeak
-                  ? "border-arc-400/45 bg-arc-400/10 text-arc-200 shadow-[0_0_14px_-6px_rgba(46,215,255,0.7)]"
-                  : "border-arc-400/15 text-ink-400 hover:border-arc-400/35 hover:text-arc-200"
-              }`}
-            >
-              {autoSpeak ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
-              {autoSpeak ? "Voice on" : "Voice off"}
-            </button>
+            <div className="flex items-center gap-2">
+              <VoiceSelector
+                voice={speech.selectedVoice}
+                voices={speech.voices}
+                onChange={speech.setVoice}
+                supported={speech.supported}
+                open={voiceSelectorOpen}
+                onOpenChange={setVoiceSelectorOpen}
+              />
+              <button
+                type="button"
+                onClick={toggleAutoSpeak}
+                title={autoSpeak ? "Stop reading replies aloud" : "Read replies aloud"}
+                aria-pressed={autoSpeak}
+                className={`inline-flex items-center gap-1.5 rounded border px-2 py-1 font-mono text-[10px] uppercase tracking-[0.14em] transition-all ${
+                  autoSpeak
+                    ? "border-arc-400/45 bg-arc-400/10 text-arc-200 shadow-[0_0_14px_-6px_rgba(46,215,255,0.7)]"
+                    : "border-arc-400/15 text-ink-400 hover:border-arc-400/35 hover:text-arc-200"
+                }`}
+              >
+                {autoSpeak ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
+                {autoSpeak ? "Voice on" : "Voice off"}
+              </button>
+            </div>
           </div>
 
           <div className="scroll-slim flex-1 space-y-5 overflow-y-auto px-4 py-5 sm:px-6" aria-live="polite">
@@ -483,11 +499,13 @@ export function TalkScreen() {
                 onClick={recognition.toggle}
                 disabled={sending || !recognition.supported}
                 title={
-                  recognition.supported
-                    ? recognition.listening
-                      ? "Stop listening"
-                      : "Speak your reply"
-                    : "Voice input works best in Chrome or Edge"
+                  recognition.isMobileSafari
+                    ? "Tap to start listening, then speak immediately"
+                    : recognition.supported
+                      ? recognition.listening
+                        ? "Stop listening"
+                        : "Speak your reply"
+                      : "Voice input works best in Chrome or Edge"
                 }
                 aria-label={recognition.listening ? "Stop voice input" : "Start voice input"}
                 className={`flex h-10 w-10 shrink-0 items-center justify-center rounded border transition-all disabled:opacity-30 ${
@@ -803,6 +821,12 @@ export function TalkScreen() {
           <div className="hud-callout hud-callout-ember mt-5">
             <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
             <p>{error}</p>
+          </div>
+        ) : null}
+        {recognition.isMobileSafari ? (
+          <div className="hud-callout hud-callout-gold mt-5">
+            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+            <p>On iOS: tap the mic button, then speak immediately. iOS requires a user gesture per session.</p>
           </div>
         ) : null}
 
