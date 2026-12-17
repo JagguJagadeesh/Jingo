@@ -1,4 +1,4 @@
-# API Reference
+# Jingo — API Reference
 
 All routes are local Next.js App Router handlers under `src/app/api/`. There is **no authentication** — the app is for localhost/private use. Requests and responses are JSON unless noted. The browser sends the user's AI configuration with each AI-backed request; the server never persists it.
 
@@ -85,9 +85,80 @@ Non-2xx responses have the body:
 
 `summary` and `rating` are `null` until a review is saved. `estimatedLevel` ∈ `A1 | A2 | B1 | B2 | C1`.
 
+### SessionDetail
+
+```json
+{
+  "session": { "…": "Session" },
+  "messages": [{ "…": "Message" }]
+}
+```
+
+Messages ordered oldest → newest (`created_at, rowid`).
+
+### ProgressData
+
+```json
+{
+  "totals": {
+    "sessions": 3,
+    "completedSessions": 2,
+    "minutes": 12,
+    "turns": 14,
+    "words": 96,
+    "corrections": 5,
+    "correctionsPer100": 5.2,
+    "vocabulary": 7,
+    "practiceDays": 2
+  },
+  "streak": { "current": 1, "longest": 2 },
+  "activity": [
+    { "date": "2026-01-01", "label": "Thu", "minutes": 0, "sessions": 0 }
+  ],
+  "skills": {
+    "grammar": 3.5,
+    "vocabulary": 4,
+    "fluency": 3,
+    "task": 4,
+    "overall": 3.6,
+    "estimatedLevel": "A2",
+    "ratedSessions": 2
+  },
+  "errors": [
+    { "category": "tense", "count": 3, "latest": { "…": "Correction" } }
+  ],
+  "vocabulary": [
+    { "id": "uuid", "term": "commute", "meaningTelugu": "ప్రయాణం చేయడం", "example": "I commute by bus.", "sourceSessionId": "uuid", "createdAt": "…", "lastSeenAt": "…", "timesSeen": 2 }
+  ],
+  "recentSessions": [
+    { "id": "uuid", "mode": "free", "level": "beginner", "topic": "…", "startedAt": "…", "endedAt": "…", "durationSeconds": 300, "summary": {…}, "rating": {…}, "messageCount": 6, "turnCount": 3, "correctionCount": 1 }
+  ]
+}
+```
+
+- `activity` always has 14 entries (oldest → newest, ending today).
+- `skills` is `null` when no practice session has a rating.
+- `vocabulary` is capped at 100 items; `recentSessions` at 10 (newest first).
+- Only sessions with at least one user message count toward stats.
+
+### Export Payload
+
+```json
+{
+  "app": "Jingo",
+  "version": 1,
+  "exportedAt": "2026-01-01T10:00:00.000Z",
+  "sessions": ["Session"],
+  "messages": ["Message (all sessions, ordered oldest → newest)"],
+  "vocabulary": ["VocabularyItem"]
+}
+```
+
 ---
 
-## `POST /api/ai/test`
+## Endpoints
+
+### `POST /api/ai/test`
 
 Tests connectivity and credentials with a tiny AI request.
 
@@ -105,9 +176,11 @@ Tests connectivity and credentials with a tiny AI request.
 
 The message comes from the model's JSON reply (`{ "ok": true, "message": "..." }`) or defaults to `"Connected successfully."`. Invalid config → `400`; provider/key/network problems → mapped errors above (e.g. `502` "The AI provider rejected the API key…").
 
+**Implementation**: `src/app/api/ai/test/route.ts` → `testAiConnection()` in `providers.ts`.
+
 ---
 
-## `POST /api/sessions`
+### `POST /api/sessions`
 
 Creates a session and stores the coach's opening message.
 
@@ -139,9 +212,31 @@ Creates a session and stores the coach's opening message.
 
 The session and its opening message are persisted even when `warning` is present. Prompts are mode-specific: Free talk is learner-led, Roleplay stays in character, Guided topic stays on the chosen topic, and Adaptive/Smart practice receives recent mistakes, words and estimated level. Without `aiConfig` (or if the opening call fails), a canned opening line is used; roleplay fallbacks are written in character for the built-in scenarios.
 
+**Canned openings** (used when no AI config or AI fails):
+
+| Mode | Opening |
+| --- | --- |
+| free | "Hi! I'm ready for our conversation. What would you like to talk about today?" |
+| roleplay (Job interview) | "Good morning, thanks for coming in. To start, could you tell me a little about yourself?" |
+| roleplay (Phone call) | "Hello, this is the front desk. How can I help you today?" |
+| roleplay (At a shop) | "Hi there! Welcome in. Are you looking for anything in particular today?" |
+| roleplay (Doctor's visit) | "Hello, please have a seat. What brings you in today?" |
+| roleplay (Travel & directions) | "You look a little lost. Where are you trying to go?" |
+| roleplay (Workplace small talk) | "Morning! How was your weekend?" |
+| roleplay (At a restaurant) | "Good evening, welcome! Can I start you off with something to drink?" |
+| guided (Introduce yourself) | "Let's start easy: could you introduce yourself and tell me a little about what you do?" |
+| guided (Your daily routine) | "What does a typical morning look like for you?" |
+| guided (Your work) | "What do you do at work, and which part do you enjoy most?" |
+| guided (Weekend plans) | "What are you planning to do this weekend?" |
+| guided (Food & family) | "What is a favourite meal you enjoy with your family?" |
+| guided (Asking for help) | "Imagine you need help finding something nearby. What would you say to someone?" |
+| adaptive | "Let's have a relaxed conversation. How has your day been so far?" |
+
+**Implementation**: `src/app/api/sessions/route.ts` → `createSession()` + `addMessage()` in `db.ts`, `generateOpening()` in `coach.ts`.
+
 ---
 
-## `GET /api/sessions/[id]`
+### `GET /api/sessions/[id]`
 
 Returns one session and its transcript.
 
@@ -153,9 +248,11 @@ Returns one session and its transcript.
 
 Messages are ordered oldest → newest (`created_at, rowid`). `404` if the session does not exist.
 
+**Implementation**: `src/app/api/sessions/[id]/route.ts` → `getSession()`, `getMessages()` in `db.ts`. Exports `dynamic = "force-dynamic"`.
+
 ---
 
-## `DELETE /api/sessions/[id]`
+### `DELETE /api/sessions/[id]`
 
 Deletes a session and all of its messages (FK cascade). Vocabulary entries are kept.
 
@@ -167,9 +264,11 @@ Deletes a session and all of its messages (FK cascade). Vocabulary entries are k
 
 `404` if not found.
 
+**Implementation**: `src/app/api/sessions/[id]/route.ts` → `deleteSession()` in `db.ts`.
+
 ---
 
-## `POST /api/sessions/[id]/end`
+### `POST /api/sessions/[id]/end`
 
 Ends a session, computing a summary and (optionally) a rating. Idempotent.
 
@@ -194,16 +293,18 @@ Ends a session, computing a summary and (optionally) a rating. Idempotent.
 }
 ```
 
-Behaviour:
+**Behaviour**:
 
 - Already ended → returns `{ "session": … }` unchanged.
 - No user turns → "not enough conversation" summary, `rating: null`.
 - AI review fails → `fallbackSummary()` recap, `rating: null`, `warning` set. The session still ends.
 - AI succeeds → `summary` from AI; `rating` from AI or `null` if the model returned none.
 
+**Implementation**: `src/app/api/sessions/[id]/end/route.ts` → `getMessages()`, `fallbackSummary()`, `generateSummary()`, `endSession()` in `db.ts`.
+
 ---
 
-## `POST /api/chat/turn`
+### `POST /api/chat/turn`
 
 Sends one learner message and gets the coach's structured reply. Both messages are stored only if the AI call succeeds.
 
@@ -236,18 +337,20 @@ Sends one learner message and gets the coach's structured reply. Both messages a
 }
 ```
 
-Errors:
+**Errors**:
 
 - `404` "This session no longer exists."
 - `400` "This session has already ended. Start a new conversation to keep practising." (also returned if the session was ended while the AI call was in flight; in that case nothing is stored)
 - `400` validation message (empty / too long content, bad config).
 - AI failures → `400/429/502/504` as above; **no DB writes occur**.
 
-Side effect: `newWords` are upserted into `vocabulary` (case-insensitive `term`; updates meaning, last seen, `timesSeen += 1`).
+**Side effect**: `newWords` are upserted into `vocabulary` (case-insensitive `term`; updates meaning, last seen, `timesSeen += 1`).
+
+**Implementation**: `src/app/api/chat/turn/route.ts` → `getMessages()`, `generateTurn()`, `addTurnMessages()` in `db.ts`.
 
 ---
 
-## `POST /api/chat/hint`
+### `POST /api/chat/hint`
 
 Asks for a short English nudge based on the recent conversation and mode/scenario. Not persisted.
 
@@ -265,108 +368,55 @@ Asks for a short English nudge based on the recent conversation and mode/scenari
 
 The response field keeps its legacy name `hintTelugu`, but its value is English.
 
-Errors: `404` missing session; `400` ended session or no assistant message yet ("Start the conversation first, then ask for a hint."); AI failures as above.
+**Errors**: `404` missing session; `400` ended session or no assistant message yet ("Start the conversation first, then ask for a hint."); AI failures as above.
+
+**Implementation**: `src/app/api/chat/hint/route.ts` → `getMessages()`, `generateHint()` in `coach.ts`.
 
 ---
 
-## `GET /api/progress`
+### `GET /api/progress`
 
 Computes the dashboard payload from SQLite (`dynamic = "force-dynamic"`).
 
-**Response `200`** — `ProgressData`:
+**Response `200`** — `ProgressData` (see shape above).
 
-```json
-{
-  "totals": {
-    "sessions": 3,
-    "completedSessions": 2,
-    "minutes": 12,
-    "turns": 14,
-    "words": 96,
-    "corrections": 5,
-    "correctionsPer100": 5.2,
-    "vocabulary": 7,
-    "practiceDays": 2
-  },
-  "streak": { "current": 1, "longest": 2 },
-  "activity": [
-    { "date": "2026-01-01", "label": "Thu", "minutes": 0, "sessions": 0 }
-  ],
-  "skills": {
-    "grammar": 3.5,
-    "vocabulary": 4,
-    "fluency": 3,
-    "task": 4,
-    "overall": 3.6,
-    "estimatedLevel": "A2",
-    "ratedSessions": 2
-  },
-  "errors": [
-    {
-      "category": "tense",
-      "count": 3,
-      "latest": { "…": "Correction" }
-    }
-  ],
-  "vocabulary": [
-    {
-      "id": "uuid",
-      "term": "commute",
-      "meaningTelugu": "ప్రయాణం చేయడం",
-      "example": "I commute by bus.",
-      "sourceSessionId": "uuid | null",
-      "createdAt": "…",
-      "lastSeenAt": "…",
-      "timesSeen": 2
-    }
-  ],
-  "recentSessions": [
-    {
-      "id": "uuid",
-      "mode": "free",
-      "level": "beginner",
-      "topic": "…",
-      "startedAt": "…",
-      "endedAt": "… | null",
-      "durationSeconds": 300,
-      "summary": { "…": "SessionSummary | null" },
-      "rating": { "…": "SessionRating | null" },
-      "messageCount": 6,
-      "turnCount": 3,
-      "correctionCount": 1
-    }
-  ]
-}
-```
+**Calculations** (deterministic, from stored data):
 
-- `activity` always has 14 entries (oldest → newest, ending today).
-- `skills` is `null` when no practice session has a rating.
-- `vocabulary` is capped at 100 items; `recentSessions` at 10 (newest first). `meaningTelugu` stores the raw word meaning; the Progress UI shows terms and examples only, so Telugu stays limited to chat/transcript new-word cards.
-- Only sessions with at least one user message count toward stats. See `docs/ARCHITECTURE.md` for exact formulas.
+| Field | Source |
+| --- | --- |
+| `totals.sessions` | Count of sessions with ≥1 user message |
+| `totals.completedSessions` | Count of sessions with `endedAt` not null |
+| `totals.minutes` | Ceiling of sum of `durationSeconds / 60` |
+| `totals.turns` | Count of user messages across practice sessions |
+| `totals.words` | Sum of English word counts in user messages (`/[A-Za-z]+(?:'[A-Za-z]+)?/g`) |
+| `totals.corrections` | Count of assistant messages with `correction` |
+| `totals.correctionsPer100` | `(corrections / words) * 100`, 1 decimal |
+| `totals.vocabulary` | Count of vocabulary rows |
+| `totals.practiceDays` | Distinct local dates with ≥1 user message |
+| `streak.current` | Consecutive days ending today or yesterday |
+| `streak.longest` | Max consecutive days ever |
+| `activity[14]` | 14 days ending today; minutes = ceil(seconds/60) |
+| `skills` | Averages of last 10 rated sessions (1 decimal) |
+| `errors` | Corrections grouped by category, count + latest example |
+| `vocabulary[100]` | All vocab, newest `lastSeenAt` first |
+| `recentSessions[10]` | Practice sessions newest first |
+
+**Implementation**: `src/app/api/progress/route.ts` → `getProgressData()` in `progress.ts`.
 
 ---
 
-## `GET /api/export`
+### `GET /api/export`
 
 Downloads a JSON backup (`dynamic = "force-dynamic"`).
 
 **Response `200`**
 
 - Headers: `Content-Type: application/json; charset=utf-8`, `Content-Disposition: attachment; filename="jingo-backup-YYYY-MM-DD.json"`, `Cache-Control: no-store`.
-- Body:
-
-```json
-{
-  "app": "Jingo",
-  "version": 1,
-  "exportedAt": "2026-01-01T10:00:00.000Z",
-  "sessions": ["Session"],
-  "messages": ["Message (all sessions, ordered oldest → newest)"],
-  "vocabulary": ["VocabularyItem"]
-}
-```
+- Body: Export Payload (see shape above).
 
 The AI configuration and API key are never part of the database or the export.
+
+**Implementation**: `src/app/api/export/route.ts` → `getAllSessions()`, `getAllMessages()`, `getAllVocabulary()` in `db.ts`.
 
 ---
 
@@ -383,4 +433,41 @@ The AI configuration and API key are never part of the database or the export.
 | `GET /api/progress` | `src/app/api/progress/route.ts` | `force-dynamic`. |
 | `GET /api/export` | `src/app/api/export/route.ts` | `force-dynamic`; attachment download. |
 
-Client helper: `apiFetch<T>(url, init)` from `src/lib/api-client.ts` sets `Content-Type: application/json` and `cache: "no-store"`, and throws `ApiError(message, status)` using the server's `{ error }` body.
+---
+
+## Client helper
+
+`apiFetch<T>(url, init)` from `src/lib/api-client.ts`:
+
+- Sets `Content-Type: application/json` and `cache: "no-store"`
+- Returns typed `T` on success
+- Throws `ApiError(message, status)` using the server's `{ error }` body
+- Timeout: 90s (server provider timeout is 60s)
+
+---
+
+## Error handling internals
+
+`src/lib/http.ts` exports:
+
+- `readJson(request)` — parses JSON body, returns `unknown`
+- `errorResponse(message, status)` — returns `NextResponse.json({ error: message }, { status })`
+- `handleRouteError(error)` — maps:
+  - `AiError` → its own `status` and `message`
+  - `ZodError` → 400 with first issue message
+  - Everything else → 500 "Something went wrong on the local server. Please try again."
+
+---
+
+## AI Provider details
+
+| Provider | Endpoint | Auth header | Key required |
+| --- | --- | --- | --- |
+| OpenAI | `{baseUrl}/chat/completions` | `Authorization: Bearer {key}` | Yes |
+| OpenRouter | `{baseUrl}/chat/completions` | `Authorization: Bearer {key}` + `HTTP-Referer`, `X-Title` | Yes |
+| Custom | `{baseUrl}/chat/completions` | `Authorization: Bearer {key}` (if key set) | No |
+| Ollama | `{baseUrl}/chat/completions` | (none) | No |
+| Anthropic | `{baseUrl}/messages` | `x-api-key: {key}` + `anthropic-version: 2023-06-01` | Yes |
+| Gemini | `{baseUrl}/models/{model}:generateContent` | `x-goog-api-key: {key}` | Yes |
+
+All requests: 60s timeout, 1 retry on schema validation failure, key redaction in errors.

@@ -1,4 +1,4 @@
-# Development Guide
+# Jingo — Development Guide
 
 ## Requirements and setup
 
@@ -33,6 +33,7 @@ AI settings are **not** environment variables — they live in the browser's `lo
 - DB files live in `data/` and are gitignored (`data/*.db`, `data/*.db-*`). WAL mode creates `-shm` and `-wal` sidecars; they are ignored too.
 - To reset all data: stop any running server, then delete `data/jingo.db`, `data/jingo.db-shm`, `data/jingo.db-wal` (PowerShell: `Remove-Item .\data\jingo.db* -Force`). The schema is created on next DB access.
 - To clear only the browser AI settings, remove `jingo.aiConfig.v1` from `localStorage` (or use "Remove saved settings" in Settings).
+- To clear voice preference, remove `jingo.voice.v1` from `localStorage`.
 - The database stores everything user-created; never commit it.
 
 ## Testing without a real API key (mock provider)
@@ -76,7 +77,7 @@ function replyFor(system, user) {
       suggestedReplies: ["It was a good day.", "I was busy at work."],
     };
   }
-  // Default: one conversation turn. (Derive the learner's message from the prompt when needed.)
+  // Default: one conversation turn.
   return {
     reply: "That sounds like a busy day! What did you do at the office?",
     correction: {
@@ -157,13 +158,15 @@ Run the app (`pnpm dev` or `pnpm build && pnpm start`) with the mock server runn
 8. **Empty state** — With a fresh DB, Progress shows the "start with one conversation" card and export is disabled.
 9. **Error cases** — Use a wrong base URL (unreachable) or model `bad-key` and confirm the error callout shows a friendly, redacted message; a failed turn is not persisted and the draft is restored.
 10. **Fallback review** — End a session with the mock stopped (or an invalid endpoint) and confirm a simple recap is saved with `rating: null` and a warning message.
+11. **Voice** — Test mic button (permission flow), auto-speak toggle, per-message listen button, voice selector dropdown. On iOS Safari, verify the "tap then speak immediately" flow.
+12. **Reduced motion** — Enable "Reduce motion" in OS settings; verify scanlines hidden, animations collapsed, focus states still visible.
 
 ### 4. Cleanup
 
 - Stop the dev/prod server and mock server. On Windows, find listeners on ports 3000/4010 with `Get-NetTCPConnection -LocalPort 3000,4010 -State Listen` and stop them (`taskkill /PID <pid> /T /F`).
 - Delete test data: `Remove-Item .\data\jingo.db* -Force` (keep the empty `data/` directory or let the app recreate it).
 - Remove the mock script from your temp directory.
-- In the browser tab you used, clear `jingo.aiConfig.v1` from `localStorage`.
+- In the browser tab you used, clear `jingo.aiConfig.v1` and `jingo.voice.v1` from `localStorage`.
 - If you built for testing, remember `.next/` is ignored; no need to delete it, but rebuild after changes.
 
 ## Browser and speech notes
@@ -171,7 +174,8 @@ Run the app (`pnpm dev` or `pnpm build && pnpm start`) with the mock server runn
 - Voice input uses `SpeechRecognition`/`webkitSpeechRecognition`; synthesis uses `speechSynthesis`. Chrome and Edge have the best support.
 - On non-iOS browsers `useSpeechRecognition` requests `getUserMedia({ audio: true })` before starting recognition, so blocked permission, missing/busy microphones and insecure origins produce specific messages (site-settings steps, no device, busy, use localhost/HTTPS). iOS Safari skips the preflight because it needs the tap gesture to go straight to `recognition.start()`. Problems with mic access show a "Try mic again" action, and "Type instead" focuses the composer.
 - Speech recognition may need network access in Chrome/Edge. Transient `network` errors are retried twice with short backoff (350 ms, 900 ms). If a session ends on its own while the user is still listening, it restarts with a guard against tight loops.
-- Where the browser supports on-device recognition (`SpeechRecognition.available`/`install`), a network error offers "Use offline voice", which installs the `en-IN` language pack and runs recognition with `processLocally = true`. When the offline pack is available, recognition prefers it. mic input appends the final transcript to the draft without auto-sending. Tapping the mic button to stop lets the browser finish the current phrase and delivers any final result; sending, ending, starting a new session, or unmounting cancels recognition cleanly. Final chunks are accumulated (not overwritten) and flushed on stop/end.
+- Where the browser supports on-device recognition (`SpeechRecognition.available`/`install`), a network error offers "Use offline voice", which installs the `en-IN` language pack and runs recognition with `processLocally = true`. When the offline pack is available, recognition prefers it.
+- Mic input appends the final transcript to the draft without auto-sending. Tapping the mic button to stop lets the browser finish the current phrase and delivers any final result; sending, ending, starting a new session, or unmounting cancels recognition cleanly. Final chunks are accumulated (not overwritten) and flushed on stop/end.
 - `useSpeechSynthesis` stores the chosen voice in `localStorage["jingo.voice.v1"]` (non-sensitive; the AI key remains only under `jingo.aiConfig.v1`). "Auto (system)" clears that preference and uses the browser's `en-IN` voice. Speaking again cancels the previous utterance and waits briefly before queuing the new one. The Listen button on each coach message reflects the active utterance and can stop it (auto-speak is independent).
 - `apiFetch()` aborts requests after 90s (the server's provider timeout is 60s) and maps timeout/network failures to friendly `ApiError` messages.
 - There is no streaming; AI responses arrive in a single response. Typical test runs use short mock responses.
@@ -200,6 +204,21 @@ Create `src/app/api/<path>/route.ts`, validate with Zod, call `handleRouteError`
 
 Edit `@theme` / base layers in `src/app/globals.css` first, then grep components for the old token/class. Update `docs/DESIGN.md`. Keep the unslop rules in `AGENTS.md`.
 
+### Modify progress calculations
+
+Edit `src/lib/progress.ts` (`getProgressData`, `getFocusContext`). All formulas are deterministic — no AI involved. Update `docs/ARCHITECTURE.md` and `docs/API.md` (ProgressData shape) when changing outputs.
+
+### Add a new practice mode
+
+1. Add to `Mode` type in `src/lib/types.ts`.
+2. Add label/description/icon in `src/lib/ai/presets.ts` (`modeLabels`, `modeOptions` in talk-screen).
+3. Add canned opening in `src/app/api/sessions/route.ts` (`defaultOpening`).
+4. Add mode guidance in `src/lib/ai/prompts.ts` (`modeGuidance`, `openingGuidance`).
+5. Add topic list if needed (`roleplayTopics`, `guidedTopics`).
+6. Update `topicForMode` in `presets.ts`.
+7. Update UI in `talk-screen.tsx` (mode cards, topic select).
+8. Update docs.
+
 ## Troubleshooting
 
 | Symptom | Likely cause / fix |
@@ -212,9 +231,19 @@ Edit `@theme` / base layers in `src/app/globals.css` first, then grep components
 | Voice buttons disabled | Browser lacks the Web Speech API (use Chrome/Edge) or mic permission was denied. |
 | `next dev` modifies `AGENTS.md` | Expected: it re-adds the two Next.js blocks at the bottom. Keep them and commit the file. |
 | Stale UI after changes | Restart the dev server, or rebuild before `npm start`. Only one server can bind port 3000. |
+| TypeScript errors about `context.params` | Next 16 route params are promises: `const { id } = await context.params`. |
+| Database locked / busy | WAL mode handles concurrency, but only one process should write. Stop other servers. |
+| `localStorage` migration not working | Clear `maatalu.aiConfig.v1` and `maatalu.voice.v1` manually, reload. |
 
 ## Git notes
 
 - Everything except `node_modules/`, `.next/`, `out/`, DB files, build info, `.env*`, and logs is tracked (see `.gitignore`).
 - `next-env.d.ts` is generated by Next and is intentionally tracked; `tsconfig.json` includes `.next/dev/types/**/*.ts`.
 - Before committing: `pnpm typecheck`, `pnpm build`, make sure no test DB or temp files are staged, and update docs when behaviour/contracts/design change.
+
+## Verification before committing
+
+1. `pnpm typecheck` and `pnpm build` both pass.
+2. For UI or flow changes, run the mock-provider end-to-end check above and check the browser console is clean.
+3. For visual changes, inspect Talk setup/chat/summary, Settings, Progress, and session detail at desktop and narrow widths; keep test data out of the repo.
+4. Clean up: stop dev/prod and mock servers, delete `data/jingo.db*` test data and remove any test AI config from `localStorage`.
