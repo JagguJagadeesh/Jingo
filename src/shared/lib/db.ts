@@ -5,7 +5,6 @@ import { DatabaseSync } from "node:sqlite";
 
 import type {
   Correction,
-  EstimatedLevel,
   Level,
   Message,
   Mode,
@@ -76,6 +75,7 @@ function openDatabase(): DatabaseSync {
 
     CREATE INDEX IF NOT EXISTS idx_messages_session ON messages(session_id, created_at);
     CREATE INDEX IF NOT EXISTS idx_sessions_started ON sessions(started_at);
+    CREATE INDEX IF NOT EXISTS idx_vocabulary_last_seen ON vocabulary(last_seen_at);
 
     CREATE TABLE IF NOT EXISTS vocabulary (
       id TEXT PRIMARY KEY,
@@ -93,6 +93,18 @@ function openDatabase(): DatabaseSync {
 
 const db: DatabaseSync = (globalThis as DbGlobal).__jingoDb ?? openDatabase();
 (globalThis as DbGlobal).__jingoDb = db;
+
+// Prepared statements are cached per SQL string: node:sqlite re-parses the
+// SQL on every `prepare()`, and these queries run on every chat turn.
+const statements = new Map<string, ReturnType<DatabaseSync["prepare"]>>();
+function stmt(sql: string): ReturnType<DatabaseSync["prepare"]> {
+  let cached = statements.get(sql);
+  if (!cached) {
+    cached = db.prepare(sql);
+    statements.set(sql, cached);
+  }
+  return cached;
+}
 
 function parseJson<T>(value: string | null): T | null {
   if (!value) return null;
@@ -182,22 +194,34 @@ function mapVocabulary(row: VocabularyRow): VocabularyItem {
 export function createSession(input: { mode: Mode; level: Level; topic: string }): Session {
   const id = randomUUID();
   const startedAt = new Date().toISOString();
-  db.prepare(
-    "INSERT INTO sessions (id, mode, level, topic, started_at) VALUES (?, ?, ?, ?, ?)"
-  ).run(id, input.mode, input.level, input.topic, startedAt);
+  stmt("INSERT INTO sessions (id, mode, level, topic, started_at) VALUES (?, ?, ?, ?, ?)").run(
+    id,
+    input.mode,
+    input.level,
+    input.topic,
+    startedAt
+  );
   return getSession(id) as Session;
 }
 
 export function getSession(id: string): Session | null {
-  const row = db.prepare("SELECT * FROM sessions WHERE id = ?").get(id) as SessionRow | undefined;
+  const row = stmt("SELECT * FROM sessions WHERE id = ?").get(id) as SessionRow | undefined;
   return row ? mapSession(row) : null;
 }
 
 export function getMessages(sessionId: string): Message[] {
-  const rows = db
-    .prepare("SELECT * FROM messages WHERE session_id = ? ORDER BY created_at ASC, rowid ASC")
-    .all(sessionId) as unknown as MessageRow[];
+  const rows = stmt(
+    "SELECT * FROM messages WHERE session_id = ? ORDER BY created_at ASC, rowid ASC"
+  ).all(sessionId) as unknown as MessageRow[];
   return rows.map(mapMessage);
+}
+
+/** Last `limit` messages of a session, oldest first. */
+export function getRecentMessages(sessionId: string, limit: number): Message[] {
+  const rows = stmt(
+    "SELECT * FROM messages WHERE session_id = ? ORDER BY created_at DESC, rowid DESC LIMIT ?"
+  ).all(sessionId, limit) as unknown as MessageRow[];
+  return rows.reverse().map(mapMessage);
 }
 
 export function addMessage(input: {
@@ -212,7 +236,7 @@ export function addMessage(input: {
   const id = randomUUID();
   const createdAt = new Date().toISOString();
   const newWords = input.newWords?.length ? input.newWords : null;
-  db.prepare(
+  stmt(
     `INSERT INTO messages
       (id, session_id, role, content, correction_json, new_words_json, hint_telugu, suggested_replies_json, created_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
@@ -246,7 +270,7 @@ export function addMessage(input: {
 }
 
 function saveNewWords(sessionId: string, words: NewWord[], now: string): void {
-  const statement = db.prepare(
+  const statement = stmt(
     `INSERT INTO vocabulary
       (id, term, meaning_telugu, example, source_session_id, created_at, last_seen_at, times_seen)
      VALUES (?, ?, ?, ?, ?, ?, ?, 1)
@@ -294,7 +318,7 @@ export function addTurnMessages(
 ): { userMessage: Message; assistantMessage: Message } | null {
   db.exec("BEGIN IMMEDIATE");
   try {
-    const row = db.prepare("SELECT ended_at FROM sessions WHERE id = ?").get(sessionId) as
+    const row = stmt("SELECT ended_at FROM sessions WHERE id = ?").get(sessionId) as
       | { ended_at: string | null }
       | undefined;
     if (!row || row.ended_at) {
@@ -337,7 +361,7 @@ export function endSession(
   }
 ): Session | null {
   const endedAt = new Date().toISOString();
-  db.prepare(
+  stmt(
     `UPDATE sessions
      SET ended_at = ?, duration_seconds = ?, summary_json = ?, rating_json = ?
      WHERE id = ? AND ended_at IS NULL`
@@ -352,35 +376,61 @@ export function endSession(
 }
 
 export function deleteSession(id: string): boolean {
-  const result = db.prepare("DELETE FROM sessions WHERE id = ?").run(id);
+  const result = stmt("DELETE FROM sessions WHERE id = ?").run(id);
   return Number(result.changes) > 0;
 }
 
 export function getAllSessions(): Session[] {
-  const rows = db
-    .prepare("SELECT * FROM sessions ORDER BY started_at ASC, rowid ASC")
-    .all() as unknown as SessionRow[];
+  const rows = stmt(
+    "SELECT * FROM sessions ORDER BY started_at ASC, rowid ASC"
+  ).all() as unknown as SessionRow[];
   return rows.map(mapSession);
 }
 
 export function getAllMessages(): Message[] {
-  const rows = db
-    .prepare("SELECT * FROM messages ORDER BY created_at ASC, rowid ASC")
-    .all() as unknown as MessageRow[];
+  const rows = stmt(
+    "SELECT * FROM messages ORDER BY created_at ASC, rowid ASC"
+  ).all() as unknown as MessageRow[];
   return rows.map(mapMessage);
 }
 
 export function getAllVocabulary(): VocabularyItem[] {
-  const rows = db
-    .prepare("SELECT * FROM vocabulary ORDER BY last_seen_at DESC")
-    .all() as unknown as VocabularyRow[];
+  const rows = stmt(
+    "SELECT * FROM vocabulary ORDER BY last_seen_at DESC, rowid DESC"
+  ).all() as unknown as VocabularyRow[];
   return rows.map(mapVocabulary);
 }
 
-export function getVocabularyForExport(): VocabularyItem[] {
-  return getAllVocabulary();
+// --- Focused queries for the Smart-practice focus context -----------------
+// These avoid loading every row (and parsing every JSON blob) on each turn.
+
+export function getUserMessageCount(): number {
+  const row = stmt("SELECT COUNT(*) AS n FROM messages WHERE role = 'user'").get() as {
+    n: number;
+  };
+  return row.n;
 }
 
-export function isEstimatedLevel(value: unknown): value is EstimatedLevel {
-  return value === "A1" || value === "A2" || value === "B1" || value === "B2" || value === "C1";
+export function getLatestRating(): SessionRating | null {
+  const row = stmt(
+    "SELECT rating_json FROM sessions WHERE rating_json IS NOT NULL ORDER BY started_at DESC, rowid DESC LIMIT 1"
+  ).get() as { rating_json: string | null } | undefined;
+  return row?.rating_json ? parseJson<SessionRating>(row.rating_json) : null;
+}
+
+/** Every stored correction, oldest first, so the last one per category is the latest. */
+export function getAllCorrections(): Correction[] {
+  const rows = stmt(
+    "SELECT correction_json FROM messages WHERE correction_json IS NOT NULL ORDER BY created_at ASC, rowid ASC"
+  ).all() as unknown as Array<{ correction_json: string | null }>;
+  return rows
+    .map((row) => parseJson<Correction>(row.correction_json))
+    .filter((correction): correction is Correction => correction != null);
+}
+
+export function getRecentVocabulary(limit: number): VocabularyItem[] {
+  const rows = stmt("SELECT * FROM vocabulary ORDER BY last_seen_at DESC, rowid DESC LIMIT ?").all(
+    limit
+  ) as unknown as VocabularyRow[];
+  return rows.map(mapVocabulary);
 }

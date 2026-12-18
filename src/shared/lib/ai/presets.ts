@@ -68,14 +68,16 @@ export const providerPresets: Record<ProviderId, ProviderPreset> = {
   },
 };
 
-export const providerOrder: ProviderId[] = [
+export const providerIds = [
   "openai",
   "anthropic",
   "gemini",
   "openrouter",
   "custom",
   "ollama",
-];
+] as const;
+
+export const providerOrder: ProviderId[] = [...providerIds];
 
 export const defaultAiConfig: AiConfig = {
   provider: "openai",
@@ -117,7 +119,9 @@ export const roleplayTopics = [
   "Travel & directions",
   "Workplace small talk",
   "At a restaurant",
-];
+] as const;
+
+export type RoleplayTopic = (typeof roleplayTopics)[number];
 
 export const guidedTopics = [
   "Introduce yourself",
@@ -126,13 +130,21 @@ export const guidedTopics = [
   "Weekend plans",
   "Food & family",
   "Asking for help",
-];
+] as const;
+
+export type GuidedTopic = (typeof guidedTopics)[number];
+
+export function isRoleplayTopic(topic: string): topic is RoleplayTopic {
+  return (roleplayTopics as readonly string[]).includes(topic);
+}
+
+export function isGuidedTopic(topic: string): topic is GuidedTopic {
+  return (guidedTopics as readonly string[]).includes(topic);
+}
 
 export function topicForMode(mode: Mode, currentTopic: string): string {
   if (mode === "free") return "Everyday conversation";
   if (mode === "adaptive") return "AI-selected practice";
-  if (mode === "roleplay") {
-    return roleplayTopics.includes(currentTopic) ? currentTopic : roleplayTopics[0];
-  }
-  return guidedTopics.includes(currentTopic) ? currentTopic : guidedTopics[0];
+  if (mode === "roleplay") return isRoleplayTopic(currentTopic) ? currentTopic : roleplayTopics[0];
+  return isGuidedTopic(currentTopic) ? currentTopic : guidedTopics[0];
 }

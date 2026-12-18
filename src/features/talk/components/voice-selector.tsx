@@ -123,8 +123,8 @@ export function VoiceSelector({
         title={currentLabel}
         className={`inline-flex items-center gap-1.5 rounded border px-2 py-1 font-mono text-[10px] uppercase tracking-[0.14em] transition-all ${
           open
-            ? "border-arc-400/70 bg-arc-400/10 text-arc-200 shadow-[0_0_14px_-6px_rgba(46,215,255,0.7)]"
-            : "border-arc-400/15 text-ink-400 hover:border-arc-400/45 hover:text-arc-100"
+            ? "border-arc-400/70 bg-arc-400/10 text-arc-700"
+            : "border-arc-400/15 text-ink-400 hover:border-arc-400/45 hover:text-arc-700"
         }`}
       >
         <Volume2 className="h-3.5 w-3.5 shrink-0" />
@@ -154,8 +154,8 @@ export function VoiceSelector({
             onClick={() => selectVoice(null)}
             className={`flex w-full items-center gap-2 rounded px-2.5 py-2 text-left font-mono text-[11px] transition-colors ${
               !voice
-                ? "bg-arc-400/15 text-arc-100"
-                : "text-ink-300 hover:bg-arc-400/10 hover:text-arc-100"
+                ? "bg-arc-400/15 text-arc-700"
+                : "text-ink-300 hover:bg-arc-400/10 hover:text-arc-700"
             }`}
           >
             <Volume2 className="h-3.5 w-3.5 shrink-0" />
@@ -173,8 +173,8 @@ export function VoiceSelector({
                 onClick={() => selectVoice(item)}
                 className={`flex w-full items-center gap-2 rounded px-2.5 py-2 text-left font-mono text-[11px] transition-colors ${
                   selected
-                    ? "bg-arc-400/15 text-arc-100"
-                    : "text-ink-300 hover:bg-arc-400/10 hover:text-arc-100"
+                    ? "bg-arc-400/15 text-arc-700"
+                    : "text-ink-300 hover:bg-arc-400/10 hover:text-arc-700"
                 }`}
               >
                 <Volume2 className="h-3.5 w-3.5 shrink-0" />

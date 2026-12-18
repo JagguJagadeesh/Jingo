@@ -144,6 +144,38 @@ function networkError(error: unknown, apiKey: string): AiError {
   );
 }
 
+/**
+ * Shared fetch → read → JSON-parse → extract → empty-check pipeline used by
+ * all three provider adapters; they differ only in URL, headers, body shape,
+ * and how content is pulled out of the payload.
+ */
+async function postAndExtract(
+  url: string,
+  headers: Record<string, string>,
+  body: unknown,
+  apiKey: string,
+  extract: (payload: unknown) => string
+): Promise<string> {
+  const response = await fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
+
+  const raw = await readOrThrow(response, apiKey);
+  let payload: unknown;
+  try {
+    payload = JSON.parse(raw);
+  } catch {
+    throw new AiError("The AI provider returned an unexpected response.", 502);
+  }
+  const content = extract(payload);
+  if (!content.trim())
+    throw new AiError("The AI provider returned an empty response. Please try again.", 502);
+  return content;
+}
+
 async function callOpenAiCompatible(
   config: AiConfig,
   system: string,
@@ -161,31 +193,20 @@ async function callOpenAiCompatible(
     headers["X-Title"] = "Jingo";
   }
 
-  const response = await fetch(`${baseUrl}/chat/completions`, {
-    method: "POST",
+  return postAndExtract(
+    `${baseUrl}/chat/completions`,
     headers,
-    body: JSON.stringify({
+    {
       model: config.model,
       messages: [
         { role: "system", content: system },
         { role: "user", content: prompt },
       ],
       stream: false,
-    }),
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-  });
-
-  const raw = await readOrThrow(response, apiKey);
-  let payload: unknown;
-  try {
-    payload = JSON.parse(raw);
-  } catch {
-    throw new AiError("The AI provider returned an unexpected response.", 502);
-  }
-  const content = extractOpenAiContent(payload);
-  if (!content.trim())
-    throw new AiError("The AI provider returned an empty response. Please try again.", 502);
-  return content;
+    },
+    apiKey,
+    extractOpenAiContent
+  );
 }
 
 async function callAnthropic(
@@ -197,34 +218,23 @@ async function callAnthropic(
   baseUrl: string
 ): Promise<string> {
   if (!apiKey) throw new AiError("Add your Anthropic API key in Settings.", 400);
-  const response = await fetch(`${baseUrl}/messages`, {
-    method: "POST",
-    headers: {
+  return postAndExtract(
+    `${baseUrl}/messages`,
+    {
       "Content-Type": "application/json",
       "x-api-key": apiKey,
       "anthropic-version": "2023-06-01",
     },
-    body: JSON.stringify({
+    {
       model: config.model,
       max_tokens: maxTokens,
       temperature: 0.6,
       system,
       messages: [{ role: "user", content: prompt }],
-    }),
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-  });
-
-  const raw = await readOrThrow(response, apiKey);
-  let payload: unknown;
-  try {
-    payload = JSON.parse(raw);
-  } catch {
-    throw new AiError("The AI provider returned an unexpected response.", 502);
-  }
-  const content = extractAnthropicContent(payload);
-  if (!content.trim())
-    throw new AiError("The AI provider returned an empty response. Please try again.", 502);
-  return content;
+    },
+    apiKey,
+    extractAnthropicContent
+  );
 }
 
 async function callGemini(
@@ -237,31 +247,20 @@ async function callGemini(
 ): Promise<string> {
   if (!apiKey) throw new AiError("Add your Gemini API key in Settings.", 400);
   const model = config.model.replace(/^models\//, "");
-  const response = await fetch(`${baseUrl}/models/${encodeURIComponent(model)}:generateContent`, {
-    method: "POST",
-    headers: {
+  return postAndExtract(
+    `${baseUrl}/models/${encodeURIComponent(model)}:generateContent`,
+    {
       "Content-Type": "application/json",
       "x-goog-api-key": apiKey,
     },
-    body: JSON.stringify({
+    {
       systemInstruction: { parts: [{ text: system }] },
       contents: [{ role: "user", parts: [{ text: prompt }] }],
       generationConfig: { temperature: 0.7, maxOutputTokens: maxTokens },
-    }),
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-  });
-
-  const raw = await readOrThrow(response, apiKey);
-  let payload: unknown;
-  try {
-    payload = JSON.parse(raw);
-  } catch {
-    throw new AiError("The AI provider returned an unexpected response.", 502);
-  }
-  const content = extractGeminiContent(payload);
-  if (!content.trim())
-    throw new AiError("The AI provider returned an empty response. Please try again.", 502);
-  return content;
+    },
+    apiKey,
+    extractGeminiContent
+  );
 }
 
 export async function generateJson(

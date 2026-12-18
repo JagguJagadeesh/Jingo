@@ -20,7 +20,7 @@ export function CopyButton({ code }: { code: string }) {
     <button
       type="button"
       onClick={handleCopy}
-      className="rounded p-1.5 text-ink-400 transition-colors hover:bg-arc-400/10 hover:text-arc-200"
+      className="rounded p-1.5 text-ink-400 transition-colors hover:bg-arc-400/10 hover:text-arc-700"
       aria-label={copied ? "Copied!" : "Copy to clipboard"}
     >
       {copied ? (

@@ -7,7 +7,9 @@ export class ApiError extends Error {
   }
 }
 
-const REQUEST_TIMEOUT_MS = 90_000;
+// Must exceed the server's worst case: two sequential 60s provider attempts
+// plus overhead, so the server can finish (and store) the turn before we abort.
+const REQUEST_TIMEOUT_MS = 130_000;
 
 export async function apiFetch<T>(url: string, init?: RequestInit): Promise<T> {
   const controller = new AbortController();

@@ -9,10 +9,10 @@ export function SkillBar({ label, value, max = 5 }: SkillBarProps) {
   return (
     <div>
       <div className="mb-1.5 flex items-baseline justify-between gap-3">
-        <span className="hud-label text-[9px] tracking-[0.18em] text-ink-300">{label}</span>
-        <span className="font-mono text-xs font-medium tabular-nums text-arc-200">
+        <span className="hud-label text-[10px] tracking-[0.18em] text-ink-300">{label}</span>
+        <span className="font-mono text-xs font-medium tabular-nums text-arc-700">
           {Number.isInteger(value) ? value : value.toFixed(1)}
-          <span className="font-normal text-ink-500"> / {max}</span>
+          <span className="font-normal text-ink-400"> / {max}</span>
         </span>
       </div>
       <div className="relative h-1.5 overflow-hidden rounded-full border border-arc-400/10 bg-arc-400/[0.06]">

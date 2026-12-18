@@ -27,7 +27,7 @@ function errorText(error: unknown): string {
 function SectionHead({ title, sub }: { title: string; sub: string }) {
   return (
     <div>
-      <h2 className="flex items-center gap-2 font-display text-[11px] font-semibold uppercase tracking-[0.18em] text-arc-200">
+      <h2 className="flex items-center gap-2 font-display text-[11px] font-semibold uppercase tracking-[0.18em] text-arc-700">
         <span className="text-arc-400/70">{/* */}</span>
         {title}
       </h2>
@@ -52,17 +52,13 @@ function Stat({
   tone?: "arc" | "gold" | "signal";
 }) {
   const toneText =
-    tone === "gold"
-      ? "text-gold-500 text-glow-gold"
-      : tone === "signal"
-        ? "text-signal-500"
-        : "text-arc-500 text-glow-arc";
+    tone === "gold" ? "text-gold-600" : tone === "signal" ? "text-signal-500" : "text-arc-600";
   const iconTone =
     tone === "gold" ? "text-gold-600" : tone === "signal" ? "text-signal-600" : "text-arc-600";
   return (
     <div className="bg-abyss/55 px-4 py-4 sm:px-5 sm:py-5">
       <div className="flex items-center justify-between gap-2">
-        <p className="hud-label text-[9px] tracking-[0.18em] text-ink-400">{label}</p>
+        <p className="hud-label text-[10px] tracking-[0.18em] text-ink-400">{label}</p>
         <Icon className={`h-3.5 w-3.5 ${iconTone}`} />
       </div>
       <p
@@ -179,11 +175,11 @@ export function ProgressScreen() {
       <header className="animate-fade-up flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="hud-label flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-arc-400 shadow-[0_0_8px_#2ed7ff] animate-pulse-dot" />
+            <span className="h-1.5 w-1.5 rounded-full bg-arc-400 animate-pulse-dot" />
             Telemetry {/* Progress Core */}
           </p>
           <h1 className="mt-2.5 font-display text-2xl font-bold tracking-wide text-ink-50 sm:text-3xl">
-            Your <span className="text-arc-300 text-glow-arc">progress</span>
+            Your <span className="text-arc-700">progress</span>
           </h1>
           <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink-300">
             Every number here comes from your own conversations — saved privately on this computer.
@@ -213,7 +209,6 @@ export function ProgressScreen() {
 
       {!hasSessions ? (
         <section className="hud-panel animate-fade-up relative flex flex-col items-center overflow-hidden px-6 py-14 text-center">
-          <span className="scanline" aria-hidden />
           <ArcReactor size={128} className="opacity-90" />
           <p className="hud-label mt-6">System idle {/* Awaiting first session */}</p>
           <h2 className="mt-3 max-w-md font-display text-xl font-bold tracking-wide text-ink-50 sm:text-2xl">
@@ -267,7 +262,6 @@ export function ProgressScreen() {
 
           <section className="grid gap-4 md:grid-cols-[1.05fr_0.95fr]">
             <div className="hud-panel animate-fade-up overflow-hidden p-5 [animation-delay:100ms] sm:p-6">
-              <span className="scanline" aria-hidden />
               <SectionHead
                 title="Level estimate"
                 sub="Based on your latest AI-reviewed conversations."
@@ -288,18 +282,18 @@ export function ProgressScreen() {
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-3.5">
                         <div className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded border border-gold-400/50 bg-gold-400/10 shadow-[0_0_28px_-8px_rgba(255,181,58,0.65)]">
-                          <span className="font-display text-2xl font-bold leading-none text-gold-200 text-glow-gold">
+                          <span className="font-display text-2xl font-bold leading-none text-gold-800">
                             {data.skills.estimatedLevel}
                           </span>
-                          <span className="hud-label mt-1 text-[7px] tracking-[0.18em] text-gold-300/80">
+                          <span className="hud-label mt-1 text-[10px] tracking-[0.18em] text-gold-700">
                             Level
                           </span>
                         </div>
                         <div>
-                          <p className="hud-label text-[9px] text-ink-400">Estimated level</p>
+                          <p className="hud-label text-[10px] text-ink-400">Estimated level</p>
                           <p className="mt-1 text-[13px] leading-snug text-ink-200">
                             Average across the last{" "}
-                            <span className="font-semibold text-arc-200">
+                            <span className="font-semibold text-arc-700">
                               {data.skills.ratedSessions}
                             </span>{" "}
                             {data.skills.ratedSessions === 1 ? "session" : "sessions"}
@@ -335,7 +329,7 @@ export function ProgressScreen() {
               />
 
               <div className="mt-5 flex flex-wrap items-baseline gap-2">
-                <span className="font-display text-4xl font-bold tracking-tight text-arc-200 text-glow-arc">
+                <span className="font-display text-4xl font-bold tracking-tight text-arc-700">
                   {data.totals.correctionsPer100.toFixed(1)}
                 </span>
                 <span className="text-[13px] text-ink-400">per 100 words</span>
@@ -350,20 +344,20 @@ export function ProgressScreen() {
 
               <div className="mt-5 grid grid-cols-3 gap-3 border-t border-arc-400/10 pt-4">
                 <div>
-                  <p className="hud-label text-[8px] text-ink-400">Words</p>
+                  <p className="hud-label text-[10px] text-ink-400">Words</p>
                   <p className="mt-1 font-display text-lg font-semibold tabular-nums text-ink-50">
                     {data.totals.words}
                   </p>
                 </div>
                 <div>
-                  <p className="hud-label text-[8px] text-ink-400">Turns</p>
+                  <p className="hud-label text-[10px] text-ink-400">Turns</p>
                   <p className="mt-1 font-display text-lg font-semibold tabular-nums text-ink-50">
                     {data.totals.turns}
                   </p>
                 </div>
                 <div>
-                  <p className="hud-label text-[8px] text-ink-400">Fixes</p>
-                  <p className="mt-1 font-display text-lg font-semibold tabular-nums text-ember-300">
+                  <p className="hud-label text-[10px] text-ink-400">Fixes</p>
+                  <p className="mt-1 font-display text-lg font-semibold tabular-nums text-ember-700">
                     {data.totals.corrections}
                   </p>
                 </div>
@@ -379,7 +373,7 @@ export function ProgressScreen() {
           <section className="hud-panel animate-fade-up overflow-hidden p-5 [animation-delay:180ms] sm:p-6">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <SectionHead title="Daily practice" sub="Minutes practised over the last 14 days." />
-              <span className="rounded border border-arc-400/20 bg-arc-400/[0.06] px-2 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-arc-200">
+              <span className="rounded border border-arc-400/20 bg-arc-400/[0.06] px-2 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-arc-700">
                 {data.totals.minutes} min total
               </span>
             </div>
@@ -415,7 +409,7 @@ export function ProgressScreen() {
                       )}
                     </div>
                     <span
-                      className={`font-mono text-[9px] uppercase tracking-wider text-ink-400 ${
+                      className={`font-mono text-[10px] uppercase tracking-wider text-ink-400 ${
                         index % 2 === 0 ? "block" : "hidden sm:block"
                       }`}
                     >
@@ -444,8 +438,8 @@ export function ProgressScreen() {
                   {data.errors.slice(0, 6).map((error) => (
                     <div key={error.category} className="py-4 first:pt-1 last:pb-0">
                       <div className="flex items-baseline justify-between gap-3">
-                        <p className="flex items-center gap-2 font-display text-[11px] font-semibold uppercase tracking-[0.14em] text-ember-200">
-                          <span className="h-1.5 w-1.5 rounded-full bg-ember-400 shadow-[0_0_8px_#ff6b5b]" />
+                        <p className="flex items-center gap-2 font-display text-[11px] font-semibold uppercase tracking-[0.14em] text-ember-700">
+                          <span className="h-1.5 w-1.5 rounded-full bg-ember-400" />
                           {categoryLabels[error.category]}
                         </p>
                         <span className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-ink-400">
@@ -454,7 +448,7 @@ export function ProgressScreen() {
                       </div>
                       {error.latest ? (
                         <div className="mt-2 text-sm leading-relaxed">
-                          <p className="text-[13px] text-ember-300/80">
+                          <p className="text-[13px] text-ember-700">
                             <span className="mr-1.5 font-mono text-[10px] uppercase tracking-wider text-ember-400/70">
                               was
                             </span>
@@ -489,9 +483,9 @@ export function ProgressScreen() {
                   {data.vocabulary.slice(0, 24).map((word) => (
                     <div key={word.id} className="py-3 first:pt-1 last:pb-0">
                       <div className="flex items-baseline justify-between gap-3">
-                        <p className="text-sm font-semibold text-arc-100">{word.term}</p>
+                        <p className="text-sm font-semibold text-arc-700">{word.term}</p>
                         {word.timesSeen > 1 ? (
-                          <span className="shrink-0 rounded border border-arc-400/20 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wider text-ink-400">
+                          <span className="shrink-0 rounded border border-arc-400/20 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-ink-400">
                             seen {word.timesSeen}×
                           </span>
                         ) : null}
@@ -522,11 +516,11 @@ export function ProgressScreen() {
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                        <h3 className="font-display text-[13px] font-semibold uppercase tracking-[0.08em] text-ink-50 transition-colors group-hover:text-arc-200">
+                        <h3 className="font-display text-[13px] font-semibold uppercase tracking-[0.08em] text-ink-50 transition-colors group-hover:text-arc-700">
                           {item.topic}
                         </h3>
                         {!item.endedAt ? (
-                          <span className="rounded border border-gold-400/35 bg-gold-400/10 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wider text-gold-300">
+                          <span className="rounded border border-gold-400/35 bg-gold-400/10 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-gold-700">
                             In progress
                           </span>
                         ) : null}
@@ -546,11 +540,11 @@ export function ProgressScreen() {
                     </div>
                     <div className="flex shrink-0 items-center gap-2 pt-0.5">
                       {item.rating ? (
-                        <span className="rounded border border-gold-400/30 bg-gold-400/[0.07] px-2 py-0.5 font-mono text-[10px] font-medium tabular-nums text-gold-200">
+                        <span className="rounded border border-gold-400/30 bg-gold-400/[0.07] px-2 py-0.5 font-mono text-[10px] font-medium tabular-nums text-gold-800">
                           {item.rating.estimatedLevel} · {overallRating(item.rating).toFixed(1)}/5
                         </span>
                       ) : null}
-                      <ArrowRight className="h-3.5 w-3.5 text-ink-500 transition-all group-hover:translate-x-0.5 group-hover:text-arc-300" />
+                      <ArrowRight className="h-3.5 w-3.5 text-ink-400 transition-all group-hover:translate-x-0.5 group-hover:text-arc-700" />
                     </div>
                   </div>
                 </Link>

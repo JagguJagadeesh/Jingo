@@ -91,7 +91,7 @@ export function DocsLayout({ children, currentSlug, currentTitle }: DocsLayoutPr
             className="flex items-center gap-2"
             aria-label="Jingo Docs Home"
           >
-            <BookOpen className="h-5 w-5 text-arc-400" />
+            <BookOpen className="h-5 w-5 text-arc-600" />
             <span className="font-display text-lg font-bold tracking-wide text-ink-50">
               Jingo Docs
             </span>
@@ -99,7 +99,7 @@ export function DocsLayout({ children, currentSlug, currentTitle }: DocsLayoutPr
           <button
             type="button"
             onClick={() => setSidebarOpen(false)}
-            className="rounded p-1 text-ink-400 hover:text-arc-200 lg:hidden"
+            className="rounded p-1 text-ink-400 hover:text-arc-700 lg:hidden"
             aria-label="Close sidebar"
           >
             <X className="h-5 w-5" />
@@ -124,7 +124,7 @@ export function DocsLayout({ children, currentSlug, currentTitle }: DocsLayoutPr
                   aria-expanded={isOpen}
                 >
                   {sectionIcons[section] ?? <BookOpen className="h-4 w-4" />}
-                  <span className="flex-1 text-left font-display text-[11px] font-semibold uppercase tracking-[0.14em] text-arc-300">
+                  <span className="flex-1 text-left font-display text-[11px] font-semibold uppercase tracking-[0.14em] text-arc-700">
                     {section}
                   </span>
                   <ChevronDown
@@ -142,14 +142,14 @@ export function DocsLayout({ children, currentSlug, currentTitle }: DocsLayoutPr
                             href={docHref(page.slug)}
                             className={`flex items-center gap-2 rounded px-2.5 py-1.5 text-sm transition-all ${
                               active
-                                ? "-ml-2.5 border-l-2 border-l-arc-400 bg-arc-400/12 pl-2.5 text-arc-100"
-                                : "text-ink-300 hover:bg-arc-400/08 hover:text-arc-200"
+                                ? "-ml-2.5 border-l-2 border-l-arc-400 bg-arc-400/12 pl-2.5 text-arc-700"
+                                : "text-ink-300 hover:bg-arc-400/08 hover:text-arc-700"
                             }`}
                             aria-current={active ? "page" : undefined}
                           >
                             <ChevronRight
                               className={`h-3 w-3 shrink-0 transition-transform ${
-                                active ? "translate-x-0.5 text-arc-300" : "text-ink-500"
+                                active ? "translate-x-0.5 text-arc-700" : "text-ink-400"
                               }`}
                             />
                             {page.title}
@@ -188,7 +188,7 @@ export function DocsLayout({ children, currentSlug, currentTitle }: DocsLayoutPr
 
           <div className="border-t border-arc-400/10 pt-4">
             <p className="mb-2 font-mono text-[10px] text-ink-400">Jingo v0.1.0</p>
-            <p className="text-[11px] text-ink-500">Private English coach for Telugu speakers</p>
+            <p className="text-[11px] text-ink-400">Private English coach for Telugu speakers</p>
           </div>
         </div>
       </aside>
@@ -221,7 +221,7 @@ export function DocsLayout({ children, currentSlug, currentTitle }: DocsLayoutPr
                 className="mb-4 flex items-center gap-1.5 text-sm text-ink-400"
                 aria-label="Breadcrumb"
               >
-                <Link href="/docs/introduction" className="transition-colors hover:text-arc-200">
+                <Link href="/docs/introduction" className="transition-colors hover:text-arc-700">
                   Documentation
                 </Link>
                 <ChevronRight className="h-3.5 w-3.5" />
@@ -235,7 +235,7 @@ export function DocsLayout({ children, currentSlug, currentTitle }: DocsLayoutPr
             <article className="animate-fade-up prose max-w-none">{children}</article>
 
             <footer className="mt-16 border-t border-arc-400/10 pt-8">
-              <p className="mb-4 font-display text-[11px] font-semibold uppercase tracking-[0.18em] text-arc-200">
+              <p className="mb-4 font-display text-[11px] font-semibold uppercase tracking-[0.18em] text-arc-700">
                 Continue reading
               </p>
               <div className="grid gap-4 md:grid-cols-2">
@@ -277,12 +277,12 @@ function NextStepLink({
       <div className="flex items-center justify-between">
         <div>
           <p className="hud-label text-ink-400">{direction === "next" ? "Next" : "Previous"}</p>
-          <h4 className="font-display text-lg font-semibold text-ink-50 transition-colors group-hover:text-arc-200">
+          <h4 className="font-display text-lg font-semibold text-ink-50 transition-colors group-hover:text-arc-700">
             {targetPage.title}
           </h4>
         </div>
         <ChevronRight
-          className={`h-5 w-5 text-ink-400 transition-transform group-hover:text-arc-300 ${
+          className={`h-5 w-5 text-ink-400 transition-transform group-hover:text-arc-700 ${
             direction === "prev" ? "rotate-180" : ""
           }`}
         />

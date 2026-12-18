@@ -1,6 +1,14 @@
 ﻿import { categoryLabels } from "@/shared/lib/ai/presets";
-import { getAllMessages, getAllSessions, getAllVocabulary } from "@/shared/lib/db";
-import { wordsIn } from "@/shared/lib/format";
+import {
+  getAllCorrections,
+  getAllMessages,
+  getAllSessions,
+  getAllVocabulary,
+  getLatestRating,
+  getRecentVocabulary,
+  getUserMessageCount,
+} from "@/shared/lib/db";
+import { MAX_SESSION_SECONDS, wordsIn } from "@/shared/lib/format";
 import type {
   ActivityDay,
   Correction,
@@ -44,7 +52,9 @@ function sessionSeconds(session: Session, now: number): number {
   if (session.durationSeconds != null) return Math.max(0, session.durationSeconds);
   const started = new Date(session.startedAt).getTime();
   if (Number.isNaN(started)) return 0;
-  return Math.max(0, Math.min(7200, (now - started) / 1000));
+  // Same cap as the end route, so an unfinished session counts identically
+  // before and after it is ended.
+  return Math.max(0, Math.min(MAX_SESSION_SECONDS, (now - started) / 1000));
 }
 
 function average(values: number[]): number {
@@ -231,16 +241,39 @@ export function getProgressData(): ProgressData {
 }
 
 export function getFocusContext(): string | undefined {
-  const progress = getProgressData();
-  if (progress.totals.turns === 0) return undefined;
+  // Deliberately does NOT call getProgressData(): this runs on every adaptive
+  // chat turn, so it uses small targeted queries instead of loading every
+  // session, message, and vocabulary row.
+  if (getUserMessageCount() === 0) return undefined;
 
   const parts: string[] = [];
-  if (progress.skills) {
-    parts.push(`Current estimated level: ${progress.skills.estimatedLevel}.`);
+
+  const rating = getLatestRating();
+  if (rating) {
+    parts.push(`Current estimated level: ${rating.estimatedLevel}.`);
   }
-  if (progress.errors.length > 0) {
-    const top = progress.errors
-      .slice(0, 3)
+
+  const categoryTotals = new Map<ErrorCategory, number>();
+  const latestByCategory = new Map<ErrorCategory, Correction>();
+  for (const correction of getAllCorrections()) {
+    categoryTotals.set(correction.category, (categoryTotals.get(correction.category) ?? 0) + 1);
+    latestByCategory.set(correction.category, correction);
+  }
+
+  const topErrors = [...categoryTotals.entries()]
+    .map(([category, count]) => ({
+      category,
+      count,
+      latest: latestByCategory.get(category) ?? null,
+    }))
+    .sort(
+      (a, b) =>
+        b.count - a.count || categoryLabels[a.category].localeCompare(categoryLabels[b.category])
+    )
+    .slice(0, 3);
+
+  if (topErrors.length > 0) {
+    const top = topErrors
       .map((error) => {
         const example = error.latest
           ? ` — e.g. "${error.latest.original}" -> "${error.latest.corrected}"`
@@ -250,13 +283,12 @@ export function getFocusContext(): string | undefined {
       .join("; ");
     parts.push(`Recent correction categories to revisit: ${top}.`);
   }
-  if (progress.vocabulary.length > 0) {
-    const words = progress.vocabulary
-      .slice(0, 5)
-      .map((word) => word.term)
-      .join(", ");
-    parts.push(`Words to recycle naturally: ${words}.`);
+
+  const focusWords = getRecentVocabulary(5);
+  if (focusWords.length > 0) {
+    parts.push(`Words to recycle naturally: ${focusWords.map((word) => word.term).join(", ")}.`);
   }
+
   return parts.length ? parts.join(" ") : undefined;
 }
 

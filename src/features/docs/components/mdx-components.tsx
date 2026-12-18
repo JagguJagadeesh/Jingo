@@ -85,7 +85,7 @@ export const mdxComponents = {
     return (
       <code
         {...props}
-        className="rounded border border-arc-400/15 bg-abyss/60 px-1.5 py-0.5 font-mono text-[13px] text-arc-200"
+        className="rounded border border-arc-400/15 bg-abyss/60 px-1.5 py-0.5 font-mono text-[13px] text-arc-700"
       >
         {children}
       </code>
@@ -97,7 +97,7 @@ export const mdxComponents = {
     return (
       <div className="hud-panel my-6 overflow-hidden">
         <div className="flex items-center justify-between border-b border-arc-400/12 bg-abyss/60 px-3 py-2">
-          <span className="font-mono text-[10px] text-ink-500">{language}</span>
+          <span className="font-mono text-[10px] text-ink-400">{language}</span>
           <CopyButton code={codeString} />
         </div>
         <pre {...props} className="overflow-x-auto p-4 text-[13px] leading-relaxed">
@@ -136,7 +136,7 @@ export const mdxComponents = {
       <a
         href={href}
         {...props}
-        className="text-arc-300 underline underline-offset-2 transition-colors hover:text-arc-100"
+        className="text-arc-600 underline underline-offset-2 transition-colors hover:text-arc-700"
         target={isExternal ? "_blank" : undefined}
         rel={isExternal ? "noopener noreferrer" : undefined}
       >
@@ -166,7 +166,7 @@ export const mdxComponents = {
   th: ({ children, ...props }: React.HTMLAttributes<HTMLTableCellElement>) => (
     <th
       {...props}
-      className="px-3 py-2.5 text-left font-display text-[11px] font-semibold uppercase tracking-[0.14em] text-arc-200"
+      className="px-3 py-2.5 text-left font-display text-[11px] font-semibold uppercase tracking-[0.14em] text-arc-700"
     >
       {children}
     </th>
@@ -215,10 +215,10 @@ export const mdxComponents = {
     icon?: React.ReactNode;
   }) => {
     const configs = {
-      arc: { Icon: Info, iconColor: "text-arc-300" },
-      gold: { Icon: Sparkles, iconColor: "text-gold-300" },
-      ember: { Icon: AlertCircle, iconColor: "text-ember-300" },
-      signal: { Icon: Check, iconColor: "text-signal-400" },
+      arc: { Icon: Info, iconColor: "text-arc-700" },
+      gold: { Icon: Sparkles, iconColor: "text-gold-700" },
+      ember: { Icon: AlertCircle, iconColor: "text-ember-700" },
+      signal: { Icon: Check, iconColor: "text-signal-700" },
     };
     const config = configs[type] ?? configs.arc;
     const Icon = config.Icon;
@@ -255,7 +255,7 @@ export const mdxComponents = {
         {(filename || language) && (
           <div className="flex items-center justify-between border-b border-arc-400/12 bg-abyss/60 px-3 py-2">
             {filename && <span className="font-mono text-[11px] text-ink-400">{filename}</span>}
-            {language && <span className="font-mono text-[10px] text-ink-500">{language}</span>}
+            {language && <span className="font-mono text-[10px] text-ink-400">{language}</span>}
             <CopyButton code={codeString} />
           </div>
         )}
@@ -274,11 +274,11 @@ export const mdxComponents = {
     description: string;
   }) => {
     const methodColors = {
-      GET: "bg-signal-400/15 text-signal-300 border-signal-400/30",
-      POST: "bg-arc-400/15 text-arc-300 border-arc-400/30",
-      DELETE: "bg-ember-400/15 text-ember-300 border-ember-400/30",
-      PUT: "bg-gold-400/15 text-gold-300 border-gold-400/30",
-      PATCH: "bg-gold-400/15 text-gold-300 border-gold-400/30",
+      GET: "bg-signal-400/15 text-signal-700 border-signal-400/30",
+      POST: "bg-arc-400/15 text-arc-700 border-arc-400/30",
+      DELETE: "bg-ember-400/15 text-ember-700 border-ember-400/30",
+      PUT: "bg-gold-400/15 text-gold-700 border-gold-400/30",
+      PATCH: "bg-gold-400/15 text-gold-700 border-gold-400/30",
     };
     const colors = methodColors[method] ?? methodColors.GET;
     return (
@@ -313,9 +313,9 @@ export const mdxComponents = {
   }) => (
     <tr>
       <td className="px-3 py-2.5">
-        <code className="font-mono text-[12px] text-arc-200">{name}</code>
+        <code className="font-mono text-[12px] text-arc-700">{name}</code>
         {required && (
-          <span className="ml-1.5 font-mono text-[10px] text-ember-300">(required)</span>
+          <span className="ml-1.5 font-mono text-[10px] text-ember-700">(required)</span>
         )}
         {defaultValue && (
           <span className="ml-1.5 font-mono text-[10px] text-ink-400">= {defaultValue}</span>
@@ -338,8 +338,8 @@ export const mdxComponents = {
     icon?: React.ReactNode;
   }) => (
     <div className="hud-panel h-full p-5 transition-all hover:border-arc-400/40 hover:bg-arc-400/[0.04]">
-      {icon && <div className="mb-3 text-arc-400">{icon}</div>}
-      <h4 className="mb-2 font-display text-[11px] font-semibold uppercase tracking-[0.14em] text-arc-200">
+      {icon && <div className="mb-3 text-arc-600">{icon}</div>}
+      <h4 className="mb-2 font-display text-[11px] font-semibold uppercase tracking-[0.14em] text-arc-700">
         {title}
       </h4>
       <p className="text-[13px] leading-relaxed text-ink-300">{description}</p>
@@ -347,7 +347,7 @@ export const mdxComponents = {
   ),
 
   VersionBadge: ({ version, label = "Version" }: { version: string; label?: string }) => (
-    <span className="inline-flex items-center gap-1.5 rounded border border-arc-400/25 bg-arc-400/10 px-2 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-arc-200">
+    <span className="inline-flex items-center gap-1.5 rounded border border-arc-400/25 bg-arc-400/10 px-2 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-arc-700">
       {label}: {version}
     </span>
   ),
@@ -371,7 +371,7 @@ export const mdxComponents = {
       <span className="absolute left-4 top-4 font-display text-xl font-bold text-arc-400/30">
         {number}.
       </span>
-      <h4 className="mb-2 font-display text-[11px] font-semibold uppercase tracking-[0.14em] text-arc-200">
+      <h4 className="mb-2 font-display text-[11px] font-semibold uppercase tracking-[0.14em] text-arc-700">
         {title}
       </h4>
       <div className="ml-8 text-sm text-ink-100">{children}</div>
@@ -386,10 +386,10 @@ export const mdxComponents = {
     children: React.ReactNode;
   }) => {
     const variants = {
-      arc: "border-arc-400/30 bg-arc-400/10 text-arc-200",
-      gold: "border-gold-400/30 bg-gold-400/10 text-gold-200",
-      ember: "border-ember-400/30 bg-ember-400/10 text-ember-200",
-      signal: "border-signal-400/30 bg-signal-400/10 text-signal-300",
+      arc: "border-arc-400/30 bg-arc-400/10 text-arc-700",
+      gold: "border-gold-400/30 bg-gold-400/10 text-gold-800",
+      ember: "border-ember-400/30 bg-ember-400/10 text-ember-700",
+      signal: "border-signal-400/30 bg-signal-400/10 text-signal-700",
     };
     return (
       <span
@@ -410,7 +410,7 @@ export const mdxComponents = {
   }) => (
     <details className="hud-panel group my-4">
       <summary className="flex cursor-pointer list-none items-center justify-between p-4">
-        <h4 className="font-display text-[11px] font-semibold uppercase tracking-[0.14em] text-arc-200">
+        <h4 className="font-display text-[11px] font-semibold uppercase tracking-[0.14em] text-arc-700">
           {title}
         </h4>
         <ChevronRight className="h-4 w-4 text-ink-400 transition-transform group-open:rotate-90" />
@@ -444,7 +444,7 @@ export const mdxComponents = {
     description: string;
   }) => (
     <div className="hud-panel h-full p-5 transition-all hover:border-arc-400/40 hover:bg-arc-400/[0.04]">
-      <div className="mb-3 text-arc-400">{icon}</div>
+      <div className="mb-3 text-arc-600">{icon}</div>
       <h4 className="mb-2 font-display text-lg font-semibold text-ink-50">{title}</h4>
       <p className="text-[14px] leading-relaxed text-ink-300">{description}</p>
     </div>
@@ -467,10 +467,10 @@ export const mdxComponents = {
       <div className="mb-3 flex items-baseline justify-between gap-2">
         <h4 className="font-display text-lg font-semibold text-ink-50">{name}</h4>
         <span
-          className={`rounded border px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] ${
+          className={`rounded border px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] ${
             keyRequired
-              ? "border-ember-400/30 bg-ember-400/10 text-ember-200"
-              : "border-signal-400/30 bg-signal-400/10 text-signal-300"
+              ? "border-ember-400/30 bg-ember-400/10 text-ember-700"
+              : "border-signal-400/30 bg-signal-400/10 text-signal-700"
           }`}
         >
           {keyRequired ? "API Key Required" : "No Key Required"}
@@ -509,9 +509,9 @@ export const mdxComponents = {
     color: "arc" | "gold" | "signal";
   }) => {
     const colors = {
-      arc: "border-arc-400/30 bg-arc-400/10 text-arc-200",
-      gold: "border-gold-400/30 bg-gold-400/10 text-gold-200",
-      signal: "border-signal-400/30 bg-signal-400/10 text-signal-300",
+      arc: "border-arc-400/30 bg-arc-400/10 text-arc-700",
+      gold: "border-gold-400/30 bg-gold-400/10 text-gold-800",
+      signal: "border-signal-400/30 bg-signal-400/10 text-signal-700",
     };
     const config = colors[color] ?? colors.arc;
     return (
@@ -557,7 +557,7 @@ export const mdxComponents = {
   }) => (
     <div className="hud-panel my-4 p-5 transition-all hover:border-gold-400/40 hover:bg-gold-400/[0.04]">
       <div className="mb-3 flex items-baseline gap-2">
-        <span className="font-display text-xl font-bold text-gold-300">{label}</span>
+        <span className="font-display text-xl font-bold text-gold-700">{label}</span>
         <span className="font-mono text-[11px] text-ink-400">{hint}</span>
       </div>
       <p className="text-[14px] leading-relaxed text-ink-300">{description}</p>

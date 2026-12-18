@@ -1,3 +1,7 @@
+/** Maximum length of a single session, enforced by the end route and used
+ * to cap unfinished sessions in progress calculations. */
+export const MAX_SESSION_SECONDS = 4 * 3600;
+
 function durationParts(totalSeconds: number): { hours: number; minutes: number; seconds: number } {
   const safe = Math.max(0, Math.round(totalSeconds));
   const hours = Math.floor(safe / 3600);

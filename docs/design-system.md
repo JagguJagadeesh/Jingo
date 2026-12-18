@@ -1,37 +1,42 @@
 ---
 
 title: "Design System"
-description: "JARVIS-style HUD tokens, components, and UI patterns"
+description: "Light HUD tokens, components, and UI patterns"
 ---
 
 # Design System
 
-A dark, premium **JARVIS / Iron Man–inspired HUD**: deep navy-black surfaces, arc-reactor cyan primary accent, Iron Man gold for energy/level/primary CTAs, ember coral for corrections/errors, signal green for success. Glassy HUD panels with corner brackets, scanlines, thin grids, orbit rings and gauges. Keep it cohesive and legible — premium, not cluttered marketing fluff.
+A **light, premium HUD**: white/very light surfaces with cyan-tinted glass panels, arc-reactor cyan primary accent, Iron Man gold for energy/level/primary CTAs, ember coral for corrections/errors, signal green for success. Thin grids, orbit rings and gauges. Keep it cohesive and legible — premium, not cluttered marketing fluff. Never put dark-theme light-coloured text on the light background.
 
 ## Palette (CSS `@theme` tokens in `src/app/globals.css`)
 
 ### Surfaces
 
-| Token     | Hex       | Use                               |
-| --------- | --------- | --------------------------------- |
-| `void`    | `#03080f` | Page background base              |
-| `abyss`   | `#050d16` | Card backgrounds, deeper surfaces |
-| `panel`   | `#08141f` | Primary HUD panel background      |
-| `panel-2` | `#0c1d2c` | Secondary panel variant           |
-| `line`    | `#143044` | Subtle borders, dividers          |
-| `line-2`  | `#1f4a63` | Stronger borders                  |
+| Token     | Hex       | Use                          |
+| --------- | --------- | ---------------------------- |
+| `void`    | `#ffffff` | Page background (pure white) |
+| `abyss`   | `#f8fafc` | Whisper-white subtle depth   |
+| `panel`   | `#f1f5f9` | Frosted-white panels         |
+| `panel-2` | `#e2e8f0` | Light gray, secondary panels |
+| `line`    | `#cbd5e1` | Cool gray dividers, borders  |
+| `line-2`  | `#94a3b8` | Muted separators             |
 
 ### Accent Colours
 
-| Family         | Tokens                    | Purpose                                                                       |
-| -------------- | ------------------------- | ----------------------------------------------------------------------------- |
-| **Arc (cyan)** | `arc-50`…`arc-900`        | Primary interaction, system online, links, focus rings                        |
-| **Gold**       | `gold-100`…`gold-800`     | Energy, level, main CTAs (Start talking, End & review)                        |
-| **Ember**      | `ember-100`…`ember-800`   | Corrections, errors, destructive actions                                      |
-| **Signal**     | `signal-300`…`signal-800` | Success, "what went well", online indicator                                   |
-| **Ink**        | `ink-50`…`ink-800`        | Text on dark: `ink-100`/`ink-50` primary, `ink-300` secondary, `ink-400` meta |
+| Family         | Tokens                    | Purpose                                                                                                                                                                                         |
+| -------------- | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Arc (cyan)** | `arc-50`…`arc-900`        | Primary interaction, system online, links, focus rings — **text uses `arc-700`**, fills `arc-500`                                                                                               |
+| **Gold**       | `gold-100`…`gold-900`     | Energy, level, main CTAs — **text uses `gold-700`/`gold-800`**, fills `gold-400/500`                                                                                                            |
+| **Ember**      | `ember-100`…`ember-800`   | Corrections, errors, destructive actions — **text uses `ember-700`**                                                                                                                            |
+| **Signal**     | `signal-100`…`signal-800` | Success, "what went well", online indicator — **text uses `signal-700`**                                                                                                                        |
+| **Ink**        | `ink-50`…`ink-800`        | **Inverted scale**: `ink-50` (#0f172a) is the _darkest_ text, `ink-300`/`ink-400` secondary/meta; `ink-500` and above are nearly white — **never use `ink-500+` for text on light backgrounds** |
 
-**Rule**: Avoid raw hex outside `globals.css` and a few gradient stop classes. Use the tokens.
+**Rules**:
+
+- Avoid raw hex outside `globals.css` and a few gradient stop classes. Use the tokens.
+- Text contrast rule: on light surfaces use `text-arc-700`, `text-gold-700/800`, `text-ember-700`, `text-signal-700`, `text-ink-50/100` (body), `text-ink-300` (secondary), `text-ink-400` (meta). Light-on-light classes (`text-arc-200/300`, `text-gold-100/200/300`, `text-ink-600+`) are for tints/icons only, never body text.
+- Micro-labels are ≥10px (`text-[10px]`), never `text-[7px]`/`[8px]`/`[9px]`.
+- No glow classes (`text-glow-*`), no `.scanline`, no raw-hex glow shadows (`shadow-[0_0_8px_#2ed7ff]`) — do not add them back.
 
 ## Typography
 
@@ -48,7 +53,7 @@ A dark, premium **JARVIS / Iron Man–inspired HUD**: deep navy-black surfaces, 
 - Body copy ≥15px; meta ≥13px; micro-labels 10–11px uppercase tracked
 - `.telugu` class applies Telugu font + `line-height: 1.85`
 
-## Core Components (`src/components/hud.tsx`)
+## Core Components (`src/shared/ui/`)
 
 ### `ArcReactor`
 
@@ -88,25 +93,25 @@ Horizontal 0–5 bar.
 <SkillBar label="Task completion" value={4} />
 ```
 
-Props: `label: string`, `value: number`, `max?: number` (default 5). Renders HUD label + mono `value / max`, 6px cyan-bordered track with `arc-600 → arc-400 → arc-200` gradient fill and glow, animated via `animate-bar-grow`.
+Props: `label: string`, `value: number`, `max?: number` (default 5). Renders HUD label + mono `value / max`, 6px cyan-tinted track with `arc-600 → arc-400 → arc-200` gradient fill (token-based cyan shadow), animated via `animate-bar-grow`.
 
 ## CSS Primitives (`src/app/globals.css`)
 
 ### Panels
 
 ```css
-.hud-panel          /* glass gradient, 1px cyan-tinted border, radius 6px, corner brackets */
+.hud-panel          /* light gradient, 1px line border, radius 16px, corner brackets */
 .hud-panel-quiet    /* same but brackets toned down (opacity 0.4) */
 ```
 
-Corner brackets via `::before`/`::after` (14px, cyan border, glow). Use `.scanline` child for animated scanline (hidden in reduced motion).
+Corner brackets via `::before`/`::after` (cyan-tinted border). There is no `.scanline` child — do not add one.
 
 ### Buttons
 
 ```css
-.hud-btn-primary    /* cyan gradient, dark text, glow shadow — primary actions */
-.hud-btn-gold       /* gold gradient, dark text, gold glow — conversation CTAs */
-.hud-btn-ghost      /* transparent, cyan border/text — secondary actions */
+.hud-btn-primary    /* cyan gradient, dark text (ink-50), soft shadow — primary actions */
+.hud-btn-gold       /* gold gradient, dark text (ink-50) — conversation CTAs */
+.hud-btn-ghost      /* light gray bg, ink text — secondary actions */
 ```
 
 All: `font-display`, uppercase, tracked, `transition`, `disabled` styling.
@@ -114,10 +119,10 @@ All: `font-display`, uppercase, tracked, `transition`, `disabled` styling.
 ### Inputs
 
 ```css
-.hud-input          /* dark bg, cyan focus ring + outer glow, placeholder ink-500 */
+.hud-input          /* light gray bg (panel-2), ink-50 text, cyan focus ring, placeholder ink-400 */
 ```
 
-Select options get dark backgrounds via base styles.
+Select options get light backgrounds via base styles.
 
 ### Callouts
 
@@ -132,30 +137,27 @@ Select options get dark backgrounds via base styles.
 ### Labels & Utilities
 
 ```css
-.hud-label           /* mono, 10px, uppercase, tracked, arc-400/70 */
-.hud-line            /* 1px cyan gradient hairline divider */
-.hud-grid-bg         /* 22px cyan grid background */
+.hud-label           /* mono, 10px, uppercase, tracked, ink-200 */
+.hud-line            /* 1px line-colored hairline divider */
+.hud-grid-bg         /* 32px line-colored grid background */
 .hud-skeleton        /* shimmer loading block */
-.text-glow-arc       /* cyan text glow */
-.text-glow-gold      /* gold text glow */
-.scanline            /* animated horizontal scanline (pointer-events-none) */
 ```
 
 ### Animations (respect `prefers-reduced-motion`)
 
-| Token               | Keyframes            | Use                       |
-| ------------------- | -------------------- | ------------------------- |
-| `animate-fade-up`   | `fade-up` 0.55s      | Page sections entrance    |
-| `animate-fade-in`   | `fade-in` 0.35s      | Small elements            |
-| `animate-bar-grow`  | `bar-grow` 0.9s      | SkillBar fill             |
-| `animate-bar-rise`  | `bar-rise` 0.8s      | Vertical bars             |
-| `animate-pulse-dot` | `pulse-dot` 1.8s     | Live indicators           |
-| `animate-core`      | `reactor-pulse` 2.8s | ArcReactor core           |
-| `animate-shimmer`   | `shimmer` 1.8s       | Skeleton loading          |
-| `animate-spin`      | `spin` 1s            | Spinners                  |
-| `listening-ring`    | `pulse-ring` 1.4s    | Mic button when listening |
+| Token               | Keyframes         | Use                       |
+| ------------------- | ----------------- | ------------------------- |
+| `animate-fade-up`   | `fade-up` 0.55s   | Page sections entrance    |
+| `animate-fade-in`   | `fade-in` 0.35s   | Small elements            |
+| `animate-bar-grow`  | `bar-grow` 0.9s   | SkillBar fill             |
+| `animate-bar-rise`  | `bar-rise` 0.8s   | Vertical bars             |
+| `animate-pulse-dot` | `pulse-dot` 1.8s  | Live indicators           |
+| `animate-spin`      | `spin` 1s         | Spinners                  |
+| `listening-ring`    | `pulse-ring` 1.4s | Mic button when listening |
 
-**Reduced motion**: All animations/transitions collapse to 0.001ms; scanlines hidden; body vignette remains.
+Panel/reactor/gauge animations (`.reactor-spin-slow`, `.reactor-core`, `.gauge-arc`, `.typing-dot`) use their keyframes directly.
+
+**Reduced motion**: All animations/transitions collapse to 0.001ms.
 
 ## Screen Anatomy
 
@@ -164,7 +166,7 @@ Select options get dark backgrounds via base styles.
 - Header: ArcReactor brand + "Jingo Core // Standby"
 - Title: "Start a **conversation**"; subtitle: one sentence
 - **Not configured**: gold callout → "Connect your own AI first" + link to Settings
-- **Mode picker**: 4 cards (Free talk, Roleplay, Guided topic, Smart practice) with icons, descriptions, selected state (cyan border/glow, pulse dot)
+- **Mode picker**: 4 cards (Free talk, Roleplay, Guided topic, Smart practice) with icons, descriptions, selected state (cyan border + tint, pulse dot)
 - **Scenario/Topic select** (Roleplay/Guided): native `<select class="hud-input">`
 - **Level picker**: 3-button segmented control (Beginner/Intermediate/Advanced), gold highlight when selected
 - **Footer**: privacy note + gold "Start talking" button (disabled until configured)
@@ -172,7 +174,7 @@ Select options get dark backgrounds via base styles.
 ### Talk — Chat
 
 - Top bar: mode // level badge, Orbitron topic, timer (mono `mm:ss`), gold "End & review" button
-- Chat card: `h-[calc(100dvh-17rem)] min-h-[340px] sm:h-[calc(100dvh-15rem)]`, `.hud-panel` + `.scanline`
+- Chat card: `h-[calc(100dvh-17rem)] min-h-[340px] sm:h-[calc(100dvh-15rem)]`, `.hud-panel`
   - Header bar: pulsing "AI Coach // Online" dot, VoiceSelector, Auto-speak toggle
   - Message list: `MessageBubble` components, auto-scroll (respects reduced motion)
   - Typing indicator: "J.A.R.V.I.S." + 3 bouncing dots
@@ -181,7 +183,7 @@ Select options get dark backgrounds via base styles.
   - Speech recognition error callout with "Try mic again", "Use offline voice", "Type instead"
   - Hint (gold callout with Lightbulb icon, dismissible)
   - Interim transcript (mono italic arc)
-  - Mic button (ring animation when listening), textarea (`.hud-input`, Enter=send, Shift+Enter=newline), Send button (cyan gradient, glow)
+  - Mic button (ring animation when listening), textarea (`.hud-input`, Enter=send, Shift+Enter=newline), Send button (cyan gradient)
   - "Get hint" button (gold style), "Voice works best in Chrome/Edge" note
 
 ### Talk — Summary
@@ -215,13 +217,13 @@ Select options get dark backgrounds via base styles.
 ### Session Detail
 
 - Top row: back link + ember "Delete conversation" (confirm)
-- Review panel (`.hud-panel` + `.scanline` + faint ArcReactor top-right): HUD meta, topic, date/duration/turns/corrections, stat tiles, callouts, "Finish & review" panel if unfinished, `SessionSummaryBlock` / `SessionRatingBlock` (or "No AI rating was saved")
+- Review panel (`.hud-panel` + faint ArcReactor top-right): HUD meta, topic, date/duration/turns/corrections, stat tiles, callouts, "Finish & review" panel if unfinished, `SessionSummaryBlock` / `SessionRatingBlock` (or "No AI rating was saved")
 - Transcript panel: `MessageSquareText` + "// Transcript" heading, `MessageBubble` list (no speak/suggest handlers)
 - Footer: centered cyan "Start a new conversation" link
 
 ## Shared Components
 
-### `MessageBubble` (`src/components/message-bubble.tsx`)
+### `MessageBubble` (`src/features/talk/components/message-bubble.tsx`)
 
 Renders both user and assistant messages. User messages are right-aligned gold-tinted bubbles; assistant messages are left-aligned HUD bubbles showing:
 
@@ -232,14 +234,14 @@ Renders both user and assistant messages. User messages are right-aligned gold-t
 - **Suggested replies** (cyan outline chips) — click to send
 - **Listen button** (per-message speech synthesis toggle)
 
-### `SessionSummaryBlock` / `SessionRatingBlock` (`src/components/session-review.tsx`)
+### `SessionSummaryBlock` / `SessionRatingBlock` (`src/features/sessions/components/session-review.tsx`)
 
 Shared review UI used verbatim by Talk summary and Session detail.
 
 - **`SessionSummaryBlock`**: "Debrief // Summary" label + summary text; 2-col grid with **What went well** (signal border/bg, CircleCheck icon, strengths) and **Next time, focus on** (gold border/bg, Target icon, focus areas) with calm fallback copy.
 - **`SessionRatingBlock`**: Estimated level badge + explanation; `RadialGauge` (gold, overall/5); 2×2 SkillBars (Grammar, Vocabulary, Fluency, Task completion); coach note (gold left-border callout) shown only when the comment contains no Telugu (`containsTelugu()` filter).
 
-### `VoiceSelector` (`src/components/voice-selector.tsx`)
+### `VoiceSelector` (`src/features/talk/components/voice-selector.tsx`)
 
 Dropdown button + popover list of English voices (sorted `en-IN` first). Stores preference in `localStorage["jingo.voice.v1"]`; "Auto (system)" clears it.
 
@@ -251,8 +253,8 @@ Dropdown button + popover list of English voices (sorted `en-IN` first). Stores 
 | Conversation CTAs | `.hud-btn-gold` (Start talking, End & review, Finish & review, Practise again) |
 | Secondary         | `.hud-btn-ghost`                                                               |
 | Destructive       | Mono text with ember hover; full delete confirm via `window.confirm`           |
-| Inputs            | `.hud-input`; focus = cyan border + outer glow                                 |
-| Selects           | Dark option backgrounds (in `globals.css`)                                     |
+| Inputs            | `.hud-input`; focus = cyan border + ring                                       |
+| Selects           | Light option backgrounds (in `globals.css`)                                    |
 | Loading           | `Loader2` spinner in buttons; `.hud-skeleton` for page loads                   |
 | Confirmations     | Native `window.confirm` for ending with turns, deleting session                |
 | Empty states      | Short calm sentence + ArcReactor motif (Progress, error panels)                |
@@ -262,7 +264,7 @@ Dropdown button + popover list of English voices (sorted `en-IN` first). Stores 
 - Semantic landmarks: `header`, `main`, `nav`, `section`
 - `aria-current="page"` on active nav, `aria-pressed` on toggles
 - `sr-only` labels for icon-only controls (mic, send, dismiss)
-- Decorative SVGs/scanlines: `aria-hidden`, `pointer-events-none`
+- Decorative SVGs: `aria-hidden`, `pointer-events-none`
 - Mobile-first: single column default; two-col at `sm`/`md`; mobile bottom nav only fixed element besides sticky header
 - Visible focus styles: cyan focus rings via `.hud-input:focus` or Tailwind focus utilities
 - Chat Telugu meanings: always `.telugu`; never uppercase/letter-space
@@ -271,7 +273,7 @@ Dropdown button + popover list of English voices (sorted `en-IN` first). Stores 
 ## Checklist for New UI
 
 1. **Tokens only** — no raw hex (exceptions: `globals.css` gradient stops)
-2. **Panels** — `.hud-panel` (`.scanline` only where it won't obscure controls), `.hud-label` for eyebrows/meta, `.hud-btn-*`/`.hud-input` for controls
+2. **Panels** — `.hud-panel`, `.hud-label` for eyebrows/meta, `.hud-btn-*`/`.hud-input` for controls
 3. **Icons** — functional, small (14–18px) in cyan/gold/ember/signal; avoid padding icon tiles except mode/provider pickers and level badge
 4. **Typography** — Orbitron for display headings/labels/buttons; Rajdhani ≥13px meta, ≥15px body; Telugu only in `.telugu` chat meanings
 5. **Dividers** — cyan hairlines; stat grids use `gap-px bg-arc-400/10`
@@ -283,14 +285,13 @@ Dropdown button + popover list of English voices (sorted `en-IN` first). Stores 
 
 - **Entrance**: `animate-fade-up` staggered (80ms, 120ms, 140ms delays)
 - **Bars**: `animate-bar-grow` (horizontal), `animate-bar-rise` (vertical)
-- **Live indicators**: `animate-pulse-dot` (1.8s), `animate-core` (2.8s)
-- **Scanlines**: continuous `scan-y` 7s on body + panels (hidden in reduced motion)
+- **Live indicators**: `animate-pulse-dot` (1.8s), reactor core pulse (2.8s)
 - **Hover/tap**: 0.2s transitions on buttons, panels, inputs
 - **Never** animate text inputs continuously; no parallax; no auto-playing video
 
 ## Adding a New Screen
 
-1. Create the component in `src/components/`
+1. Create the component in the matching `src/features/<area>/components/` (or `src/shared/` for shell/primitives)
 2. Use `AppShell` layout for app screens (provides sticky header + nav); docs routes use `DocsLayout`
 3. Wrap content in `.hud-panel` sections with `animate-fade-up` + delay
 4. Follow the screen anatomy patterns above

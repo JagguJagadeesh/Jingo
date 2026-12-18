@@ -3,9 +3,9 @@ import { z } from "zod";
 import { getFocusContext } from "@/features/progress/lib/progress";
 import { generateTurn } from "@/shared/lib/ai/coach";
 import { AiConfigSchema } from "@/shared/lib/ai/schemas";
-import { addTurnMessages, getMessages, getSession } from "@/shared/lib/db";
-import { errorResponse, handleRouteError, readJson } from "@/shared/lib/http";
-import { normalizeAiConfig } from "@/shared/lib/server-config";
+import { normalizeAiConfig } from "@/shared/lib/ai-config";
+import { addTurnMessages, getRecentMessages, getSession } from "@/shared/lib/db";
+import { errorResponse, handleRouteError, parseBody } from "@/shared/lib/http";
 
 const TurnRequestSchema = z.object({
   sessionId: z.string().min(1),
@@ -19,12 +19,12 @@ const TurnRequestSchema = z.object({
 
 export async function POST(request: Request) {
   try {
-    const parsed = TurnRequestSchema.safeParse(await readJson(request));
-    if (!parsed.success) {
-      return errorResponse(parsed.error.issues[0]?.message ?? "Invalid message.", 400);
-    }
+    const { sessionId, content, aiConfig } = await parseBody(
+      request,
+      TurnRequestSchema,
+      "Invalid message."
+    );
 
-    const { sessionId, content } = parsed.data;
     const session = getSession(sessionId);
     if (!session) return errorResponse("This session no longer exists.", 404);
     if (session.endedAt)
@@ -33,8 +33,8 @@ export async function POST(request: Request) {
         400
       );
 
-    const config = normalizeAiConfig(parsed.data.aiConfig);
-    const history = getMessages(sessionId).slice(-20);
+    const config = normalizeAiConfig(aiConfig);
+    const history = getRecentMessages(sessionId, 20);
     const focusContext = session.mode === "adaptive" ? getFocusContext() : undefined;
 
     const turn = await generateTurn(config, session, history, content, focusContext);

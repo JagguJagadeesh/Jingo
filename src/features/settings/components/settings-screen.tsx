@@ -14,13 +14,9 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { defaultAiConfig, providerOrder, providerPresets } from "@/shared/lib/ai/presets";
+import { normalizeAiConfig } from "@/shared/lib/ai-config";
 import { apiFetch } from "@/shared/lib/api-client";
-import {
-  clearAiConfig,
-  loadAiConfig,
-  normalizeConfig,
-  saveAiConfig,
-} from "@/shared/lib/client-config";
+import { clearAiConfig, loadAiConfig, saveAiConfig } from "@/shared/lib/client-config";
 import type { AiConfig, ProviderId } from "@/shared/lib/types";
 
 function errorText(error: unknown): string {
@@ -86,7 +82,7 @@ export function SettingsScreen() {
   }
 
   function validate(): AiConfig | null {
-    const normalized = normalizeConfig(config);
+    const normalized = normalizeAiConfig(config);
     if (!normalized.model) {
       setError("Choose or enter a model name.");
       return null;
@@ -175,11 +171,11 @@ export function SettingsScreen() {
     <div className="mx-auto max-w-3xl space-y-6">
       <header className="animate-fade-up">
         <p className="hud-label flex items-center gap-2">
-          <span className="h-1.5 w-1.5 rounded-full bg-arc-400 shadow-[0_0_8px_#2ed7ff] animate-pulse-dot" />
+          <span className="h-1.5 w-1.5 rounded-full bg-arc-400 animate-pulse-dot" />
           System Config {/* AI Uplink */}
         </p>
         <h1 className="mt-2.5 font-display text-2xl font-bold tracking-wide text-ink-50 sm:text-3xl">
-          AI <span className="text-arc-300 text-glow-arc">settings</span>
+          AI <span className="text-arc-700">settings</span>
         </h1>
         <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink-300">
           Connect the model you want to practise with. Any major provider or an OpenAI-compatible
@@ -190,14 +186,14 @@ export function SettingsScreen() {
       <section className="hud-panel animate-fade-up p-5 [animation-delay:80ms] sm:p-7">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="flex items-center gap-2 font-display text-[11px] font-semibold uppercase tracking-[0.18em] text-arc-200">
+            <h2 className="flex items-center gap-2 font-display text-[11px] font-semibold uppercase tracking-[0.18em] text-arc-700">
               <span className="text-arc-400/70">{/* */}</span>
               Provider
             </h2>
             <p className="mt-1 text-[13px] text-ink-300">{preset.description}</p>
           </div>
           {saved ? (
-            <span className="inline-flex shrink-0 items-center gap-1 rounded border border-signal-400/40 bg-signal-400/10 px-2 py-1 font-mono text-[9px] uppercase tracking-[0.16em] text-signal-300">
+            <span className="inline-flex shrink-0 items-center gap-1 rounded border border-signal-400/40 bg-signal-400/10 px-2 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-signal-700">
               <Check className="h-3 w-3" />
               Saved
             </span>
@@ -221,10 +217,10 @@ export function SettingsScreen() {
                 }`}
               >
                 <span
-                  className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-sm border font-mono text-[8px] transition-all ${
+                  className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-sm border font-mono text-[10px] transition-all ${
                     selected
                       ? "border-arc-300 bg-arc-400/20 text-arc-400 shadow-[0_0_12px_-2px_rgba(46,215,255,0.8)]"
-                      : "border-arc-400/25 text-ink-400 group-hover:text-arc-300"
+                      : "border-arc-400/25 text-ink-400 group-hover:text-arc-700"
                   }`}
                   aria-hidden
                 >
@@ -233,7 +229,7 @@ export function SettingsScreen() {
                 <span className="min-w-0">
                   <span
                     className={`block font-display text-[10px] font-semibold uppercase tracking-[0.14em] ${
-                      selected ? "text-arc-500" : "text-ink-400"
+                      selected ? "text-arc-600" : "text-ink-400"
                     }`}
                   >
                     {item.label}
@@ -255,7 +251,7 @@ export function SettingsScreen() {
           <div>
             <label
               htmlFor="model"
-              className="hud-label block text-[9px] tracking-[0.18em] text-ink-300"
+              className="hud-label block text-[10px] tracking-[0.18em] text-ink-300"
             >
               Model
             </label>
@@ -281,7 +277,7 @@ export function SettingsScreen() {
             </datalist>
             {preset.models.length > 0 ? (
               <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-500">
+                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-400">
                   Examples:
                 </span>
                 {preset.models.map((model) => (
@@ -291,7 +287,7 @@ export function SettingsScreen() {
                     onClick={() => updateConfig({ model })}
                     className={`rounded border px-2 py-0.5 font-mono text-[10px] transition-all ${
                       config.model === model
-                        ? "border-arc-400/60 bg-arc-400/12 text-arc-500"
+                        ? "border-arc-400/60 bg-arc-400/12 text-arc-600"
                         : "border-arc-400/15 bg-abyss/50 text-ink-400 hover:border-arc-400/45 hover:text-arc-400"
                     }`}
                   >
@@ -310,7 +306,7 @@ export function SettingsScreen() {
           <div>
             <label
               htmlFor="api-key"
-              className="hud-label block text-[9px] tracking-[0.18em] text-ink-300"
+              className="hud-label block text-[10px] tracking-[0.18em] text-ink-300"
             >
               API key {preset.requiresKey ? "" : "(optional)"}
             </label>
@@ -334,7 +330,7 @@ export function SettingsScreen() {
               <button
                 type="button"
                 onClick={() => setShowKey((value) => !value)}
-                className="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded text-ink-400 transition-all hover:bg-arc-400/10 hover:text-arc-200"
+                className="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded text-ink-400 transition-all hover:bg-arc-400/10 hover:text-arc-700"
                 aria-label={showKey ? "Hide API key" : "Show API key"}
               >
                 {showKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -346,7 +342,7 @@ export function SettingsScreen() {
           <div>
             <label
               htmlFor="base-url"
-              className="hud-label block text-[9px] tracking-[0.18em] text-ink-300"
+              className="hud-label block text-[10px] tracking-[0.18em] text-ink-300"
             >
               Base URL
             </label>
@@ -421,7 +417,7 @@ export function SettingsScreen() {
           <button
             type="button"
             onClick={forgetSettings}
-            className="inline-flex items-center gap-1.5 rounded px-2 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-400 transition-colors hover:text-ember-300 sm:ml-auto"
+            className="inline-flex items-center gap-1.5 rounded px-2 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-400 transition-colors hover:text-ember-700 sm:ml-auto"
           >
             <Trash2 className="h-3.5 w-3.5" />
             Remove saved settings
@@ -430,32 +426,32 @@ export function SettingsScreen() {
       </section>
 
       <section className="hud-panel hud-panel-quiet animate-fade-up p-5 [animation-delay:140ms] sm:p-6">
-        <h2 className="flex items-center gap-2 font-display text-[11px] font-semibold uppercase tracking-[0.18em] text-arc-200">
-          <ShieldCheck className="h-4 w-4 text-signal-400 drop-shadow-[0_0_6px_rgba(60,245,170,0.6)]" />
+        <h2 className="flex items-center gap-2 font-display text-[11px] font-semibold uppercase tracking-[0.18em] text-arc-700">
+          <ShieldCheck className="h-4 w-4 text-signal-700 drop-shadow-[0_0_6px_rgba(60,245,170,0.6)]" />
           How your key is handled
         </h2>
         <ul className="mt-3 space-y-2 text-[13px] leading-relaxed text-ink-300">
           <li className="flex items-start gap-2.5">
-            <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-arc-400 shadow-[0_0_6px_#2ed7ff]" />
+            <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-arc-400" />
             The key is saved only in this browser&apos;s local storage on this device.
           </li>
           <li className="flex items-start gap-2.5">
-            <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-arc-400 shadow-[0_0_6px_#2ed7ff]" />
+            <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-arc-400" />
             It is sent with each AI request to the local Jingo server, which forwards it to your
             provider and does not save or log it.
           </li>
           <li className="flex items-start gap-2.5">
-            <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-arc-400 shadow-[0_0_6px_#2ed7ff]" />
+            <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-arc-400" />
             <span>
               Your conversations, corrections and progress are saved in the local{" "}
-              <code className="rounded border border-arc-400/15 bg-abyss/70 px-1.5 py-0.5 font-mono text-[11px] text-arc-200">
+              <code className="rounded border border-arc-400/15 bg-abyss/70 px-1.5 py-0.5 font-mono text-[11px] text-arc-700">
                 data/jingo.db
               </code>{" "}
               file on this computer.
             </span>
           </li>
           <li className="flex items-start gap-2.5">
-            <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-arc-400 shadow-[0_0_6px_#2ed7ff]" />
+            <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-arc-400" />
             Use &ldquo;Remove saved settings&rdquo; before leaving a shared computer.
           </li>
         </ul>

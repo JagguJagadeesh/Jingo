@@ -10,7 +10,7 @@ export function ArcReactor({ size = 120, className = "" }: ArcReactorProps) {
       viewBox="0 0 200 200"
       width={size}
       height={size}
-      className={`text-arc-400 ${className}`}
+      className={`text-arc-500 ${className}`}
       aria-hidden="true"
     >
       {/* Outer halo */}
@@ -89,7 +89,7 @@ export function ArcReactor({ size = 120, className = "" }: ArcReactorProps) {
         cx="100"
         cy="100"
         r="50"
-        fill="rgba(6, 182, 212, 0.05)"
+        fill="rgba(6, 182, 212, 0.1)"
         stroke="currentColor"
         strokeOpacity="0.38"
         strokeWidth="1"
@@ -107,10 +107,10 @@ export function ArcReactor({ size = 120, className = "" }: ArcReactorProps) {
 
       {/* Core */}
       <g className="reactor-glow-pulse">
-        <circle cx="100" cy="100" r="36" fill="rgba(6, 182, 212, 0.12)" />
+        <circle cx="100" cy="100" r="36" fill="rgba(6, 182, 212, 0.16)" />
       </g>
-      <circle cx="100" cy="100" r="25" fill="rgba(170, 245, 255, 0.28)" />
-      <circle cx="100" cy="100" r="17" fill="#bff8ff" className="reactor-core" />
+      <circle cx="100" cy="100" r="25" fill="rgba(6, 182, 212, 0.35)" />
+      <circle cx="100" cy="100" r="17" fill="var(--color-arc-400)" className="reactor-core" />
       <circle cx="100" cy="100" r="7" fill="#ffffff" opacity="0.95" />
     </svg>
   );

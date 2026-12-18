@@ -1,6 +1,7 @@
 "use client";
 
-import { providerPresets } from "@/shared/lib/ai/presets";
+import { providerIds, providerPresets } from "@/shared/lib/ai/presets";
+import { normalizeAiConfig } from "@/shared/lib/ai-config";
 import type { AiConfig, ProviderId } from "@/shared/lib/types";
 
 const CONFIG_KEY = "jingo.aiConfig.v1";
@@ -20,24 +21,7 @@ function readStoredConfig(): string | null {
   return legacy;
 }
 
-const validProviders = new Set<ProviderId>([
-  "openai",
-  "anthropic",
-  "gemini",
-  "openrouter",
-  "custom",
-  "ollama",
-]);
-
-export function normalizeConfig(config: AiConfig): AiConfig {
-  const preset = providerPresets[config.provider];
-  return {
-    provider: config.provider,
-    model: config.model.trim(),
-    apiKey: config.apiKey.trim(),
-    baseUrl: (config.baseUrl?.trim() || preset.baseUrl).replace(/\/+$/, ""),
-  };
-}
+const validProviders = new Set<ProviderId>(providerIds);
 
 export function loadAiConfig(): AiConfig | null {
   if (typeof window === "undefined") return null;
@@ -46,7 +30,7 @@ export function loadAiConfig(): AiConfig | null {
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<AiConfig>;
     if (!parsed.provider || !validProviders.has(parsed.provider as ProviderId)) return null;
-    return normalizeConfig({
+    return normalizeAiConfig({
       provider: parsed.provider as ProviderId,
       model: typeof parsed.model === "string" ? parsed.model : "",
       apiKey: typeof parsed.apiKey === "string" ? parsed.apiKey : "",
@@ -60,7 +44,7 @@ export function loadAiConfig(): AiConfig | null {
 export function saveAiConfig(config: AiConfig): boolean {
   if (typeof window === "undefined") return false;
   try {
-    window.localStorage.setItem(CONFIG_KEY, JSON.stringify(normalizeConfig(config)));
+    window.localStorage.setItem(CONFIG_KEY, JSON.stringify(normalizeAiConfig(config)));
     window.localStorage.removeItem(LEGACY_CONFIG_KEY);
     return true;
   } catch {

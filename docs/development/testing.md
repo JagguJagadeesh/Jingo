@@ -96,7 +96,7 @@ http
 ```
 
 <Callout type="arc" title="Prompt Coupling">
-The mock relies on these system-prompt phrases from `src/lib/ai/prompts.ts`: `"connection test"`, `"Give one short, encouraging hint"`, `"evaluating a short English conversation"`, and `"about to start a new conversation"`. If you change those prompts, update the mock's detection order (test → hint → summary → opening → turn). The default turn response hard-codes one correction/new word, which is fine for UI checks.
+The mock relies on these system-prompt phrases from `src/shared/lib/ai/prompts.ts`: `"connection test"`, `"Give one short, encouraging hint"`, `"evaluating a short English conversation"`, and `"about to start a new conversation"`. If you change those prompts, update the mock's detection order (test → hint → summary → opening → turn). The default turn response hard-codes one correction/new word, which is fine for UI checks.
 </Callout>
 
 ## Configure the App
@@ -136,7 +136,7 @@ Run the app (`pnpm dev` or `pnpm build && pnpm start`) with the mock server runn
 9. **Error cases** — Use a wrong base URL (unreachable) or model `bad-key` and confirm the error callout shows a friendly, redacted message; a failed turn is not persisted and the draft is restored.
 10. **Fallback review** — End a session with the mock stopped (or an invalid endpoint) and confirm a simple recap is saved with `rating: null` and a warning message.
 11. **Voice** — Test mic button (permission flow), auto-speak toggle, per-message listen button, voice selector dropdown. On iOS Safari, verify the "tap then speak immediately" flow.
-12. **Reduced motion** — Enable "Reduce motion" in OS settings; verify scanlines hidden, animations collapsed, focus states still visible.
+12. **Reduced motion** — Enable "Reduce motion" in OS settings; verify animations/transitions collapsed, focus states still visible.
 
 ## Cleanup
 

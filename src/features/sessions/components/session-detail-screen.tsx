@@ -165,7 +165,7 @@ export function SessionDetailScreen() {
       <div className="animate-fade-up flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/progress"
-          className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-ink-300 transition-colors hover:text-arc-200"
+          className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-ink-300 transition-colors hover:text-arc-700"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Progress
@@ -174,7 +174,7 @@ export function SessionDetailScreen() {
           type="button"
           onClick={() => void removeSession()}
           disabled={deleting || ending}
-          className="inline-flex items-center gap-1.5 rounded border border-transparent px-2 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-400 transition-all hover:border-ember-400/35 hover:bg-ember-400/[0.07] hover:text-ember-300 disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 rounded border border-transparent px-2 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-400 transition-all hover:border-ember-400/35 hover:bg-ember-400/[0.07] hover:text-ember-700 disabled:opacity-50"
         >
           {deleting ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -186,19 +186,18 @@ export function SessionDetailScreen() {
       </div>
 
       <section className="hud-panel animate-fade-up relative overflow-hidden p-5 [animation-delay:60ms] sm:p-8">
-        <span className="scanline" aria-hidden />
         <div className="pointer-events-none absolute -right-10 -top-10 hidden opacity-25 sm:block">
           <ArcReactor size={190} />
         </div>
         <div className="relative">
           <p className="hud-label flex flex-wrap items-center gap-x-2 gap-y-1">
             <span>{modeLabels[session.mode]}</span>
-            <span className="text-ink-600">{/* */}</span>
+            <span aria-hidden="true">·</span>
             <span>{levelLabels[session.level].split(" · ")[0]}</span>
             {!session.endedAt ? (
               <>
-                <span className="text-ink-600">{/* */}</span>
-                <span className="text-gold-300">In progress</span>
+                <span aria-hidden="true">·</span>
+                <span className="text-gold-700">In progress</span>
               </>
             ) : null}
           </p>
@@ -213,24 +212,24 @@ export function SessionDetailScreen() {
 
           <div className="mt-5 grid grid-cols-3 gap-2.5">
             <div className="rounded border border-arc-400/14 bg-arc-400/[0.04] px-3 py-3">
-              <p className="font-display text-2xl font-bold leading-none text-arc-200 text-glow-arc">
-                {turns}
+              <p className="font-display text-2xl font-bold leading-none text-arc-700">{turns}</p>
+              <p className="hud-label mt-2 text-[10px] tracking-[0.16em] text-ink-400">
+                Your turns
               </p>
-              <p className="hud-label mt-2 text-[8px] tracking-[0.16em] text-ink-400">Your turns</p>
             </div>
             <div className="rounded border border-gold-400/18 bg-gold-400/[0.05] px-3 py-3">
-              <p className="font-display text-2xl font-bold leading-none text-gold-300 text-glow-gold">
+              <p className="font-display text-2xl font-bold leading-none text-gold-700">
                 {corrections}
               </p>
-              <p className="hud-label mt-2 text-[8px] tracking-[0.16em] text-ink-400">
+              <p className="hud-label mt-2 text-[10px] tracking-[0.16em] text-ink-400">
                 Corrections
               </p>
             </div>
             <div className="rounded border border-arc-400/14 bg-arc-400/[0.04] px-3 py-3">
-              <p className="font-display text-2xl font-bold leading-none text-arc-200 text-glow-arc">
+              <p className="font-display text-2xl font-bold leading-none text-arc-700">
                 {formatCompactDuration(session.durationSeconds)}
               </p>
-              <p className="hud-label mt-2 text-[8px] tracking-[0.16em] text-ink-400">
+              <p className="hud-label mt-2 text-[10px] tracking-[0.16em] text-ink-400">
                 Practice time
               </p>
             </div>
@@ -251,7 +250,7 @@ export function SessionDetailScreen() {
 
           {!session.endedAt ? (
             <div className="mt-5 flex flex-col gap-3 rounded border border-gold-400/30 bg-gold-400/[0.06] p-4 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-[13px] leading-relaxed text-gold-100/90">
+              <p className="text-[13px] leading-relaxed">
                 This conversation wasn&apos;t finished, so there is no review yet. End it now to
                 save a summary and, if your AI settings are available, a rating.
               </p>
@@ -288,7 +287,7 @@ export function SessionDetailScreen() {
         <div className="flex items-center gap-2.5">
           <MessageSquareText className="h-4 w-4 text-arc-400" />
           <div>
-            <h2 className="font-display text-[11px] font-semibold uppercase tracking-[0.18em] text-arc-200">
+            <h2 className="font-display text-[11px] font-semibold uppercase tracking-[0.18em] text-arc-700">
               <span className="mr-2 text-arc-400/70">{/* */}</span>
               Transcript
             </h2>

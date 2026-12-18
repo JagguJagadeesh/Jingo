@@ -2,31 +2,31 @@
 
 @theme {
   /* White-on-white premium palette */
-  --color-void: #ffffff;          /* Pure white surfaces */
-  --color-abyss: #f8fafc;         /* Whisper white - subtle depth */
-  --color-panel: #f1f5f9;         /* Frosted white - panels */
-  --color-panel-2: #e2e8f0;       /* Light gray - secondary panels */
-  --color-line: #cbd5e1;          /* Cool gray - dividers */
-  --color-line-2: #94a3b8;        /* Slightly muted - subtle separators */
+  --color-void: #ffffff; /* Pure white surfaces */
+  --color-abyss: #f8fafc; /* Whisper white - subtle depth */
+  --color-panel: #f1f5f9; /* Frosted white - panels */
+  --color-panel-2: #e2e8f0; /* Light gray - secondary panels */
+  --color-line: #cbd5e1; /* Cool gray - dividers */
+  --color-line-2: #94a3b8; /* Slightly muted - subtle separators */
 
   /* Arc reactor cyan — primary interaction + system accent */
-  --color-arc-50: #e0f7fa;        /* Ice blue tint */
+  --color-arc-50: #e0f7fa; /* Ice blue tint */
   --color-arc-100: #b2ebf2;
   --color-arc-200: #80deea;
   --color-arc-300: #4dd0e1;
   --color-arc-400: #1bc5c9;
-  --color-arc-500: #06b6d4;      /* Primary cyan */
+  --color-arc-500: #06b6d4; /* Primary cyan */
   --color-arc-600: #0891b2;
   --color-arc-700: #0e7490;
   --color-arc-800: #155e74;
   --color-arc-900: #164e63;
 
   /* Iron Man gold — energy, level, focus */
-  --color-gold-100: #fff8e6;      /* Pale gold tint */
+  --color-gold-100: #fff8e6; /* Pale gold tint */
   --color-gold-200: #ffecd4;
   --color-gold-300: #ffd780;
   --color-gold-400: #ffb94d;
-  --color-gold-500: #f59e1b;     /* Warm gold - primary CTA */
+  --color-gold-500: #f59e1b; /* Warm gold - primary CTA */
   --color-gold-600: #d97706;
   --color-gold-700: #b45f08;
   --color-gold-800: #92400e;
@@ -37,7 +37,7 @@
   --color-ember-200: #fee2e2;
   --color-ember-300: #fecaca;
   --color-ember-400: #fca5a5;
-  --color-ember-500: #ef4444;     /* Error red */
+  --color-ember-500: #ef4444; /* Error red */
   --color-ember-600: #dc2626;
   --color-ember-700: #b91c1c;
   --color-ember-800: #991b1b;
@@ -47,13 +47,13 @@
   --color-signal-200: #dcfce7;
   --color-signal-300: #b2f2e7;
   --color-signal-400: #6adaa9;
-  --color-signal-500: #10b981;   /* Success green */
+  --color-signal-500: #10b981; /* Success green */
   --color-signal-600: #059669;
   --color-signal-700: #047857;
   --color-signal-800: #065f46;
 
   /* Text colors on light surfaces - properly inverted scale */
-  --color-ink-50: #0f172a;       /* Deep charcoal - primary text on light bg */
+  --color-ink-50: #0f172a; /* Deep charcoal - primary text on light bg */
   --color-ink-100: #1e293b;
   --color-ink-200: #334155;
   --color-ink-300: #475569;
@@ -61,20 +61,14 @@
   --color-ink-500: #94a3b8;
   --color-ink-600: #cbd5e1;
   --color-ink-700: #e2e8f0;
-  --color-ink-800: #f1f5f9;       /* Almost white - for subtle accents */
+  --color-ink-800: #f1f5f9; /* Almost white - for subtle accents */
 
   /* Motion tokens */
   --animate-fade-up: fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-fade-in: fade-in 0.35s ease-out both;
-  --animate-scan: scan-y 6s linear infinite;
-  --animate-spin-slow: spin 22s linear infinite;
-  --animate-spin-rev: spin-rev 14s linear infinite;
   --animate-pulse-dot: pulse-dot 1.8s ease-in-out infinite;
-  --animate-core: reactor-pulse 2.8s ease-in-out infinite;
-  --animate-shimmer: shimmer 1.8s linear infinite;
   --animate-bar-grow: bar-grow 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-bar-rise: bar-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
-  --animate-flicker: flicker 5s linear infinite;
 }
 
 @theme inline {
@@ -101,23 +95,6 @@
   }
   to {
     opacity: 1;
-  }
-}
-
-@keyframes scan-y {
-  0% {
-    top: 0;
-    opacity: 0;
-  }
-  8% {
-    opacity: 0.75;
-  }
-  92% {
-    opacity: 0.75;
-  }
-  100% {
-    top: 100%;
-    opacity: 0;
   }
 }
 
@@ -181,43 +158,21 @@
   }
 }
 
-@keyframes flicker {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  92% {
-    opacity: 1;
-  }
-  93% {
-    opacity: 0.72;
-  }
-  94% {
-    opacity: 1;
-  }
-  97% {
-    opacity: 0.86;
-  }
-  98% {
-    opacity: 1;
-  }
-}
-
 @keyframes pulse-ring {
   0% {
     box-shadow:
-      0 0 0 0 rgba(255, 107, 91, 0.55),
-      0 0 22px rgba(255, 107, 91, 0.45);
+      0 0 0 0 rgba(239, 68, 68, 0.5),
+      0 0 22px rgba(239, 68, 68, 0.4);
   }
   70% {
     box-shadow:
-      0 0 0 12px rgba(255, 107, 91, 0),
-      0 0 22px rgba(255, 107, 91, 0.45);
+      0 0 0 12px rgba(239, 68, 68, 0),
+      0 0 22px rgba(239, 68, 68, 0.4);
   }
   100% {
     box-shadow:
-      0 0 0 0 rgba(255, 107, 91, 0),
-      0 0 22px rgba(255, 107, 91, 0.45);
+      0 0 0 0 rgba(239, 68, 68, 0),
+      0 0 22px rgba(239, 68, 68, 0.4);
   }
 }
 
@@ -258,17 +213,6 @@
     background-color: var(--color-void);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
-  }
-
-  /* Vue-like scanlines - subtle, visible only on interaction */
-  body::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: 60;
-    pointer-events: none;
-    background:
-      repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.02) 0 1px, transparent 1px 3px);
   }
 
   button,
@@ -315,7 +259,6 @@
     0 4px 6px -2px rgba(15, 23, 42, 0.06),
     0 10px 15px -3px rgba(15, 23, 42, 0.08),
     inset 0 1px 0 rgba(255, 255, 255, 0.6);
-  backdrop-filter: blur(10px);
 }
 
 .hud-panel::before,
@@ -367,32 +310,9 @@
 
 .hud-grid-bg {
   background-image:
-    linear-gradient(var(--color-line-2) 1px, transparent 1px),
-    linear-gradient(90deg, var(--color-line-2) 1px, transparent 1px);
+    linear-gradient(var(--color-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-line) 1px, transparent 1px);
   background-size: 32px 32px;
-}
-
-.text-glow-arc {
-  text-shadow:
-    0 0 12px rgba(6, 182, 212, 0.55),
-    0 0 34px rgba(6, 182, 212, 0.25);
-}
-
-.text-glow-gold {
-  text-shadow:
-    0 0 12px rgba(217, 119, 6, 0.5),
-    0 0 34px rgba(217, 119, 6, 0.22);
-}
-
-.scanline {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 1px;
-  z-index: 2;
-  pointer-events: none;
-  background: linear-gradient(90deg, transparent, var(--color-arc-400), transparent);
-  box-shadow: 0 0 12px var(--color-arc-300);
 }
 
 .hud-skeleton {
@@ -420,8 +340,13 @@
   font-size: 12px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--color-void);
-  background: linear-gradient(180deg, var(--color-arc-500) 0%, var(--color-arc-600) 52%, var(--color-arc-700) 100%);
+  color: var(--color-ink-50);
+  background: linear-gradient(
+    180deg,
+    var(--color-arc-500) 0%,
+    var(--color-arc-600) 52%,
+    var(--color-arc-700) 100%
+  );
   border: 1px solid var(--color-arc-700);
   border-radius: 12px;
   box-shadow:
@@ -469,8 +394,13 @@
   font-size: 12px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--color-void);
-  background: linear-gradient(180deg, var(--color-gold-300) 0%, var(--color-gold-400) 55%, var(--color-gold-500) 100%);
+  color: var(--color-ink-50);
+  background: linear-gradient(
+    180deg,
+    var(--color-gold-300) 0%,
+    var(--color-gold-400) 55%,
+    var(--color-gold-500) 100%
+  );
   border: 1px solid var(--color-gold-600);
   border-radius: 12px;
   box-shadow:
@@ -638,8 +568,7 @@ select.hud-input option {
 }
 
 .reactor-core {
-  filter: drop-shadow(0 0 10px rgba(130, 244, 255, 0.95))
-    drop-shadow(0 0 26px rgba(46, 215, 255, 0.7));
+  filter: drop-shadow(0 0 8px rgba(6, 182, 212, 0.55)) drop-shadow(0 0 20px rgba(6, 182, 212, 0.35));
   transform-origin: center;
   transform-box: fill-box;
   animation: reactor-pulse 2.8s ease-in-out infinite;
@@ -667,8 +596,8 @@ select.hud-input option {
   width: 0.35rem;
   height: 0.35rem;
   border-radius: 999px;
-  background: var(--color-arc-400);
-  box-shadow: 0 0 8px rgba(46, 215, 255, 0.8);
+  background: var(--color-arc-500);
+  box-shadow: 0 0 8px rgba(6, 182, 212, 0.6);
   animation: dot-bounce 1.2s infinite ease-in-out;
 }
 
@@ -682,7 +611,7 @@ select.hud-input option {
 
 .scroll-slim {
   scrollbar-width: thin;
-  scrollbar-color: rgba(46, 215, 255, 0.3) transparent;
+  scrollbar-color: rgba(148, 163, 184, 0.55) transparent;
 }
 
 .scroll-slim::-webkit-scrollbar {
@@ -691,16 +620,9 @@ select.hud-input option {
 
 .scroll-slim::-webkit-scrollbar-thumb {
   border-radius: 999px;
-  background: rgba(46, 215, 255, 0.28);
+  background: rgba(148, 163, 184, 0.45);
 }
 
-@media (max-width: 640px) {
-  body {
-    background-attachment: scroll;
-  }
-}
-
-/* Keep the scanline animation but hide it in reduced motion */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -717,13 +639,5 @@ select.hud-input option {
     animation-iteration-count: 1 !important;
     /* biome-ignore lint/complexity/noImportantStyles: needed for prefers-reduced-motion */
     transition-duration: 0.001ms !important;
-  }
-
-  .scanline {
-    display: none;
-  }
-
-  body::after {
-    background: linear-gradient(180deg, transparent 58%, var(--color-abyss) 100%);
   }
 }

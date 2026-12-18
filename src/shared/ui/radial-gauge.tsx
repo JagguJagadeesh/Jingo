@@ -12,9 +12,9 @@ interface RadialGaugeProps {
 }
 
 const toneClasses: Record<NonNullable<RadialGaugeProps["tone"]>, string> = {
-  arc: "text-arc-400",
-  gold: "text-gold-400",
-  ember: "text-ember-400",
+  arc: "text-arc-500",
+  gold: "text-gold-500",
+  ember: "text-ember-500",
 };
 
 /** Circular progress gauge with a glowing arc and centered readout. */
@@ -95,10 +95,8 @@ export function RadialGauge({
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center px-4 text-center">
-        <span className="font-display text-2xl font-bold leading-none text-ink-50 text-glow-arc">
-          {display}
-        </span>
-        <span className="hud-label mt-1.5 text-[9px] tracking-[0.16em] text-ink-300">{label}</span>
+        <span className="font-display text-2xl font-bold leading-none text-ink-50">{display}</span>
+        <span className="hud-label mt-1.5 text-[10px] tracking-[0.16em] text-ink-300">{label}</span>
         {sublabel ? <span className="mt-0.5 text-[11px] text-ink-400">{sublabel}</span> : null}
       </div>
     </div>
