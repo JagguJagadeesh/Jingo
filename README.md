@@ -123,42 +123,33 @@ Then open [http://localhost:3000](http://localhost:3000).
 src/
   app/
     layout.tsx               fonts, metadata, AppShell wrapper
-    globals.css              HUD design tokens, .hud-panel/.hud-btn/.hud-input, .telugu, animations
-    page.tsx                 "/"        → TalkScreen
-    progress/page.tsx        "/progress" → ProgressScreen
-    sessions/[id]/page.tsx   "/sessions/[id]" → SessionDetailScreen
-    settings/page.tsx        "/settings"  → SettingsScreen
+    globals.css              light HUD design tokens, .hud-panel/.hud-btn/.hud-input, .telugu, animations
+    (talk)/                  "/" → TalkScreen + sessions/chat API routes
+    (dashboard)/             "/progress", "/settings", "/sessions/[id]"
     docs/                    "/docs" documentation site (MDX)
-    api/                     route handlers (see docs/api-reference.md)
-  components/
-    app-shell.tsx            sticky header with reactor brand, desktop nav, mobile bottom nav
-    docs-layout.tsx          docs sidebar, navigation, previous/next links
-    mdx-components.tsx       MDX component map for docs
-    mdx-copy-button.tsx      copy button for docs code blocks
-    hud.tsx                  ArcReactor SVG mark + RadialGauge
-    talk-screen.tsx          setup → chat → summary stages + voice wiring
-    message-bubble.tsx       coach/user message, corrections, hints, new words, suggestions
-    session-review.tsx       SessionSummaryBlock + SessionRatingBlock (shared by summary & detail)
-    session-detail-screen.tsx transcript/review page, finish unfinished, delete
-    progress-screen.tsx      dashboard (stats, level, accuracy, chart, mistakes, words, recent)
-    settings-screen.tsx      provider/model/key/base URL form, test connection, save/remove
-    skill-bar.tsx            cyan 0–5 bar, props: label, value, max?
-    voice-selector.tsx       voice picker for speech synthesis
-  hooks/use-speech.ts        useSpeechRecognition (Web Speech API) + useSpeechSynthesis
-  lib/
-    types.ts                 shared domain types
-    ai/presets.ts            provider presets, labels, topics, defaults
-    ai/providers.ts          fetch adapters (OpenAI-compatible, Anthropic, Gemini), redaction, JSON parsing
-    ai/prompts.ts            system/user prompts for opening, turn, hint, summary, test
-    ai/schemas.ts            Zod schemas for AI config and structured AI output
-    ai/coach.ts              structured calls with 1 retry, fallbackSummary
-    db.ts                    node:sqlite schema + queries (sessions, messages, vocabulary)
-    progress.ts              getProgressData(), getFocusContext()
-    format.ts                duration/date/word-count/rating helpers
-    client-config.ts         localStorage load/save/clear/normalize/is-usable
-    server-config.ts         normalize AiConfig on the server
-    api-client.ts            apiFetch<T>() + ApiError
-    http.ts                  errorResponse, handleRouteError (sanitised), readJson
+    api/                     remaining route handlers (see docs/api-reference.md)
+  features/
+    talk/                    talk-screen, message-bubble, voice-selector, use-speech
+    sessions/                session-review (shared), session-detail-screen
+    progress/                progress-screen, skill-bar, progress calculations
+    settings/                settings-screen
+    docs/                    docs-layout, mdx-components, docs loading/compile
+  shared/
+    ui/                      ArcReactor SVG mark + RadialGauge
+    components/app-shell.tsx sticky header with reactor brand, desktop nav, mobile bottom nav
+    lib/
+      types.ts               shared domain types
+      ai/presets.ts          provider presets, labels, topics, defaults
+      ai/providers.ts        fetch adapters (OpenAI-compatible, Anthropic, Gemini), redaction, JSON parsing
+      ai/prompts.ts          system/user prompts for opening, turn, hint, summary, test
+      ai/schemas.ts          Zod schemas for AI config and structured AI output
+      ai/coach.ts            structured calls with 1 retry, fallbackSummary
+      ai-config.ts           normalizeAiConfig (shared by client + server)
+      client-config.ts       localStorage load/save/clear/is-usable
+      db.ts                  node:sqlite schema + queries (sessions, messages, vocabulary)
+      format.ts              duration/date/word-count/rating helpers
+      api-client.ts          apiFetch<T>() + ApiError
+      http.ts                errorResponse, parseBody, handleRouteError (sanitised)
 ```
 
 ## Documentation
@@ -170,7 +161,7 @@ Read the full documentation in the app at [`/docs`](http://localhost:3000/docs) 
 - [`docs/configuration.md`](docs/configuration.md) — environment variables, database, AI settings.
 - [`docs/architecture.md`](docs/architecture.md) — request flows, AI layer, database, progress calculations, privacy model.
 - [`docs/api-reference.md`](docs/api-reference.md) — every route, request/response shape, and error behaviour.
-- [`docs/design-system.md`](docs/design-system.md) — the JARVIS-style HUD design system and rules for adding UI.
+- [`docs/design-system.md`](docs/design-system.md) — the light HUD design system and rules for adding UI.
 - [`docs/development/setup.md`](docs/development/setup.md) — local setup, browser/speech notes, git notes.
 - [`docs/development/testing.md`](docs/development/testing.md) — mock AI end-to-end testing, verification checklist, cleanup.
 - [`docs/development/recipes.md`](docs/development/recipes.md) — common change recipes.

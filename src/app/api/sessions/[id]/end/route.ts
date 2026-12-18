@@ -1,29 +1,29 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { fallbackSummary, generateSummary } from "@/lib/ai/coach";
-import { AiError } from "@/lib/ai/providers";
-import { AiConfigSchema } from "@/lib/ai/schemas";
-import { endSession, getMessages, getSession } from "@/lib/db";
-import { errorResponse, handleRouteError, readJson } from "@/lib/http";
-import { normalizeAiConfig } from "@/lib/server-config";
+import { fallbackSummary, generateSummary } from "@/shared/lib/ai/coach";
+import { AiError } from "@/shared/lib/ai/providers";
+import { AiConfigSchema } from "@/shared/lib/ai/schemas";
+import { normalizeAiConfig } from "@/shared/lib/ai-config";
+import { endSession, getMessages, getSession } from "@/shared/lib/db";
+import { MAX_SESSION_SECONDS } from "@/shared/lib/format";
+import { errorResponse, handleRouteError, parseBody } from "@/shared/lib/http";
 
 const EndRequestSchema = z.object({
   aiConfig: AiConfigSchema.optional(),
-  durationSeconds: z.coerce
-    .number()
-    .int()
-    .min(0)
-    .max(4 * 3600)
-    .optional(),
+  durationSeconds: z.coerce.number().int().min(0).max(MAX_SESSION_SECONDS).optional(),
 });
+
+// The endpoint documents that the body may be empty or {}.
+const EndBodySchema = z.preprocess((value) => value ?? {}, EndRequestSchema);
 
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await context.params;
-    const parsed = EndRequestSchema.safeParse((await readJson(request)) ?? {});
-    if (!parsed.success) {
-      return errorResponse(parsed.error.issues[0]?.message ?? "Invalid request.", 400);
-    }
+    const { aiConfig, durationSeconds: requestedSeconds } = await parseBody(
+      request,
+      EndBodySchema,
+      "Invalid request."
+    );
 
     const session = getSession(id);
     if (!session) return errorResponse("This session no longer exists.", 404);
@@ -37,17 +37,17 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
       (Date.now() - new Date(session.startedAt).getTime()) / 1000
     );
     const durationSeconds = Math.min(
-      4 * 3600,
-      Math.max(0, parsed.data.durationSeconds ?? Math.min(secondsSinceStart, 4 * 3600))
+      MAX_SESSION_SECONDS,
+      Math.max(0, requestedSeconds ?? Math.min(secondsSinceStart, MAX_SESSION_SECONDS))
     );
 
     let result = fallbackSummary(messages);
     let warning: string | undefined;
 
     const hasUserTurns = messages.some((message) => message.role === "user");
-    if (parsed.data.aiConfig && hasUserTurns) {
+    if (aiConfig && hasUserTurns) {
       try {
-        result = await generateSummary(normalizeAiConfig(parsed.data.aiConfig), session, messages);
+        result = await generateSummary(normalizeAiConfig(aiConfig), session, messages);
       } catch (error) {
         warning =
           error instanceof AiError

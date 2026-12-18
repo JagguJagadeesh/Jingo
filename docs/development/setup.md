@@ -59,41 +59,33 @@ AI settings are **not** environment variables — they live in the browser's `lo
 src/
   app/
     layout.tsx               # fonts, metadata, AppShell
-    globals.css              # HUD design tokens, .hud-panel, .hud-btn, .hud-input
-    page.tsx                 # "/" → TalkScreen
-    progress/page.tsx        # "/progress" → ProgressScreen
-    sessions/[id]/page.tsx   # "/sessions/[id]" → SessionDetailScreen
-    settings/page.tsx        # "/settings" → SettingsScreen
+    globals.css              # light HUD design tokens, .hud-panel, .hud-btn, .hud-input
+    (talk)/                  # "/" → TalkScreen + sessions/chat API routes
+    (dashboard)/             # "/progress", "/settings", "/sessions/[id]"
     docs/                    # /docs documentation site
-    api/                     # route handlers
-  components/
-    app-shell.tsx            # sticky header, nav, mobile bottom nav
-    docs-layout.tsx          # docs sidebar navigation, breadcrumb, previous/next
-    mdx-components.tsx       # MDX component map for docs
-    mdx-copy-button.tsx      # client copy button for docs code blocks
-    hud.tsx                  # ArcReactor, RadialGauge
-    talk-screen.tsx          # setup → chat → summary + voice
-    message-bubble.tsx       # coach/user message, corrections, hints
-    session-review.tsx       # SessionSummaryBlock + SessionRatingBlock
-    session-detail-screen.tsx # transcript/review page
-    progress-screen.tsx      # dashboard (stats, charts, mistakes, words)
-    settings-screen.tsx      # provider/model/key form, test connection
-    skill-bar.tsx            # cyan 0–5 bar
-  hooks/use-speech.ts        # useSpeechRecognition + useSpeechSynthesis
-  lib/
-    types.ts                 # shared domain types
-    ai/presets.ts            # provider presets, labels, topics
-    ai/providers.ts          # fetch adapters, redaction, JSON parsing
-    ai/prompts.ts            # system/user prompts for all AI calls
-    ai/schemas.ts            # Zod schemas for AI config & output
-    ai/coach.ts              # structured calls with retry, fallback
-    db.ts                    # node:sqlite schema + queries
-    progress.ts              # getProgressData(), getFocusContext()
-    format.ts                # duration/date/word-count/rating helpers
-    client-config.ts         # localStorage load/save/clear
-    server-config.ts         # normalize AiConfig on server
-    api-client.ts            # apiFetch<T>() + ApiError
-    http.ts                  # errorResponse, handleRouteError, readJson
+    api/                     # remaining route handlers
+  features/
+    talk/                    # talk-screen, message-bubble, voice-selector, use-speech
+    sessions/                # session-review (shared), session-detail-screen
+    progress/                # progress-screen, skill-bar, lib/progress.ts
+    settings/                # settings-screen
+    docs/                    # docs-layout, mdx-components, mdx-copy-button, lib/
+  shared/
+    ui/                      # ArcReactor, RadialGauge
+    components/app-shell.tsx # sticky header, nav, mobile bottom nav
+    lib/
+      types.ts               # shared domain types
+      ai/presets.ts          # provider presets, labels, topics
+      ai/providers.ts        # fetch adapters, redaction, JSON parsing
+      ai/prompts.ts          # system/user prompts for all AI calls
+      ai/schemas.ts          # Zod schemas for AI config & output
+      ai/coach.ts            # structured calls with retry, fallback
+      ai-config.ts           # normalizeAiConfig (client + server)
+      client-config.ts       # localStorage load/save/clear
+      db.ts                  # node:sqlite schema + queries (cached statements)
+      format.ts              # duration/date/word-count/rating helpers
+      api-client.ts          # apiFetch<T>() + ApiError
+      http.ts                # errorResponse, parseBody, handleRouteError
 ```
 
 ## Database

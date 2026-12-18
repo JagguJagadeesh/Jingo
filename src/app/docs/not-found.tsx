@@ -1,7 +1,7 @@
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 
-import { DocsLayout } from "@/components/docs-layout";
+import { DocsLayout } from "@/features/docs/components/docs-layout";
 
 export default function DocsNotFound() {
   return (

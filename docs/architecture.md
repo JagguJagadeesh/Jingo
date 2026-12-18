@@ -33,7 +33,7 @@ This document describes the request flows, AI layer, database schema, progress c
 ```
 Client → POST { aiConfig } → Server
   ├─ validate with Zod (AiConfigSchema)
-  ├─ normalizeAiConfig (server-config.ts)
+  ├─ normalizeAiConfig (ai-config.ts)
   ├─ testAiConnection (providers.ts) → tiny structured call
   └─ returns { ok: true, message }
 ```
@@ -58,7 +58,7 @@ Client → POST { mode, level, topic, aiConfig? } → Server
 Client → POST { sessionId, content, aiConfig } → Server
   ├─ validate with Zod (TurnRequestSchema)
   ├─ load session, check not ended
-  ├─ getMessages(sessionId).slice(-20) → last 20 messages
+  ├─ getRecentMessages(sessionId, 20) → last 20 messages
   ├─ if adaptive: getFocusContext()
   ├─ generateTurn (coach.ts) → structured AI call
   ├─ addTurnMessages (db.ts) → atomic transaction:
@@ -125,7 +125,7 @@ Client → POST { aiConfig?, durationSeconds? } → Server
 
 ## AI Layer
 
-### Provider Adapters (`src/lib/ai/providers.ts`)
+### Provider Adapters (`src/shared/lib/ai/providers.ts`)
 
 | Provider   | API Format                            | Key Required | Notes                                 |
 | ---------- | ------------------------------------- | ------------ | ------------------------------------- |
@@ -138,7 +138,7 @@ Client → POST { aiConfig?, durationSeconds? } → Server
 
 **Shared behaviour**: 60s timeout, 1 retry on schema failure, key redaction, JSON extraction from markdown.
 
-### Structured Output Schemas (`src/lib/ai/schemas.ts`)
+### Structured Output Schemas (`src/shared/lib/ai/schemas.ts`)
 
 All AI responses validated with Zod:
 
@@ -149,13 +149,13 @@ All AI responses validated with Zod:
 - **RatingSchema**: `{ grammar, vocabulary, fluency, task (1-5), estimatedLevel (A1-C1), comment }`
 - **TestSchema**: `{ ok?, message? }`
 
-### Coach Orchestration (`src/lib/ai/coach.ts`)
+### Coach Orchestration (`src/shared/lib/ai/coach.ts`)
 
 - `requestStructured()` — calls provider with 1 retry on schema failure
 - `generateOpening()` / `generateTurn()` / `generateHint()` / `generateSummary()` — build system+prompt, validate result
 - `fallbackSummary()` — deterministic recap from messages (no AI)
 
-## Database (`src/lib/db.ts`)
+## Database (`src/shared/lib/db.ts`)
 
 **File**: `data/jingo.db` (or `JINGO_DB_PATH`)
 
@@ -205,7 +205,7 @@ CREATE TABLE vocabulary (
 ### Key Functions
 
 - `createSession({mode, level, topic})` → INSERT, return Session
-- `getSession(id)`, `getMessages(sessionId)`, `getAllSessions()`, `getAllMessages()`, `getAllVocabulary()`
+- `getSession(id)`, `getMessages(sessionId)`, `getRecentMessages(sessionId, limit)`, `getAllSessions()`, `getAllMessages()`, `getAllVocabulary()`
 - `addMessage({sessionId, role, content, correction?, newWords?, hintTelugu?, suggestedReplies?})` → INSERT + upsert vocabulary
 - `addTurnMessages(sessionId, userContent, assistant)` → atomic transaction, returns null if session ended mid-flight
 - `endSession(id, {durationSeconds, summary, rating})` → UPDATE (only if not already ended)
@@ -217,7 +217,7 @@ CREATE TABLE vocabulary (
 - On conflict: update meaning, example (if new one non-empty), last_seen_at, `times_seen++`
 - Deduplicates within a single turn by lowercased term
 
-## Progress Calculations (`src/lib/progress.ts`)
+## Progress Calculations (`src/features/progress/lib/progress.ts`)
 
 All numbers are **deterministic** — computed from stored messages/session metadata, never from AI.
 
@@ -264,7 +264,7 @@ Group corrections by `category`, count occurrences, keep latest `Correction` per
 
 ### Focus Context (for Adaptive Mode)
 
-`getFocusContext()` returns a string like:
+`getFocusContext()` uses small targeted queries (user-message count, latest rating, corrections, recent vocabulary) — deliberately **not** `getProgressData()` — because it runs on every adaptive chat turn. It returns a string like:
 
 ```
 "Current estimated level: B1. Recent correction categories to revisit: Tense (3) — e.g. "I go" -> "I went"; Articles (2). Words to recycle naturally: commute, deadline, schedule."
@@ -284,5 +284,5 @@ Group corrections by `category`, count occurrences, keep latest `Correction` per
 
 <NextSteps>
   <NextStep href="/docs/api-reference" title="API Reference" description="Complete endpoint documentation with request/response shapes" />
-  <NextStep href="/docs/design-system" title="Design System" description="JARVIS-style HUD tokens, components, and UI patterns" />
+  <NextStep href="/docs/design-system" title="Design System" description="Light HUD tokens, components, and UI patterns" />
 </NextSteps>

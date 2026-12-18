@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { testAiConnection } from "@/lib/ai/providers";
-import { AiConfigSchema } from "@/lib/ai/schemas";
-import { errorResponse, handleRouteError, readJson } from "@/lib/http";
-import { normalizeAiConfig } from "@/lib/server-config";
+import { testAiConnection } from "@/shared/lib/ai/providers";
+import { AiConfigSchema } from "@/shared/lib/ai/schemas";
+import { normalizeAiConfig } from "@/shared/lib/ai-config";
+import { handleRouteError, parseBody } from "@/shared/lib/http";
 
 const RequestSchema = z.object({
   aiConfig: AiConfigSchema,
@@ -11,11 +11,8 @@ const RequestSchema = z.object({
 
 export async function POST(request: Request) {
   try {
-    const parsed = RequestSchema.safeParse(await readJson(request));
-    if (!parsed.success) {
-      return errorResponse(parsed.error.issues[0]?.message ?? "Add your AI settings first.", 400);
-    }
-    const config = normalizeAiConfig(parsed.data.aiConfig);
+    const { aiConfig } = await parseBody(request, RequestSchema, "Add your AI settings first.");
+    const config = normalizeAiConfig(aiConfig);
     const message = await testAiConnection(config);
     return NextResponse.json({ ok: true, message });
   } catch (error) {

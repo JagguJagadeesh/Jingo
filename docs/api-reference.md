@@ -6,7 +6,7 @@ description: "Complete endpoint documentation"
 
 # API Reference
 
-All routes are local Next.js App Router handlers under `src/app/api/`. There is **no authentication** — the app is for localhost/private use. Requests and responses are JSON unless noted. The browser sends the user's AI configuration with each AI-backed request; the server never persists it.
+All routes are local Next.js App Router handlers under `src/app/` (the Talk routes live in `src/app/(talk)/api/`). There is **no authentication** — the app is for localhost/private use. Requests and responses are JSON unless noted. The browser sends the user's AI configuration with each AI-backed request; the server never persists it.
 
 ## Shared Types
 
@@ -258,7 +258,7 @@ When no AI config is present or the AI call fails, a canned opening is used:
 | Adaptive                        | "Let's have a relaxed conversation. How has your day been so far?"                         |
 </Callout>
 
-**Implementation**: `src/app/api/sessions/route.ts` → `createSession()` + `addMessage()` in `db.ts`, `generateOpening()` in `coach.ts`.
+**Implementation**: `src/app/(talk)/api/sessions/route.ts` → `createSession()` + `addMessage()` in `db.ts`, `generateOpening()` in `coach.ts`.
 
 ---
 
@@ -372,7 +372,7 @@ Sends one learner message and gets the coach's structured reply. Both messages a
 
 **Side effect**: `newWords` are upserted into `vocabulary` (case-insensitive `term`; updates meaning, last seen, `timesSeen += 1`).
 
-**Implementation**: `src/app/api/chat/turn/route.ts` → `getMessages()`, `generateTurn()`, `addTurnMessages()` in `db.ts`.
+**Implementation**: `src/app/(talk)/api/chat/turn/route.ts` → `getRecentMessages()`, `generateTurn()`, `addTurnMessages()` in `db.ts`.
 
 ---
 
@@ -396,7 +396,7 @@ The response field keeps its legacy name `hintTelugu`, but its value is English.
 
 **Errors**: `404` missing session; `400` ended session or no assistant message yet ("Start the conversation first, then ask for a hint."); AI failures as above.
 
-**Implementation**: `src/app/api/chat/hint/route.ts` → `getMessages()`, `generateHint()` in `coach.ts`.
+**Implementation**: `src/app/(talk)/api/chat/hint/route.ts` → `getRecentMessages()`, `generateHint()` in `coach.ts`.
 
 ---
 
@@ -451,11 +451,11 @@ The AI configuration and API key are never part of the database or the export.
 | Route                             | File                                     | Notes                                                     |
 | --------------------------------- | ---------------------------------------- | --------------------------------------------------------- |
 | `POST /api/ai/test`               | `src/app/api/ai/test/route.ts`           | Calls `testAiConnection`                                  |
-| `POST /api/sessions`              | `src/app/api/sessions/route.ts`          | Canned opening fallback per mode; `warning` on AI failure |
+| `POST /api/sessions`              | `src/app/(talk)/api/sessions/route.ts`   | Canned opening fallback per mode; `warning` on AI failure |
 | `GET`/`DELETE /api/sessions/[id]` | `src/app/api/sessions/[id]/route.ts`     | Next 16 `params` is a Promise; `force-dynamic`            |
 | `POST /api/sessions/[id]/end`     | `src/app/api/sessions/[id]/end/route.ts` | Idempotent; fallback summary                              |
-| `POST /api/chat/turn`             | `src/app/api/chat/turn/route.ts`         | Stores both messages only after AI success                |
-| `POST /api/chat/hint`             | `src/app/api/chat/hint/route.ts`         | Requires at least one assistant message                   |
+| `POST /api/chat/turn`             | `src/app/(talk)/api/chat/turn/route.ts`  | Stores both messages only after AI success                |
+| `POST /api/chat/hint`             | `src/app/(talk)/api/chat/hint/route.ts`  | Requires at least one assistant message                   |
 | `GET /api/progress`               | `src/app/api/progress/route.ts`          | `force-dynamic`                                           |
 | `GET /api/export`                 | `src/app/api/export/route.ts`            | `force-dynamic`; attachment download                      |
 
@@ -463,21 +463,21 @@ The AI configuration and API key are never part of the database or the export.
 
 ## Client Helper
 
-`apiFetch<T>(url, init)` from `src/lib/api-client.ts`:
+`apiFetch<T>(url, init)` from `src/shared/lib/api-client.ts`:
 
 - Sets `Content-Type: application/json`, `cache: "no-store"`
 - Returns typed `T` or throws `ApiError(message, status)`
-- 90s timeout (server provider timeout is 60s)
+- 130s timeout (server worst case is two 60s provider attempts)
 
 ---
 
 ## Error Handling Internals
 
-`src/lib/http.ts` exports:
+`src/shared/lib/http.ts` exports:
 
-- `readJson(request)` — parses JSON body, returns `unknown`
+- `parseBody(request, schema, fallbackMessage)` — parses and Zod-validates the JSON body; throws `RequestValidationError`, which `handleRouteError` maps to 400 with the first issue message
 - `errorResponse(message, status)` — returns `NextResponse.json({ error: message }, { status })`
-- `handleRouteError(error)` — maps `AiError` → its own `status` and `message`, `ZodError` → 400 with first issue message, everything else → 500 "Something went wrong on the local server. Please try again."
+- `handleRouteError(error)` — maps `AiError` → its own `status` and `message`, `RequestValidationError`/`ZodError` → 400 with first issue message, everything else → 500 "Something went wrong on the local server. Please try again." (and logs unexpected errors server-side)
 
 ---
 
@@ -499,6 +499,6 @@ All requests: 60s timeout, 1 retry on schema validation failure, key redaction i
 ## Next Steps
 
 <NextSteps>
-  <NextStep href="/docs/design-system" title="Design System" description="JARVIS-style HUD tokens, components, and UI patterns" />
+  <NextStep href="/docs/design-system" title="Design System" description="Light HUD tokens, components, and UI patterns" />
   <NextStep href="/docs/modes/free-talk" title="Free Talk Mode" description="Open conversation mode details" />
 </NextSteps>
