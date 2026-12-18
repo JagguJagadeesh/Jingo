@@ -66,7 +66,7 @@ export function ArcReactor({ size = 120, className = "" }: ArcReactorProps) {
           cy="100"
           r="68"
           fill="none"
-          stroke="#ffb53a"
+          stroke="var(--color-gold-500)"
           strokeOpacity="0.62"
           strokeWidth="1.4"
           strokeDasharray="18 9 4 9"
@@ -89,7 +89,7 @@ export function ArcReactor({ size = 120, className = "" }: ArcReactorProps) {
         cx="100"
         cy="100"
         r="50"
-        fill="rgba(46,215,255,0.05)"
+        fill="rgba(6, 182, 212, 0.05)"
         stroke="currentColor"
         strokeOpacity="0.38"
         strokeWidth="1"
@@ -107,9 +107,9 @@ export function ArcReactor({ size = 120, className = "" }: ArcReactorProps) {
 
       {/* Core */}
       <g className="reactor-glow-pulse">
-        <circle cx="100" cy="100" r="36" fill="rgba(46,215,255,0.12)" />
+        <circle cx="100" cy="100" r="36" fill="rgba(6, 182, 212, 0.12)" />
       </g>
-      <circle cx="100" cy="100" r="25" fill="rgba(170,245,255,0.28)" />
+      <circle cx="100" cy="100" r="25" fill="rgba(170, 245, 255, 0.28)" />
       <circle cx="100" cy="100" r="17" fill="#bff8ff" className="reactor-core" />
       <circle cx="100" cy="100" r="7" fill="#ffffff" opacity="0.95" />
     </svg>

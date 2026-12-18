@@ -223,7 +223,7 @@ export function SettingsScreen() {
                 <span
                   className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-sm border font-mono text-[8px] transition-all ${
                     selected
-                      ? "border-arc-300 bg-arc-400/20 text-arc-100 shadow-[0_0_12px_-2px_rgba(46,215,255,0.8)]"
+                      ? "border-arc-300 bg-arc-400/20 text-arc-400 shadow-[0_0_12px_-2px_rgba(46,215,255,0.8)]"
                       : "border-arc-400/25 text-ink-400 group-hover:text-arc-300"
                   }`}
                   aria-hidden
@@ -233,7 +233,7 @@ export function SettingsScreen() {
                 <span className="min-w-0">
                   <span
                     className={`block font-display text-[10px] font-semibold uppercase tracking-[0.14em] ${
-                      selected ? "text-arc-100" : "text-ink-100"
+                      selected ? "text-arc-500" : "text-ink-400"
                     }`}
                   >
                     {item.label}
@@ -291,8 +291,8 @@ export function SettingsScreen() {
                     onClick={() => updateConfig({ model })}
                     className={`rounded border px-2 py-0.5 font-mono text-[10px] transition-all ${
                       config.model === model
-                        ? "border-arc-400/60 bg-arc-400/12 text-arc-200"
-                        : "border-arc-400/15 bg-abyss/50 text-ink-300 hover:border-arc-400/45 hover:text-arc-100"
+                        ? "border-arc-400/60 bg-arc-400/12 text-arc-500"
+                        : "border-arc-400/15 bg-abyss/50 text-ink-400 hover:border-arc-400/45 hover:text-arc-400"
                     }`}
                   >
                     {model}

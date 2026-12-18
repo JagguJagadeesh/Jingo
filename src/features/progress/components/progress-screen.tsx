@@ -53,12 +53,12 @@ function Stat({
 }) {
   const toneText =
     tone === "gold"
-      ? "text-gold-300 text-glow-gold"
+      ? "text-gold-500 text-glow-gold"
       : tone === "signal"
-        ? "text-signal-300"
-        : "text-arc-200 text-glow-arc";
+        ? "text-signal-500"
+        : "text-arc-500 text-glow-arc";
   const iconTone =
-    tone === "gold" ? "text-gold-400" : tone === "signal" ? "text-signal-400" : "text-arc-400";
+    tone === "gold" ? "text-gold-600" : tone === "signal" ? "text-signal-600" : "text-arc-600";
   return (
     <div className="bg-abyss/55 px-4 py-4 sm:px-5 sm:py-5">
       <div className="flex items-center justify-between gap-2">

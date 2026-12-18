@@ -15,7 +15,7 @@ export function SessionSummaryBlock({ summary }: { summary: SessionSummary }) {
       <div className="grid gap-3.5 sm:grid-cols-2">
         <div className="rounded-md border border-signal-400/20 bg-signal-400/[0.05] p-4">
           <h3 className="flex items-center gap-2 font-display text-[10px] font-semibold uppercase tracking-[0.18em] text-signal-300">
-            <CircleCheck className="h-3.5 w-3.5 drop-shadow-[0_0_6px_rgba(60,245,170,0.6)]" />
+            <CircleCheck className="h-3.5 w-3.5 drop-shadow-[0_0_6px_rgba(16,185,129,0.6)]" />
             What went well
           </h3>
           {summary.strengths.length > 0 ? (
@@ -25,7 +25,7 @@ export function SessionSummaryBlock({ summary }: { summary: SessionSummary }) {
                   key={item}
                   className="flex items-start gap-2.5 text-sm leading-relaxed text-ink-100"
                 >
-                  <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-signal-400 shadow-[0_0_8px_#3cf5aa]" />
+                  <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-signal-400 shadow-[0_0_8px_rgba(60,245,170,0.8)]" />
                   {item}
                 </li>
               ))}
@@ -37,7 +37,7 @@ export function SessionSummaryBlock({ summary }: { summary: SessionSummary }) {
 
         <div className="rounded-md border border-gold-400/20 bg-gold-400/[0.05] p-4">
           <h3 className="flex items-center gap-2 font-display text-[10px] font-semibold uppercase tracking-[0.18em] text-gold-300">
-            <Target className="h-3.5 w-3.5 drop-shadow-[0_0_6px_rgba(255,181,58,0.6)]" />
+            <Target className="h-3.5 w-3.5 drop-shadow-[0_0_6px_rgba(217,119,6,0.6)]" />
             Next time, focus on
           </h3>
           {summary.focusAreas.length > 0 ? (
@@ -47,7 +47,7 @@ export function SessionSummaryBlock({ summary }: { summary: SessionSummary }) {
                   key={item}
                   className="flex items-start gap-2.5 text-sm leading-relaxed text-ink-100"
                 >
-                  <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-gold-400 shadow-[0_0_8px_#ffb53a]" />
+                  <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-gold-400 shadow-[0_0_8px_rgba(217,119,6,0.8)]" />
                   {item}
                 </li>
               ))}

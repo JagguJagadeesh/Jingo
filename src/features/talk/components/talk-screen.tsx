@@ -765,7 +765,7 @@ export function TalkScreen() {
                 onClick={() => void sendMessage()}
                 disabled={sending || ending || !input.trim()}
                 aria-label="Send message"
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded border border-arc-300/60 bg-gradient-to-b from-arc-300 to-arc-500 text-[#02131b] shadow-[0_0_20px_-6px_rgba(46,215,255,0.8)] transition-all hover:shadow-[0_0_28px_-4px_rgba(46,215,255,0.95)] disabled:border-arc-400/15 disabled:bg-abyss disabled:bg-none disabled:text-ink-600 disabled:shadow-none"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded border border-arc-300/60 bg-gradient-to-b from-arc-300 to-arc-500 text-ink-50 shadow-[0_0_20px_-6px_rgba(6,182,212,0.8)] transition-all hover:shadow-[0_0_28px_-4px_rgba(6,182,212,0.95)] disabled:border-arc-400/15 disabled:bg-abyss disabled:bg-none disabled:text-ink-600 disabled:shadow-none"
               >
                 {sending ? (
                   <Loader2 className="h-4 w-4 animate-spin" />

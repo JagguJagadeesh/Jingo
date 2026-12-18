@@ -25,7 +25,7 @@ export function MessageBubble({
         <span className="hud-label text-[8px] tracking-[0.24em] text-gold-300/70">
           You {/* Learner */}
         </span>
-        <div className="max-w-[88%] rounded-md rounded-br-none border border-gold-400/35 bg-gradient-to-br from-gold-400/[0.16] via-gold-400/[0.07] to-transparent px-4 py-2.5 text-[15px] leading-relaxed text-ink-50 shadow-[0_0_28px_-12px_rgba(255,181,58,0.55)] sm:max-w-[78%]">
+        <div className="max-w-[88%] rounded-md rounded-br-none border border-gold-400/35 bg-gradient-to-br from-gold-400/[0.16] via-gold-400/[0.07] to-transparent px-4 py-2.5 text-[15px] leading-relaxed text-ink-50 shadow-[0_0_28px_-12px_rgba(217,119,6,0.55)] sm:max-w-[78%]">
           <p className="whitespace-pre-wrap break-words">{message.content}</p>
         </div>
       </div>
@@ -37,7 +37,7 @@ export function MessageBubble({
       <div className="relative rounded-md border border-arc-400/14 bg-arc-400/[0.035] px-4 py-3.5">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-arc-400 text-arc-400 shadow-[0_0_8px_#2ed7ff] animate-pulse-dot" />
+            <span className="h-1.5 w-1.5 rounded-full bg-arc-400 text-arc-400 shadow-[0_0_8px_rgba(46,215,255,0.8)] animate-pulse-dot" />
             <span className="font-display text-[10px] font-semibold uppercase tracking-[0.22em] text-arc-300">
               J.A.R.V.I.S.
             </span>
@@ -68,7 +68,7 @@ export function MessageBubble({
       {message.hintTelugu && !containsTelugu(message.hintTelugu) ? (
         <div className="animate-fade-up mt-2.5 rounded-md border border-gold-400/30 bg-gold-400/[0.07] px-3.5 py-2.5">
           <p className="flex items-center gap-1.5 font-display text-[10px] font-semibold uppercase tracking-[0.18em] text-gold-300">
-            <Lightbulb className="h-3.5 w-3.5 drop-shadow-[0_0_6px_rgba(255,181,58,0.7)]" />
+            <Lightbulb className="h-3.5 w-3.5 drop-shadow-[0_0_6px_rgba(217,119,6,0.7)]" />
             Hint
             <span className="text-gold-300/50">{/* */}</span>
             <span className="text-[11px] tracking-[0.12em] text-gold-300/80">Reply helper</span>
@@ -81,7 +81,7 @@ export function MessageBubble({
         <div className="animate-fade-up mt-2.5 rounded-md border border-ember-400/30 bg-ember-400/[0.07] px-3.5 py-3">
           <div className="flex flex-wrap items-center gap-2">
             <p className="flex items-center gap-1.5 font-display text-[10px] font-semibold uppercase tracking-[0.18em] text-ember-300">
-              <TriangleAlert className="h-3.5 w-3.5 drop-shadow-[0_0_6px_rgba(255,107,91,0.7)]" />
+              <TriangleAlert className="h-3.5 w-3.5 drop-shadow-[0_0_6px_rgba(239,68,56,0.7)]" />
               Correction
             </p>
             <span className="rounded border border-ember-400/35 bg-ember-400/10 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.14em] text-ember-200">
@@ -144,7 +144,7 @@ export function MessageBubble({
               type="button"
               disabled={suggestionsDisabled}
               onClick={() => onSuggest(reply)}
-              className="group inline-flex items-center gap-1.5 rounded border border-arc-400/25 bg-arc-900/25 px-2.5 py-1.5 text-left text-[13px] leading-snug text-arc-100 transition-all hover:border-arc-400/70 hover:bg-arc-400/10 hover:shadow-[0_0_18px_-6px_rgba(46,215,255,0.65)] disabled:cursor-not-allowed disabled:opacity-40"
+              className="group inline-flex items-center gap-1.5 rounded border border-arc-400/25 bg-arc-900/25 px-2.5 py-1.5 text-left text-[13px] leading-snug text-arc-100 transition-all hover:border-arc-400/70 hover:bg-arc-400/10 hover:shadow-[0_0_18px_-6px_rgba(6,182,212,0.65)] disabled:cursor-not-allowed disabled:opacity-40"
             >
               <CornerDownRight className="h-3 w-3 shrink-0 text-arc-400/80 transition-transform group-hover:translate-x-0.5" />
               {reply}

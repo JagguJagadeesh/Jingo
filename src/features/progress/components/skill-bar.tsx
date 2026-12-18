@@ -17,7 +17,7 @@ export function SkillBar({ label, value, max = 5 }: SkillBarProps) {
       </div>
       <div className="relative h-1.5 overflow-hidden rounded-full border border-arc-400/10 bg-arc-400/[0.06]">
         <div
-          className="h-full origin-left rounded-full bg-gradient-to-r from-arc-600 via-arc-400 to-arc-200 shadow-[0_0_12px_rgba(46,215,255,0.65)] animate-bar-grow"
+          className="h-full origin-left rounded-full bg-gradient-to-r from-arc-600 via-arc-400 to-arc-200 shadow-[0_0_12px_rgba(6,182,212,0.65)] animate-bar-grow"
           style={{ width: `${percent}%` }}
         />
       </div>
